@@ -15,8 +15,15 @@ help: ## List the available targets
 up: ## Build and start db, ml and api (http://localhost:3000)
 	$(call todo,S1)
 
-data: ## Generate the synthetic dataset into data/generated/
-	$(call todo,S2)
+data: services/ml/.venv/.dataset-deps ## Generate the synthetic dataset into data/generated/
+	cd services/ml && .venv/bin/python -m dataset.build && .venv/bin/python -m dataset.validate
+
+# The pipeline's gitignored venv: only python3 is needed on the host, and pip runs again only when
+# the requirements change, so later runs work offline.
+services/ml/.venv/.dataset-deps: services/ml/dataset/requirements.txt
+	python3 -m venv services/ml/.venv
+	services/ml/.venv/bin/pip install --quiet --disable-pip-version-check -r $<
+	touch $@
 
 train: ## Train the recommender and write services/ml/artifacts/
 	$(call todo,S4)

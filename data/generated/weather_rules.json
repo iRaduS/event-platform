@@ -1,0 +1,175 @@
+[
+  {
+    "action": {
+      "arrival": null,
+      "pack": [
+        {
+          "id": "sunscreen",
+          "label": {
+            "en": "SPF 50 sunscreen",
+            "ro": "Cremă cu SPF 50"
+          }
+        },
+        {
+          "id": "hat",
+          "label": {
+            "en": "Hat or cap",
+            "ro": "Pălărie sau șapcă"
+          }
+        },
+        {
+          "id": "sunglasses",
+          "label": {
+            "en": "Sunglasses",
+            "ro": "Ochelari de soare"
+          }
+        }
+      ]
+    },
+    "condition": {
+      "all": [
+        {
+          "metric": "uv_index_max",
+          "op": ">=",
+          "value": 6
+        }
+      ]
+    },
+    "id": "uv-high",
+    "message": {
+      "en": "High UV. Wear SPF 50 sunscreen and stay in the shade between 12:00 and 16:00.",
+      "ro": "UV ridicat. Pune cremă cu SPF 50 și stai la umbră între 12:00 și 16:00."
+    },
+    "severity": "warning"
+  },
+  {
+    "action": {
+      "arrival": {
+        "after": "18:00"
+      },
+      "pack": [
+        {
+          "id": "water",
+          "label": {
+            "en": "Refillable water bottle",
+            "ro": "Sticlă de apă reutilizabilă"
+          }
+        }
+      ]
+    },
+    "condition": {
+      "all": [
+        {
+          "metric": "apparent_temperature_max",
+          "op": ">=",
+          "value": 32
+        }
+      ]
+    },
+    "id": "heat",
+    "message": {
+      "en": "It feels like over 32 °C. Drink water often and arrive after 18:00, when it cools down.",
+      "ro": "Se simte ca peste 32 °C. Bea apă des și vino după 18:00, când se răcorește."
+    },
+    "severity": "danger"
+  },
+  {
+    "action": {
+      "arrival": null,
+      "pack": [
+        {
+          "id": "windbreaker",
+          "label": {
+            "en": "Windbreaker",
+            "ro": "Geacă de vânt"
+          }
+        }
+      ]
+    },
+    "condition": {
+      "all": [
+        {
+          "metric": "wind_speed_10m_max",
+          "op": ">=",
+          "value": 40
+        }
+      ]
+    },
+    "id": "wind-strong",
+    "message": {
+      "en": "Strong wind, over 40 km/h. Bring a windbreaker and secure anything that can fly away.",
+      "ro": "Vânt puternic, peste 40 km/h. Ia o geacă de vânt și prinde bine tot ce poate zbura."
+    },
+    "severity": "warning"
+  },
+  {
+    "action": {
+      "arrival": null,
+      "pack": [
+        {
+          "id": "jacket",
+          "label": {
+            "en": "Light jacket",
+            "ro": "Geacă subțire"
+          }
+        }
+      ]
+    },
+    "condition": {
+      "all": [
+        {
+          "metric": "temperature_2m_min",
+          "op": "<",
+          "value": 18
+        }
+      ]
+    },
+    "id": "night-cool",
+    "message": {
+      "en": "The night drops below 18 °C. Bring a jacket for after the show.",
+      "ro": "Noaptea coboară sub 18 °C. Ia o geacă pentru după concert."
+    },
+    "severity": "info"
+  },
+  {
+    "action": {
+      "arrival": null,
+      "pack": [
+        {
+          "id": "swimsuit",
+          "label": {
+            "en": "Swimsuit",
+            "ro": "Costum de baie"
+          }
+        },
+        {
+          "id": "towel",
+          "label": {
+            "en": "Towel",
+            "ro": "Prosop"
+          }
+        }
+      ]
+    },
+    "condition": {
+      "all": [
+        {
+          "metric": "sea_surface_temperature",
+          "op": ">=",
+          "value": 23
+        },
+        {
+          "metric": "wave_height_max",
+          "op": "<=",
+          "value": 0.5
+        }
+      ]
+    },
+    "id": "sea-swim",
+    "message": {
+      "en": "The sea is warm and calm. Pack a swimsuit for a swim before the festival.",
+      "ro": "Marea e caldă și liniștită. Ia costumul de baie pentru o baie înainte de festival."
+    },
+    "severity": "info"
+  }
+]

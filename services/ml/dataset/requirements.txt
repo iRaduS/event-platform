@@ -1,0 +1,2 @@
+# numpy 2.5 needs Python 3.12 or newer.
+numpy==2.5.5
