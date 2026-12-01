@@ -12,7 +12,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U eps -d eps"]
+      test: ['CMD-SHELL', 'pg_isready -U eps -d eps']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -45,7 +45,7 @@ services:
       DATABASE_URL: postgres://eps:${POSTGRES_PASSWORD:-eps}@db:5432/eps
       ML_URL: http://ml:8000
     ports:
-      - "${API_PORT:-3000}:3000"
+      - '${API_PORT:-3000}:3000'
     depends_on:
       db:
         condition: service_healthy
