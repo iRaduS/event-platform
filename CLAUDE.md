@@ -25,7 +25,7 @@ Un parcurs de la curios la client, pe o platformă white-label:
 
 - `docker compose up --build` dintr-un unzip curat pornește tot, fără pași manuali.
 - Fără cheie de API și fără internet, aplicația rulează în **mod demo**: Nova pe trasee scriptate, vremea din
-  fișierul local, fonturile din pachete npm, video-ul înlocuit cu un poster local.
+  fișierul local, vocea pe `speechSynthesis`, fonturile din pachete npm, video-ul înlocuit cu un poster local.
 - Niciun secret în repo. `.env.example` da, `.env` nu.
 - Doar `data/seed_facts.json` conține fapte reale. Restul e sintetic, generat de `services/ml/dataset/build.py`,
   și e etichetat „demo” în interfață. Nu inventa artiști în lineup-ul 2027.
@@ -35,7 +35,8 @@ Un parcurs de la curios la client, pe o platformă white-label:
 - Nova poate pune bilete în coș, dar nu plătește. Plata cere un click al omului și e marcată „plată simulată”.
 - Nu adăuga funcții care nu sunt în `PLAN.md`. Dacă un pas depășește timpul alocat cu 50%, aplică regula lui
   „Taie” și mergi mai departe.
-- După fiecare pas: testul de acceptare trece, apoi commit cu mesajul `S<n>: <titlu>`.
+- După fiecare pas: testul de acceptare trece, apoi commit în engleză, după Conventional Commits
+  (`feat(api): ...`, `fix(web): ...`, `chore: ...`, `docs: ...`), cu `Plan step: S<n>` în corpul mesajului.
 - Folosește versiunile stabile curente ale pachetelor. Nu fixa versiuni din memorie fără să le verifici.
 
 ## Arhitectură
@@ -70,6 +71,7 @@ REST, toate sub `/api`:
 | `POST /interactions` | like, skip, click, save |
 | `POST /reco` | cere recomandări de la `ml` și întoarce itemi cu scor și motive |
 | `POST /agent/stream` | SSE cu pașii și acțiunile lui Nova |
+| `POST /agent/speech` | vocea lui Nova: proxy spre ElevenLabs, audio în flux; 204 fără cheie |
 | `GET /weather?eventId=` | prognoză sau „tipic pentru perioadă”, plus planul generat din reguli |
 | `POST /holds`, `POST /holds/:id/extend`, `DELETE /holds/:id` | rezervare de 10 minute; o singură prelungire de 5 minute |
 | `POST /orders` | comandă din rezervare, cu antet `Idempotency-Key`; plată simulată |
@@ -87,7 +89,9 @@ Evenimente SSE ale lui Nova: `step {id, label, status}`, `ui {tool, args}`, `tex
 - Unelte de interfață, executate de client: `spotlight(targetId, text)`, `scroll_to(sectionId)`,
   `open_event(eventId)`, `add_to_cart(tierId, qty)`, `show_weather_plan(eventId)`.
 - Cel mult 5 apeluri pe tur, timeout de 8 secunde, apoi traseul scriptat.
-- Fără `ANTHROPIC_API_KEY` în mediu: mod demo, cu același flux SSE. Modelul vine din `LLM_MODEL`, nu din cod.
+- Providerul vine din `LLM_PROVIDER` (`anthropic` sau `openai`; `LLM_BASE_URL` pentru endpoint-uri compatibile cu
+  OpenAI), modelul din `LLM_MODEL`; nimic din cod. Fiecare adaptor folosește SDK-ul oficial al providerului.
+- Fără cheie pentru providerul ales: mod demo, cu același flux SSE.
 
 ## Model de date
 
@@ -170,10 +174,16 @@ Luate de autor la S0 (1 decembrie 2026). Au aceeași greutate ca restul fișieru
   temei e `beach-please` (designul scrie `beach`), suprafețele Beach sunt `#161816` / `#0C0D0C` (designul le
   inversează), fonturile vin din pachete npm (designul le ia de pe Google Fonts).
 - `design/project/uploads/` (capturi de pe site-urile reale, cu logouri) rămâne local și nu se comite.
+- **Nova, mai mulți provideri** (decizie la S0): port `LlmProvider` cu adaptoare `anthropic` și `openai`
+  (compatibil), în loc de un singur provider.
+- **Vocea lui Nova** ocupă S14: ElevenLabs prin proxy pe server, rezervă `speechSynthesis`, microfon prin Web
+  Speech acolo unde există. Opțională, pornită de om, fără autoplay.
+- **Calitatea codului:** module mici, pe funcționalități; fișiere scurte (țintă sub 150 de rânduri, niciunul peste
+  250); comentarii doar pentru un „de ce” neevident; fără cod mort.
 
 ## Unelte pentru agenți
 
-- MCP: `shadcn` în `.mcp.json`.
+- MCP: `shadcn` și `motion` (documentația Motion și generatorul de arcuri, `mcp.motion.dev`) în `.mcp.json`.
 - Plugin-uri (`.claude/settings.json`): `frontend-design`, `typescript-lsp`, `pyright-lsp`, `playwright`,
   `context7` din directorul Anthropic; `nestjs@nestjs` (oficial NestJS).
 - Skill-uri în `.claude/skills/`, fixate în `skills-lock.json`: `shadcn`, `vercel-react-best-practices`,

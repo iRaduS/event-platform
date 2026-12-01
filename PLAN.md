@@ -32,7 +32,7 @@ Dacă nu vrei două sesiuni, rulezi pașii în ordinea numerelor și renunți la
 | 12:30–13:00 | | | Pauză, test pe un telefon real |
 | 13:00–15:00 | S12 (până la 14:30) | S11 | |
 | 15:00–16:15 | | S13 | Merge, `make smoke` |
-| 16:15–17:30 | S14 | S14 | Alegi o singură rezervă |
+| 16:15–17:30 | S14 | S14 | Vocea lui Nova |
 | 17:30–19:00 | S15b | S15a | |
 | 19:00–20:00 | S16 | | |
 | 20:00–21:15 | | | Trei repetiții de demo, video de 4 minute |
@@ -202,14 +202,16 @@ Taie: vibe swipe.
 
 Faci `AgentModule`:
 - `POST /api/agent/stream`, SSE cu evenimentele din contracte.
-- Cu cheie: buclă de tool use prin SDK-ul oficial, model din `LLM_MODEL`, 5 apeluri pe tur, timeout 8 secunde.
-  Tonul vine din `theme.voice`.
-- Fără cheie sau la timeout: mod demo. Trasee scriptate în `agent/scripts/*.json` pentru cele 3 întrebări din
-  demo și un clasificator simplu de intenții pentru rest. Același flux SSE.
+- Un port `LlmProvider` cu două adaptoare, fiecare pe SDK-ul oficial al providerului: `anthropic`
+  (`@anthropic-ai/sdk`) și `openai` (`openai`; cu `LLM_BASE_URL` acoperă orice endpoint compatibil: Ollama local,
+  OpenRouter, Groq). Providerul vine din `LLM_PROVIDER`, modelul din `LLM_MODEL`. Aceeași buclă de tool use
+  pentru ambele: 5 apeluri pe tur, timeout 8 secunde. Tonul vine din `theme.voice`.
+- Fără cheie pentru providerul ales sau la timeout: mod demo. Trasee scriptate în `agent/scripts/*.json` pentru
+  cele 3 întrebări din demo și un clasificator simplu de intenții pentru rest. Același flux SSE.
 - Nova nu are nicio unealtă de plată.
 
 Gata când: `curl -N` pe rută arată `step`, `ui`, `text`, `done` pentru „Vin cu 3 prieteni, avem 150 de euro de
-persoană”, cu și fără cheie.
+persoană” în mod demo și, dacă există o cheie în mediu, pentru fiecare provider configurat.
 
 Taie: clasificatorul de intenții; rămân cele 3 trasee.
 
@@ -260,8 +262,8 @@ Taie: „Cumpără cu gașca” rămâne buton care copiază un link.
 
 Faci:
 - `passport_events` și `GET /api/passport`: 5 ștampile și nivelul, calculate pe server.
-- `POST /api/organizer/events`: din brief, accent și nume. Cu cheie, LLM cu ieșire structurată; fără cheie, un
-  generator din șabloane. Creează organizatorul cu tema lui, evenimentul și 3 tier-uri cu justificare.
+- `POST /api/organizer/events`: din brief, accent și nume. Cu cheie, prin același port `LlmProvider`, cu ieșire
+  structurată; fără cheie, un generator din șabloane. Creează organizatorul cu tema lui, evenimentul și 3 tier-uri cu justificare.
 - După creare, trimite itemul la `ml` prin `/items`, ca să apară în recomandări.
 
 Gata când: un eveniment de rock creat din brief apare în `/api/reco` pentru persona „Rockerul de 35 de ani”.
@@ -280,14 +282,24 @@ Gata când (M6): din `/universe` deschizi Beach, Please! 2027 și toată interfa
 
 Taie: previzualizarea vie devine un buton „Aplică tema”.
 
-## S14 · O singură rezervă · 75 min
+## S14 · Vocea lui Nova · 75 min
 
-Alegi una, doar dacă M1–M6 sunt verzi:
-1. Sala de așteptare cu tragere la sorți, cu starea în Brățară.
-2. Vocea lui Nova prin Web Speech API (merge sigur doar în Chrome).
-3. O scenă 3D procedurală pe portal, încărcată leneș, doar pe laptop.
+Rezerva e aleasă: vocea lui Nova. Se face doar dacă M1–M6 sunt verzi; dacă un jalon e roșu, timpul merge acolo.
 
-Dacă un jalon e roșu, timpul acesta merge acolo.
+Faci:
+- `POST /api/agent/speech`: proxy spre ElevenLabs (text-to-speech, audio în flux). Cheia stă doar pe server
+  (`ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL`). Text de cel mult 500 de caractere, limită de
+  rată per sesiune, cache după hash-ul textului. Fără cheie răspunde 204, iar clientul trece pe rezervă.
+- Client: Nova citește răspunsurile și anunțurile Brățării cu ElevenLabs, cu rezervă `speechSynthesis` (ro-RO,
+  en). Microfon prin Web Speech `SpeechRecognition` acolo unde există, cu starea „Nova · ascultă” din design;
+  altfel butonul nu apare.
+- Vocea pornește doar la cererea omului, din fila „Nova”; fără autoplay. În „Mod accesibil”, anunțurile Brățării
+  se citesc, ca în prototip.
+
+Gata când: cu cheie, Nova răspunde cu vocea ElevenLabs; fără cheie, cu `speechSynthesis`; în Chrome, microfonul
+trimite întrebarea.
+
+Taie: microfonul, apoi ElevenLabs (rămâne `speechSynthesis`).
 
 ## S15a · Accesibilitate și finisaje · B · 90 min
 
