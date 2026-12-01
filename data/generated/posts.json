@@ -1,0 +1,2198 @@
+[
+  {
+    "caption": "Lineup? Încă secret. Răbdarea ta? Testată.",
+    "energy": 5,
+    "engagement": 0.876,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-001",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Numele vin. Nu azi. Stai pe aproape.",
+    "energy": 5,
+    "engagement": 0.734,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-002",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Cinci zile. Somn puțin. Amintiri multe.",
+    "energy": 5,
+    "engagement": 0.621,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-003",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Ai fost? Știi. N-ai fost? Afli.",
+    "energy": 5,
+    "engagement": 0.722,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-004",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Noi testăm boxele. Vecinii testează răbdarea.",
+    "energy": 4,
+    "engagement": 0.114,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-005",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Culise. Cabluri. Cafea. Multă cafea.",
+    "energy": 4,
+    "engagement": 0.307,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-006",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Planul: o zi. Realitatea: cinci.",
+    "energy": 5,
+    "engagement": 0.451,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-007",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Somnul? Supraevaluat.",
+    "energy": 5,
+    "engagement": 0.574,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#trap"
+    ],
+    "id": "post-008",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "trap",
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lumini. Fum. Mii de voci. Atât.",
+    "energy": 4,
+    "engagement": 0.471,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-009",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "mosh"
+    ]
+  },
+  {
+    "caption": "Bass-ul pornește. Restul dispare.",
+    "energy": 4,
+    "engagement": 0.513,
+    "event_id": "beach-please-2027",
+    "hashtags": [
+      "#beachplease2027",
+      "#beachplease",
+      "#hiphop"
+    ],
+    "id": "post-010",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "hip-hop",
+      "trap",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Becky G și Lucenzo aterizează la GALAXIA. Tu doar urci pe orbită.",
+    "energy": 4,
+    "engagement": 0.669,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-011",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dance",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Primele stele de la GALAXIA: Becky G și Lucenzo. Tu știi deja cu cine vii.",
+    "energy": 4,
+    "engagement": 0.764,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#reggaeton"
+    ],
+    "id": "post-012",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "reggaeton",
+      "pop"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 5,
+    "engagement": 0.463,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-013",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "dans"
+    ]
+  },
+  {
+    "caption": "GALAXIA, văzut de pe orbită: lumini, refrene și gașca ta în primul rând.",
+    "energy": 5,
+    "engagement": 0.57,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-014",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Montaj în NIBIRU Arena. Tu vii la final, când totul strălucește.",
+    "energy": 3,
+    "engagement": 0.454,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-015",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 3,
+    "engagement": 0.487,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-016",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Tu: „Plec devreme.” Tot tu, la 3 dimineața, la GALAXIA: încă pe orbită.",
+    "energy": 4,
+    "engagement": 0.581,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-017",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dance"
+    ]
+  },
+  {
+    "caption": "Nivelul tău de energie la GALAXIA: supernovă.",
+    "energy": 4,
+    "engagement": 0.611,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-018",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dance"
+    ]
+  },
+  {
+    "caption": "Noaptea în NIBIRU Arena are altă gravitație. Tu o simți din primul pas.",
+    "energy": 3,
+    "engagement": 0.281,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-019",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Aer de mare, lumini calde, GALAXIA. Tu respiri adânc și intri pe orbită.",
+    "energy": 3,
+    "engagement": 0.361,
+    "event_id": "galaxia-2027",
+    "hashtags": [
+      "#galaxia2027",
+      "#nibiru",
+      "#latino"
+    ],
+    "id": "post-020",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "latino",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lineup-ul NEBULA X se încarcă. Când aterizează, tu afli primul.",
+    "energy": 4,
+    "engagement": 0.604,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#techno"
+    ],
+    "id": "post-021",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "techno",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Radarul prinde semnale de la NEBULA X. Numele vin. Tu rămâi pe recepție.",
+    "energy": 4,
+    "engagement": 0.512,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#techno"
+    ],
+    "id": "post-022",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "techno",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 5,
+    "engagement": 0.422,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#electronic"
+    ],
+    "id": "post-023",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "electronic",
+      "techno"
+    ]
+  },
+  {
+    "caption": "Așa arată o noapte în NIBIRU Arena când toți sunt pe aceeași frecvență. Tu unde ai fost?",
+    "energy": 5,
+    "engagement": 0.504,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#house"
+    ],
+    "id": "post-024",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "house",
+      "techno",
+      "lasere"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 3,
+    "engagement": 0.446,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#electronic"
+    ],
+    "id": "post-025",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "electronic",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Montaj în NIBIRU Arena. Tu vii la final, când totul strălucește.",
+    "energy": 3,
+    "engagement": 0.269,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#electronic"
+    ],
+    "id": "post-026",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "electronic",
+      "lasere"
+    ]
+  },
+  {
+    "caption": "Gravitația zero nu există. Excepție: tu, la NEBULA X.",
+    "energy": 4,
+    "engagement": 0.511,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#techno"
+    ],
+    "id": "post-027",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "techno",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Tu: „Plec devreme.” Tot tu, la 3 dimineața, la NEBULA X: încă pe orbită.",
+    "energy": 4,
+    "engagement": 0.44,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#techno"
+    ],
+    "id": "post-028",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "techno",
+      "dans",
+      "lasere"
+    ]
+  },
+  {
+    "caption": "Noaptea în NIBIRU Arena are altă gravitație. Tu o simți din primul pas.",
+    "energy": 3,
+    "engagement": 0.433,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#electronic"
+    ],
+    "id": "post-029",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "electronic",
+      "house",
+      "techno"
+    ]
+  },
+  {
+    "caption": "Aer de mare, lumini calde, NEBULA X. Tu respiri adânc și intri pe orbită.",
+    "energy": 3,
+    "engagement": 0.494,
+    "event_id": "nebula-x-2027",
+    "hashtags": [
+      "#nebulax2027",
+      "#nibiru",
+      "#techno"
+    ],
+    "id": "post-030",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "techno",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Lineup-ul ROCK DAYS se încarcă. Când aterizează, tu afli primul.",
+    "energy": 5,
+    "engagement": 0.877,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#noapte"
+    ],
+    "id": "post-031",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "noapte",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Primele nume pentru ROCK DAYS sunt încă pe orbită. Tu ține-ți gașca aproape.",
+    "energy": 5,
+    "engagement": 0.777,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#rock"
+    ],
+    "id": "post-032",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "rock",
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 5,
+    "engagement": 0.466,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#mosh"
+    ],
+    "id": "post-033",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "mosh",
+      "bere"
+    ]
+  },
+  {
+    "caption": "ROCK DAYS, văzut de pe orbită: lumini, refrene și gașca ta în primul rând.",
+    "energy": 5,
+    "engagement": 0.519,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#noapte"
+    ],
+    "id": "post-034",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "noapte",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 4,
+    "engagement": 0.449,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#noapte"
+    ],
+    "id": "post-035",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "noapte",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Montaj în NIBIRU Arena. Tu vii la final, când totul strălucește.",
+    "energy": 4,
+    "engagement": 0.114,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#rock"
+    ],
+    "id": "post-036",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "rock",
+      "mosh",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Tu: „Plec devreme.” Tot tu, la 3 dimineața, la ROCK DAYS: încă pe orbită.",
+    "energy": 5,
+    "engagement": 0.428,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#mosh"
+    ],
+    "id": "post-037",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "mosh",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Gravitația zero nu există. Excepție: tu, la ROCK DAYS.",
+    "energy": 5,
+    "engagement": 0.549,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#mosh"
+    ],
+    "id": "post-038",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "mosh",
+      "noapte",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Aer de mare, lumini calde, ROCK DAYS. Tu respiri adânc și intri pe orbită.",
+    "energy": 4,
+    "engagement": 0.467,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#rock"
+    ],
+    "id": "post-039",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "rock",
+      "mosh",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Noaptea în NIBIRU Arena are altă gravitație. Tu o simți din primul pas.",
+    "energy": 4,
+    "engagement": 0.475,
+    "event_id": "rock-days-2027",
+    "hashtags": [
+      "#rockdays2027",
+      "#nibiru",
+      "#mosh"
+    ],
+    "id": "post-040",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "mosh",
+      "bere"
+    ]
+  },
+  {
+    "caption": "Primele nume pentru K-POP DAYS sunt încă pe orbită. Tu ține-ți gașca aproape.",
+    "energy": 4,
+    "engagement": 0.544,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-041",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Lineup-ul K-POP DAYS se încarcă. Când aterizează, tu afli primul.",
+    "energy": 4,
+    "engagement": 0.692,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-042",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 5,
+    "engagement": 0.442,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-043",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Așa arată o noapte în NIBIRU Arena când toți sunt pe aceeași frecvență. Tu unde ai fost?",
+    "energy": 5,
+    "engagement": 0.53,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-044",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Culisele K-POP DAYS: cabluri, lumini și o echipă care nu doarme. Tu vezi doar magia.",
+    "energy": 3,
+    "engagement": 0.516,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-045",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 3,
+    "engagement": 0.383,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-046",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Nivelul tău de energie la K-POP DAYS: supernovă.",
+    "energy": 4,
+    "engagement": 0.74,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-047",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Gravitația zero nu există. Excepție: tu, la K-POP DAYS.",
+    "energy": 4,
+    "engagement": 0.607,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-048",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Noaptea în NIBIRU Arena are altă gravitație. Tu o simți din primul pas.",
+    "energy": 3,
+    "engagement": 0.456,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-049",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Aer de mare, lumini calde, K-POP DAYS. Tu respiri adânc și intri pe orbită.",
+    "energy": 3,
+    "engagement": 0.453,
+    "event_id": "k-pop-days-2027",
+    "hashtags": [
+      "#kpopdays2027",
+      "#nibiru",
+      "#kpop"
+    ],
+    "id": "post-050",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "k-pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Primele nume pentru STARDUST sunt încă pe orbită. Tu ține-ți gașca aproape.",
+    "energy": 3,
+    "engagement": 0.859,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#anii90"
+    ],
+    "id": "post-051",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "anii-90",
+      "dance",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lineup-ul STARDUST se încarcă. Când aterizează, tu afli primul.",
+    "energy": 3,
+    "engagement": 0.798,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-052",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "pop",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "STARDUST, văzut de pe orbită: lumini, refrene și gașca ta în primul rând.",
+    "energy": 4,
+    "engagement": 0.425,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-053",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 4,
+    "engagement": 0.803,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dans"
+    ],
+    "id": "post-054",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 2,
+    "engagement": 0.494,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#anii90"
+    ],
+    "id": "post-055",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "anii-90",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Culisele STARDUST: cabluri, lumini și o echipă care nu doarme. Tu vezi doar magia.",
+    "energy": 2,
+    "engagement": 0.324,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-056",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Tu: „Plec devreme.” Tot tu, la 3 dimineața, la STARDUST: încă pe orbită.",
+    "energy": 3,
+    "engagement": 0.409,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-057",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Nivelul tău de energie la STARDUST: supernovă.",
+    "energy": 3,
+    "engagement": 0.486,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#dance"
+    ],
+    "id": "post-058",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "dance",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Aer de mare, lumini calde, STARDUST. Tu respiri adânc și intri pe orbită.",
+    "energy": 2,
+    "engagement": 0.49,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#anii90"
+    ],
+    "id": "post-059",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "anii-90",
+      "dance",
+      "pop"
+    ]
+  },
+  {
+    "caption": "NIBIRU Arena, seara. Cerul se face roz și tu știi exact unde trebuie să fii.",
+    "energy": 2,
+    "engagement": 0.709,
+    "event_id": "stardust-2027",
+    "hashtags": [
+      "#stardust2027",
+      "#nibiru",
+      "#anii90"
+    ],
+    "id": "post-060",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "anii-90",
+      "pop",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Robin Thicke aterizează la RETROGRADE. Tu doar urci pe orbită.",
+    "energy": 3,
+    "engagement": 0.915,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#pop"
+    ],
+    "id": "post-061",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "pop",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Primele stele de la RETROGRADE: Robin Thicke. Tu știi deja cu cine vii.",
+    "energy": 3,
+    "engagement": 0.808,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#retro"
+    ],
+    "id": "post-062",
+    "kind": "lineup_drop",
+    "synthetic": true,
+    "tags": [
+      "retro",
+      "r-n-b",
+      "dans"
+    ]
+  },
+  {
+    "caption": "RETROGRADE, văzut de pe orbită: lumini, refrene și gașca ta în primul rând.",
+    "energy": 4,
+    "engagement": 0.369,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#retro"
+    ],
+    "id": "post-063",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "retro",
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Încă o noapte în care NIBIRU Arena n-a mai coborât pe Pământ. Tu ești următorul.",
+    "energy": 4,
+    "engagement": 0.515,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#dans"
+    ],
+    "id": "post-064",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Culisele RETROGRADE: cabluri, lumini și o echipă care nu doarme. Tu vezi doar magia.",
+    "energy": 2,
+    "engagement": 0.443,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#pop"
+    ],
+    "id": "post-065",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "pop",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Înainte să intri tu în NIBIRU Arena, verificăm fiecare reflector. De două ori.",
+    "energy": 2,
+    "engagement": 0.477,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#pop"
+    ],
+    "id": "post-066",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "pop",
+      "r-n-b",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Gravitația zero nu există. Excepție: tu, la RETROGRADE.",
+    "energy": 3,
+    "engagement": 0.519,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#rnb"
+    ],
+    "id": "post-067",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "r-n-b",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Tu: „Plec devreme.” Tot tu, la 3 dimineața, la RETROGRADE: încă pe orbită.",
+    "energy": 3,
+    "engagement": 0.446,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#dans"
+    ],
+    "id": "post-068",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "dans",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Noaptea în NIBIRU Arena are altă gravitație. Tu o simți din primul pas.",
+    "energy": 2,
+    "engagement": 0.417,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#pop"
+    ],
+    "id": "post-069",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "pop",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "NIBIRU Arena, seara. Cerul se face roz și tu știi exact unde trebuie să fii.",
+    "energy": 2,
+    "engagement": 0.351,
+    "event_id": "retrograde-2027",
+    "hashtags": [
+      "#retrograde2027",
+      "#nibiru",
+      "#retro"
+    ],
+    "id": "post-070",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "retro",
+      "r-n-b",
+      "dans"
+    ]
+  },
+  {
+    "caption": "Seară pe Promenadă. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 3,
+    "engagement": 0.413,
+    "event_id": "promenada-seara",
+    "hashtags": [
+      "#promenadaseara",
+      "#nibiru",
+      "#mancare"
+    ],
+    "id": "post-071",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "mancare",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Seară pe Promenadă: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 1,
+    "engagement": 0.378,
+    "event_id": "promenada-seara",
+    "hashtags": [
+      "#promenadaseara",
+      "#nibiru",
+      "#relax"
+    ],
+    "id": "post-072",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Seară pe Promenadă. Efect secundar: zâmbet pe orbită, fără oprire.",
+    "energy": 2,
+    "engagement": 0.678,
+    "event_id": "promenada-seara",
+    "hashtags": [
+      "#promenadaseara",
+      "#nibiru",
+      "#mancare"
+    ],
+    "id": "post-073",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "mancare",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Seară pe Promenadă: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 1,
+    "engagement": 0.59,
+    "event_id": "promenada-seara",
+    "hashtags": [
+      "#promenadaseara",
+      "#nibiru",
+      "#mancare"
+    ],
+    "id": "post-074",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "mancare",
+      "relax"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Seară pe Promenadă. Tu respiri și încetinești.",
+    "energy": 1,
+    "engagement": 0.505,
+    "event_id": "promenada-seara",
+    "hashtags": [
+      "#promenadaseara",
+      "#nibiru",
+      "#mancare"
+    ],
+    "id": "post-075",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "mancare",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Seară la Berăria NIBIRU. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 4,
+    "engagement": 0.459,
+    "event_id": "beraria-nibiru",
+    "hashtags": [
+      "#berarianibiru",
+      "#nibiru",
+      "#bere"
+    ],
+    "id": "post-076",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "bere",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Seară la Berăria NIBIRU: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 2,
+    "engagement": 0.123,
+    "event_id": "beraria-nibiru",
+    "hashtags": [
+      "#berarianibiru",
+      "#nibiru",
+      "#bere"
+    ],
+    "id": "post-077",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "bere",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Planul tău: cinci minute. Seară la Berăria NIBIRU: o orbită întreagă.",
+    "energy": 3,
+    "engagement": 0.603,
+    "event_id": "beraria-nibiru",
+    "hashtags": [
+      "#berarianibiru",
+      "#nibiru",
+      "#bere"
+    ],
+    "id": "post-078",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "bere",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Berăria NIBIRU, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 2,
+    "engagement": 0.445,
+    "event_id": "beraria-nibiru",
+    "hashtags": [
+      "#berarianibiru",
+      "#nibiru",
+      "#bere"
+    ],
+    "id": "post-079",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "bere",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Seară la Berăria NIBIRU: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 2,
+    "engagement": 0.253,
+    "event_id": "beraria-nibiru",
+    "hashtags": [
+      "#berarianibiru",
+      "#nibiru",
+      "#bere"
+    ],
+    "id": "post-080",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "bere",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Stand-up la The Fool. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 3,
+    "engagement": 0.454,
+    "event_id": "stand-up-the-fool",
+    "hashtags": [
+      "#standupthefool",
+      "#nibiru",
+      "#standup"
+    ],
+    "id": "post-081",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "stand-up",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Stand-up la The Fool: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 1,
+    "engagement": 0.476,
+    "event_id": "stand-up-the-fool",
+    "hashtags": [
+      "#standupthefool",
+      "#nibiru",
+      "#noapte"
+    ],
+    "id": "post-082",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "noapte",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Stand-up la The Fool. Efect secundar: zâmbet pe orbită, fără oprire.",
+    "energy": 2,
+    "engagement": 0.622,
+    "event_id": "stand-up-the-fool",
+    "hashtags": [
+      "#standupthefool",
+      "#nibiru",
+      "#standup"
+    ],
+    "id": "post-083",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "stand-up",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Stand-up la The Fool. Tu respiri și încetinești.",
+    "energy": 1,
+    "engagement": 0.418,
+    "event_id": "stand-up-the-fool",
+    "hashtags": [
+      "#standupthefool",
+      "#nibiru",
+      "#standup"
+    ],
+    "id": "post-084",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "stand-up",
+      "chill"
+    ]
+  },
+  {
+    "caption": "The Fool, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 1,
+    "engagement": 0.481,
+    "event_id": "stand-up-the-fool",
+    "hashtags": [
+      "#standupthefool",
+      "#nibiru",
+      "#standup"
+    ],
+    "id": "post-085",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "stand-up",
+      "noapte",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Hype Play. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 3,
+    "engagement": 0.698,
+    "event_id": "hype-play",
+    "hashtags": [
+      "#hypeplay",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-086",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "copii"
+    ]
+  },
+  {
+    "caption": "Hype Play: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 1,
+    "engagement": 0.515,
+    "event_id": "hype-play",
+    "hashtags": [
+      "#hypeplay",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-087",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "copii"
+    ]
+  },
+  {
+    "caption": "Planul tău: cinci minute. Hype Play: o orbită întreagă.",
+    "energy": 2,
+    "engagement": 0.536,
+    "event_id": "hype-play",
+    "hashtags": [
+      "#hypeplay",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-088",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "copii"
+    ]
+  },
+  {
+    "caption": "Hype Play, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 1,
+    "engagement": 0.427,
+    "event_id": "hype-play",
+    "hashtags": [
+      "#hypeplay",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-089",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "copii"
+    ]
+  },
+  {
+    "caption": "Hype Play: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 1,
+    "engagement": 0.391,
+    "event_id": "hype-play",
+    "hashtags": [
+      "#hypeplay",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-090",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "copii"
+    ]
+  },
+  {
+    "caption": "Muzeul Planetelor. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 2,
+    "engagement": 0.452,
+    "event_id": "muzeul-planetelor",
+    "hashtags": [
+      "#muzeulplanetelor",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-091",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "copii",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Muzeul Planetelor, din culise: totul se pune la punct înainte să ajungi tu.",
+    "energy": 1,
+    "engagement": 0.444,
+    "event_id": "muzeul-planetelor",
+    "hashtags": [
+      "#muzeulplanetelor",
+      "#nibiru",
+      "#relax"
+    ],
+    "id": "post-092",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Planul tău: cinci minute. Muzeul Planetelor: o orbită întreagă.",
+    "energy": 1,
+    "engagement": 0.514,
+    "event_id": "muzeul-planetelor",
+    "hashtags": [
+      "#muzeulplanetelor",
+      "#nibiru",
+      "#relax"
+    ],
+    "id": "post-093",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Muzeul Planetelor. Tu respiri și încetinești.",
+    "energy": 1,
+    "engagement": 0.448,
+    "event_id": "muzeul-planetelor",
+    "hashtags": [
+      "#muzeulplanetelor",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-094",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "copii",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Promenada, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 1,
+    "engagement": 0.385,
+    "event_id": "muzeul-planetelor",
+    "hashtags": [
+      "#muzeulplanetelor",
+      "#nibiru",
+      "#copii"
+    ],
+    "id": "post-095",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "copii",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Dimineață la plajă. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 2,
+    "engagement": 0.498,
+    "event_id": "dimineata-la-plaja",
+    "hashtags": [
+      "#dimineatalaplaja",
+      "#nibiru",
+      "#plaja"
+    ],
+    "id": "post-096",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "plaja",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Dimineață la plajă: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 1,
+    "engagement": 0.381,
+    "event_id": "dimineata-la-plaja",
+    "hashtags": [
+      "#dimineatalaplaja",
+      "#nibiru",
+      "#relax"
+    ],
+    "id": "post-097",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Dimineață la plajă. Efect secundar: zâmbet pe orbită, fără oprire.",
+    "energy": 1,
+    "engagement": 0.412,
+    "event_id": "dimineata-la-plaja",
+    "hashtags": [
+      "#dimineatalaplaja",
+      "#nibiru",
+      "#plaja"
+    ],
+    "id": "post-098",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "plaja",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Plaja, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 1,
+    "engagement": 0.304,
+    "event_id": "dimineata-la-plaja",
+    "hashtags": [
+      "#dimineatalaplaja",
+      "#nibiru",
+      "#plaja"
+    ],
+    "id": "post-099",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "plaja",
+      "relax"
+    ]
+  },
+  {
+    "caption": "Dimineață la plajă: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 1,
+    "engagement": 0.437,
+    "event_id": "dimineata-la-plaja",
+    "hashtags": [
+      "#dimineatalaplaja",
+      "#nibiru",
+      "#plaja"
+    ],
+    "id": "post-100",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "plaja",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Apus pe Promenadă: exact cum ți-ai imaginat. Tu ce mai aștepți?",
+    "energy": 2,
+    "engagement": 0.504,
+    "event_id": "apus-pe-promenada",
+    "hashtags": [
+      "#apuspepromenada",
+      "#nibiru",
+      "#apus"
+    ],
+    "id": "post-101",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "apus",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Apus pe Promenadă, din culise: totul se pune la punct înainte să ajungi tu.",
+    "energy": 1,
+    "engagement": 0.234,
+    "event_id": "apus-pe-promenada",
+    "hashtags": [
+      "#apuspepromenada",
+      "#nibiru",
+      "#apus"
+    ],
+    "id": "post-102",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "apus",
+      "relax",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Apus pe Promenadă. Efect secundar: zâmbet pe orbită, fără oprire.",
+    "energy": 1,
+    "engagement": 0.575,
+    "event_id": "apus-pe-promenada",
+    "hashtags": [
+      "#apuspepromenada",
+      "#nibiru",
+      "#apus"
+    ],
+    "id": "post-103",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "apus",
+      "relax",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Promenada, cu marea la doi pași. Tu alegi ritmul.",
+    "energy": 1,
+    "engagement": 0.444,
+    "event_id": "apus-pe-promenada",
+    "hashtags": [
+      "#apuspepromenada",
+      "#nibiru",
+      "#apus"
+    ],
+    "id": "post-104",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "apus",
+      "chill"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Apus pe Promenadă. Tu respiri și încetinești.",
+    "energy": 1,
+    "engagement": 0.612,
+    "event_id": "apus-pe-promenada",
+    "hashtags": [
+      "#apuspepromenada",
+      "#nibiru",
+      "#apus"
+    ],
+    "id": "post-105",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "apus",
+      "mancare"
+    ]
+  },
+  {
+    "caption": "Zonă VIP: exact cum ți-ai imaginat. Tu ce mai aștepți?",
+    "energy": 4,
+    "engagement": 0.55,
+    "event_id": "zona-vip",
+    "hashtags": [
+      "#zonavip",
+      "#nibiru",
+      "#vip"
+    ],
+    "id": "post-106",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "vip",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Zonă VIP, din culise: totul se pune la punct înainte să ajungi tu.",
+    "energy": 2,
+    "engagement": 0.325,
+    "event_id": "zona-vip",
+    "hashtags": [
+      "#zonavip",
+      "#nibiru",
+      "#vip"
+    ],
+    "id": "post-107",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "vip",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Zonă VIP. Efect secundar: zâmbet pe orbită, fără oprire.",
+    "energy": 3,
+    "engagement": 0.716,
+    "event_id": "zona-vip",
+    "hashtags": [
+      "#zonavip",
+      "#nibiru",
+      "#vip"
+    ],
+    "id": "post-108",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "vip",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Zonă VIP: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 2,
+    "engagement": 0.431,
+    "event_id": "zona-vip",
+    "hashtags": [
+      "#zonavip",
+      "#nibiru",
+      "#vip"
+    ],
+    "id": "post-109",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "vip",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Zonă VIP. Tu respiri și încetinești.",
+    "energy": 2,
+    "engagement": 0.498,
+    "event_id": "zona-vip",
+    "hashtags": [
+      "#zonavip",
+      "#nibiru",
+      "#vip"
+    ],
+    "id": "post-110",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "vip",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Camping NIBIRU: exact cum ți-ai imaginat. Tu ce mai aștepți?",
+    "energy": 4,
+    "engagement": 0.591,
+    "event_id": "camping-nibiru",
+    "hashtags": [
+      "#campingnibiru",
+      "#nibiru",
+      "#camping"
+    ],
+    "id": "post-111",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "camping",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Camping NIBIRU: fiecare detaliu, pe orbita lui. Tu doar apari.",
+    "energy": 2,
+    "engagement": 0.552,
+    "event_id": "camping-nibiru",
+    "hashtags": [
+      "#campingnibiru",
+      "#nibiru",
+      "#camping"
+    ],
+    "id": "post-112",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "camping",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Planul tău: cinci minute. Camping NIBIRU: o orbită întreagă.",
+    "energy": 3,
+    "engagement": 0.65,
+    "event_id": "camping-nibiru",
+    "hashtags": [
+      "#campingnibiru",
+      "#nibiru",
+      "#camping"
+    ],
+    "id": "post-113",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "camping",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Camping NIBIRU: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 2,
+    "engagement": 0.457,
+    "event_id": "camping-nibiru",
+    "hashtags": [
+      "#campingnibiru",
+      "#nibiru",
+      "#camping"
+    ],
+    "id": "post-114",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "camping",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Camping NIBIRU. Tu respiri și încetinești.",
+    "energy": 2,
+    "engagement": 0.35,
+    "event_id": "camping-nibiru",
+    "hashtags": [
+      "#campingnibiru",
+      "#nibiru",
+      "#camping"
+    ],
+    "id": "post-115",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "camping",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Show de lasere. Oameni relaxați, zero grabă. Tu când vii?",
+    "energy": 4,
+    "engagement": 0.361,
+    "event_id": "show-lasere",
+    "hashtags": [
+      "#showlasere",
+      "#nibiru",
+      "#lasere"
+    ],
+    "id": "post-116",
+    "kind": "recap",
+    "synthetic": true,
+    "tags": [
+      "lasere",
+      "noapte"
+    ]
+  },
+  {
+    "caption": "Show de lasere, din culise: totul se pune la punct înainte să ajungi tu.",
+    "energy": 2,
+    "engagement": 0.403,
+    "event_id": "show-lasere",
+    "hashtags": [
+      "#showlasere",
+      "#nibiru",
+      "#noapte"
+    ],
+    "id": "post-117",
+    "kind": "bts",
+    "synthetic": true,
+    "tags": [
+      "noapte",
+      "electronic"
+    ]
+  },
+  {
+    "caption": "Planul tău: cinci minute. Show de lasere: o orbită întreagă.",
+    "energy": 3,
+    "engagement": 0.642,
+    "event_id": "show-lasere",
+    "hashtags": [
+      "#showlasere",
+      "#nibiru",
+      "#lasere"
+    ],
+    "id": "post-118",
+    "kind": "meme",
+    "synthetic": true,
+    "tags": [
+      "lasere",
+      "electronic"
+    ]
+  },
+  {
+    "caption": "Show de lasere: aici timpul curge altfel. Tu doar te lași purtat.",
+    "energy": 2,
+    "engagement": 0.578,
+    "event_id": "show-lasere",
+    "hashtags": [
+      "#showlasere",
+      "#nibiru",
+      "#lasere"
+    ],
+    "id": "post-119",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "lasere",
+      "electronic"
+    ]
+  },
+  {
+    "caption": "Lumini calde, aer sărat, Show de lasere. Tu respiri și încetinești.",
+    "energy": 2,
+    "engagement": 0.268,
+    "event_id": "show-lasere",
+    "hashtags": [
+      "#showlasere",
+      "#nibiru",
+      "#lasere"
+    ],
+    "id": "post-120",
+    "kind": "atmosfera",
+    "synthetic": true,
+    "tags": [
+      "lasere",
+      "electronic"
+    ]
+  }
+]

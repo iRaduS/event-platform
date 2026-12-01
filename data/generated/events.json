@@ -1,0 +1,474 @@
+[
+  {
+    "announced_artists": [],
+    "brand": "beach-please",
+    "daytime": "night",
+    "demo": false,
+    "description": "Cinci zile de hip-hop și trap. Arena din Costinești. Lineup-ul? Încă secret. Bilete nominale. Până la 8 rate. Totul cashless. De la 14 ani.",
+    "end": "2027-07-11T23:59:00+03:00",
+    "energy": 5,
+    "group_fit": {
+      "cuplu": 0.6,
+      "familie": 0.2,
+      "prieteni": 1.0,
+      "solo": 0.5
+    },
+    "id": "beach-please-2027",
+    "kind": "festival",
+    "min_age": 14,
+    "name": "Beach, Please! 2027",
+    "organizer_id": "beach-please",
+    "start": "2027-07-07T17:00:00+03:00",
+    "tags": [
+      "hip-hop",
+      "trap",
+      "mosh",
+      "noapte"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [
+      "Becky G",
+      "Lucenzo"
+    ],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Patru nopți pe orbita latino: reggaeton, pop și dance în NIBIRU Arena. Primele nume anunțate sunt Becky G și Lucenzo. Tu aduci gașca, Arena aduce gravitația.",
+    "end": "2027-07-18T23:59:00+03:00",
+    "energy": 4,
+    "group_fit": {
+      "cuplu": 0.7,
+      "familie": 0.3,
+      "prieteni": 1.0,
+      "solo": 0.4
+    },
+    "id": "galaxia-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "GALAXIA",
+    "organizer_id": "nibiru",
+    "start": "2027-07-15T17:00:00+03:00",
+    "tags": [
+      "latino",
+      "reggaeton",
+      "pop",
+      "dance",
+      "electronic",
+      "dans",
+      "noapte"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Patru nopți de electronic, house și techno sub cerul din Costinești. Artiștii nu sunt anunțați încă. Tu vii pentru drop, laserele fac restul.",
+    "end": "2027-07-25T23:59:00+03:00",
+    "energy": 4,
+    "group_fit": {
+      "cuplu": 0.6,
+      "familie": 0.1,
+      "prieteni": 0.8,
+      "solo": 0.8
+    },
+    "id": "nebula-x-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "NEBULA X",
+    "organizer_id": "nibiru",
+    "start": "2027-07-22T17:00:00+03:00",
+    "tags": [
+      "electronic",
+      "house",
+      "techno",
+      "dans",
+      "noapte",
+      "lasere"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Două zile de rock în NIBIRU Arena: chitare tari, mosh pit și stele deasupra. Artiștii nu sunt anunțați încă. Tu îți păstrezi vocea pentru refren.",
+    "end": "2027-08-01T23:59:00+03:00",
+    "energy": 5,
+    "group_fit": {
+      "cuplu": 0.6,
+      "familie": 0.3,
+      "prieteni": 0.9,
+      "solo": 0.6
+    },
+    "id": "rock-days-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "ROCK DAYS",
+    "organizer_id": "nibiru",
+    "start": "2027-07-31T17:00:00+03:00",
+    "tags": [
+      "rock",
+      "mosh",
+      "noapte",
+      "bere"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Trei zile de K-pop în NIBIRU Arena: coregrafii, lightstick-uri și o galaxie întreagă care cântă cu tine. Artiștii nu sunt anunțați încă.",
+    "end": "2027-08-08T23:59:00+03:00",
+    "energy": 4,
+    "group_fit": {
+      "cuplu": 0.4,
+      "familie": 0.7,
+      "prieteni": 0.8,
+      "solo": 0.6
+    },
+    "id": "k-pop-days-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "K-POP DAYS",
+    "organizer_id": "nibiru",
+    "start": "2027-08-06T17:00:00+03:00",
+    "tags": [
+      "k-pop",
+      "dans"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Trei nopți de anii '90, dance și pop. Refrenele pe care le știi pe de rost, într-o Arenă plină de praf de stele. Artiștii nu sunt anunțați încă.",
+    "end": "2027-08-15T23:59:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.9,
+      "familie": 0.5,
+      "prieteni": 0.8,
+      "solo": 0.4
+    },
+    "id": "stardust-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "STARDUST",
+    "organizer_id": "nibiru",
+    "start": "2027-08-13T17:00:00+03:00",
+    "tags": [
+      "anii-90",
+      "dance",
+      "pop",
+      "dans",
+      "noapte"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [
+      "Robin Thicke"
+    ],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": false,
+    "description": "Trei nopți de retro, pop și R&B. Robin Thicke e primul nume anunțat. Tu dai timpul înapoi și rămâi pe orbită până dimineața.",
+    "end": "2027-08-29T23:59:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.9,
+      "familie": 0.3,
+      "prieteni": 0.7,
+      "solo": 0.4
+    },
+    "id": "retrograde-2027",
+    "kind": "festival",
+    "min_age": null,
+    "name": "RETROGRADE",
+    "organizer_id": "nibiru",
+    "start": "2027-08-27T17:00:00+03:00",
+    "tags": [
+      "retro",
+      "pop",
+      "r-n-b",
+      "dans",
+      "noapte"
+    ],
+    "zone": "arena"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "evening",
+    "demo": true,
+    "description": "Restaurante, show-uri zilnice și parcul de distracții, pe aceeași orbită. Tu îți alegi seara, Promenada are grijă de rest.",
+    "end": "2027-09-05T23:30:00+03:00",
+    "energy": 2,
+    "group_fit": {
+      "cuplu": 0.9,
+      "familie": 0.8,
+      "prieteni": 0.8,
+      "solo": 0.5
+    },
+    "id": "promenada-seara",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Seară pe Promenadă",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T19:00:00+03:00",
+    "tags": [
+      "mancare",
+      "relax",
+      "chill"
+    ],
+    "zone": "promenada"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "evening",
+    "demo": true,
+    "description": "Circa o mie de locuri, bere rece și mâncare pe săturate. Tu aduci prietenii, masa vă așteaptă.",
+    "end": "2027-09-05T23:59:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.7,
+      "familie": 0.4,
+      "prieteni": 1.0,
+      "solo": 0.4
+    },
+    "id": "beraria-nibiru",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Seară la Berăria NIBIRU",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T18:00:00+03:00",
+    "tags": [
+      "bere",
+      "mancare"
+    ],
+    "zone": "beraria"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": true,
+    "description": "Stand-up în aer liber, sub cerul de vară. Tu râzi până rămâi fără oxigen.",
+    "end": "2027-09-05T23:00:00+03:00",
+    "energy": 2,
+    "group_fit": {
+      "cuplu": 0.9,
+      "familie": 0.2,
+      "prieteni": 0.9,
+      "solo": 0.6
+    },
+    "id": "stand-up-the-fool",
+    "kind": "experience",
+    "min_age": 16,
+    "name": "Stand-up la The Fool",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T21:00:00+03:00",
+    "tags": [
+      "stand-up",
+      "noapte",
+      "chill"
+    ],
+    "zone": "the-fool"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "day",
+    "demo": true,
+    "description": "Circa 3.500 mp de joacă pentru cei mici. Ei explorează, tu îți tragi sufletul.",
+    "end": "2027-09-05T20:00:00+03:00",
+    "energy": 2,
+    "group_fit": {
+      "cuplu": 0.2,
+      "familie": 1.0,
+      "prieteni": 0.2,
+      "solo": 0.1
+    },
+    "id": "hype-play",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Hype Play",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T10:00:00+03:00",
+    "tags": [
+      "copii"
+    ],
+    "zone": "hype-play"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "day",
+    "demo": true,
+    "description": "Călătorești printre planete fără să ieși de pe Promenadă. Bun pentru curioșii de orice vârstă.",
+    "end": "2027-09-05T22:00:00+03:00",
+    "energy": 1,
+    "group_fit": {
+      "cuplu": 0.6,
+      "familie": 0.9,
+      "prieteni": 0.4,
+      "solo": 0.6
+    },
+    "id": "muzeul-planetelor",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Muzeul Planetelor",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T10:00:00+03:00",
+    "tags": [
+      "copii",
+      "relax",
+      "chill"
+    ],
+    "zone": "promenada"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "morning",
+    "demo": true,
+    "description": "Îți începi ziua cu marea liniștită și nisipul încă răcoros. Șezlong, cafea și zero grabă.",
+    "end": "2027-09-05T10:00:00+03:00",
+    "energy": 1,
+    "group_fit": {
+      "cuplu": 0.8,
+      "familie": 0.8,
+      "prieteni": 0.5,
+      "solo": 0.8
+    },
+    "id": "dimineata-la-plaja",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Dimineață la plajă",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T07:00:00+03:00",
+    "tags": [
+      "plaja",
+      "relax",
+      "chill"
+    ],
+    "zone": "plaja"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "sunset",
+    "demo": true,
+    "description": "Prinzi apusul de pe Promenadă, cu cerul în roz și o masă bună în față. Orbita ta, la viteză mică.",
+    "end": "2027-09-05T21:00:00+03:00",
+    "energy": 1,
+    "group_fit": {
+      "cuplu": 1.0,
+      "familie": 0.6,
+      "prieteni": 0.6,
+      "solo": 0.5
+    },
+    "id": "apus-pe-promenada",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Apus pe Promenadă",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T19:30:00+03:00",
+    "tags": [
+      "apus",
+      "relax",
+      "mancare",
+      "chill"
+    ],
+    "zone": "promenada"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": true,
+    "description": "Lounge pe Promenadă, cu bar dedicat și loc să respiri. Tu stai pe orbita ta, departe de cozi.",
+    "end": "2027-09-05T23:59:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.8,
+      "familie": 0.1,
+      "prieteni": 0.8,
+      "solo": 0.3
+    },
+    "id": "zona-vip",
+    "kind": "experience",
+    "min_age": 18,
+    "name": "Zonă VIP",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T20:00:00+03:00",
+    "tags": [
+      "vip",
+      "noapte"
+    ],
+    "zone": "promenada"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": true,
+    "description": "Îți pui cortul aproape de Arenă și de mare. Dormi puțin, trăiești mult, te trezești cu valurile.",
+    "end": "2027-09-05T23:59:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.5,
+      "familie": 0.2,
+      "prieteni": 1.0,
+      "solo": 0.4
+    },
+    "id": "camping-nibiru",
+    "kind": "experience",
+    "min_age": 16,
+    "name": "Camping NIBIRU",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T14:00:00+03:00",
+    "tags": [
+      "camping",
+      "noapte"
+    ],
+    "zone": "camping"
+  },
+  {
+    "announced_artists": [],
+    "brand": "nibiru",
+    "daytime": "night",
+    "demo": true,
+    "description": "Lasere, muzică electronică și cerul nopții pe post de ecran. Tu te uiți în sus și uiți de gravitație.",
+    "end": "2027-09-05T22:30:00+03:00",
+    "energy": 3,
+    "group_fit": {
+      "cuplu": 0.8,
+      "familie": 0.8,
+      "prieteni": 0.8,
+      "solo": 0.6
+    },
+    "id": "show-lasere",
+    "kind": "experience",
+    "min_age": 0,
+    "name": "Show de lasere",
+    "organizer_id": "nibiru",
+    "start": "2027-06-24T22:00:00+03:00",
+    "tags": [
+      "lasere",
+      "noapte",
+      "electronic"
+    ],
+    "zone": "promenada"
+  }
+]

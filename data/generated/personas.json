@@ -1,0 +1,153 @@
+[
+  {
+    "answers": {
+      "energy": "dans",
+      "group": "prieteni",
+      "sound": [
+        "latino",
+        "hip-hop"
+      ]
+    },
+    "budget_eur": 90,
+    "id": "curios-tiktok",
+    "label": "Curiosul de pe TikTok, 19 ani",
+    "tag_preferences": {
+      "hip-hop": 1.0,
+      "lasere": 0.6,
+      "latino": 1.0,
+      "noapte": 0.8,
+      "plaja": 0.4
+    }
+  },
+  {
+    "answers": {
+      "energy": "dans",
+      "group": "prieteni",
+      "sound": [
+        "latino",
+        "electronic"
+      ]
+    },
+    "budget_eur": 150,
+    "id": "gasca-cluj",
+    "label": "Gasca de 4 din Cluj",
+    "tag_preferences": {
+      "bere": 0.5,
+      "camping": 0.7,
+      "electronic": 1.0,
+      "latino": 1.0,
+      "noapte": 0.8
+    }
+  },
+  {
+    "answers": {
+      "energy": "chill",
+      "group": "familie",
+      "sound": [
+        "anii-90"
+      ]
+    },
+    "budget_eur": 60,
+    "id": "familie-copil",
+    "label": "Familia cu un copil de 6 ani",
+    "tag_preferences": {
+      "anii-90": 1.0,
+      "copii": 1.0,
+      "mancare": 0.4,
+      "plaja": 0.6,
+      "relax": 0.7
+    }
+  },
+  {
+    "answers": {
+      "energy": "mosh",
+      "group": "prieteni",
+      "sound": [
+        "hip-hop"
+      ]
+    },
+    "budget_eur": 250,
+    "id": "fan-bp",
+    "label": "Fanul Beach, Please! care revine",
+    "tag_preferences": {
+      "camping": 0.6,
+      "hip-hop": 1.0,
+      "noapte": 0.9,
+      "vip": 0.4
+    }
+  },
+  {
+    "answers": {
+      "energy": "chill",
+      "group": "cuplu",
+      "sound": [
+        "anii-90",
+        "latino"
+      ]
+    },
+    "budget_eur": 120,
+    "id": "cuplu-weekend",
+    "label": "Cuplul de weekend",
+    "tag_preferences": {
+      "anii-90": 1.0,
+      "apus": 1.0,
+      "latino": 1.0,
+      "mancare": 0.7,
+      "relax": 0.6,
+      "stand-up": 0.4
+    }
+  },
+  {
+    "answers": {
+      "energy": "dans",
+      "group": "solo",
+      "sound": [
+        "electronic"
+      ]
+    },
+    "budget_eur": 180,
+    "id": "raver-nebula",
+    "label": "Raverul de Nebula X",
+    "tag_preferences": {
+      "electronic": 1.0,
+      "lasere": 0.8,
+      "noapte": 1.0
+    }
+  },
+  {
+    "answers": {
+      "energy": "dans",
+      "group": "familie",
+      "sound": [
+        "k-pop"
+      ]
+    },
+    "budget_eur": 110,
+    "id": "fana-kpop",
+    "label": "Fana K-pop de 16 ani, cu un parinte",
+    "tag_preferences": {
+      "copii": 0.2,
+      "k-pop": 1.0,
+      "lasere": 0.5,
+      "noapte": 0.4
+    }
+  },
+  {
+    "answers": {
+      "energy": "mosh",
+      "group": "prieteni",
+      "sound": [
+        "rock"
+      ]
+    },
+    "budget_eur": 130,
+    "id": "rocker",
+    "label": "Rockerul de 35 de ani",
+    "tag_preferences": {
+      "bere": 0.9,
+      "camping": 0.4,
+      "noapte": 0.6,
+      "rock": 1.0
+    }
+  }
+]
