@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="eps-tokens.css"></helmet>
+<div style="box-sizing:border-box;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 14px;border-radius:var(--r-card);border:1px {{ borderStyle }} {{ borderColor }};background:var(--surface-2);color:var(--text);font-family:var(--font-ui);text-align:center">
+  <div aria-hidden="true" style="width:84px;height:84px;border-radius:50%;display:grid;place-items:center;border:2px {{ ringStyle }} {{ ringColor }};transform:rotate({{ tilt }});box-sizing:border-box">
+    <div style="width:68px;height:68px;border-radius:50%;border:1px dashed {{ ringColor }};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box">
+      <span style="font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:{{ inkMuted }}">{{ roman }}</span>
+      <sc-if value="{{ earned }}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+      <sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg></sc-if>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <span style="font-size:15px;font-weight:700;color:var(--text)">{{ name }}</span>
+    <span style="font-size:12.5px;line-height:1.4;color:var(--text-2);text-wrap:pretty">{{ desc }}</span>
+  </div>
+  <span style="margin-top:auto;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{{ statusColor }}">{{ status }}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:200,&quot;height&quot;:240},&quot;index&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:1,&quot;max&quot;:5,&quot;default&quot;:1,&quot;tsType&quot;:&quot;number&quot;},&quot;nameLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Aterizare&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;desc&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Ai intrat în universul EPS.&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;earned&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;when&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;1 dec&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const earned = !!(p.earned ?? true);
+    const i = Number(p.index ?? 1);
+    return {
+      earned, locked: !earned,
+      roman: ['I', 'II', 'III', 'IV', 'V'][i - 1] ?? String(i),
+      name: p.nameLabel ?? 'Aterizare', desc: p.desc ?? 'Ai intrat în universul EPS.',
+      status: earned ? ('Obținută' + (p.when ? ' · ' + p.when : '')) : 'De obținut',
+      statusColor: earned ? 'var(--text)' : 'var(--text-3)',
+      borderStyle: earned ? 'solid' : 'dashed', borderColor: earned ? 'var(--line-strong)' : 'var(--line)',
+      ringStyle: earned ? 'solid' : 'dashed', ringColor: earned ? 'var(--text)' : 'var(--line-strong)',
+      inkMuted: earned ? 'var(--text-2)' : 'var(--text-3)',
+      tilt: earned ? (i % 2 ? '-8deg' : '6deg') : '0deg',
+    };
+  }
+}
+</script>
+</body>
+</html>

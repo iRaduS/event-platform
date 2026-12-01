@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="eps-tokens.css"></helmet>
+<div data-spot="{{ spotId }}" style="box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:16px;border:{{ border }};background:{{ bg }};color:var(--text);font-family:var(--font-ui);transition:border-color .2s,background .2s">
+  <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div style="flex:1 1 180px;display:flex;flex-direction:column;gap:6px;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:17px;font-weight:700;color:{{ nameColor }}">{{ name }}</span>
+        <sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:3px 8px">{{ badge }}</span></sc-if>
+        <sc-if value="{{ soldOut }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text);background:var(--surface-3);border:1px solid var(--line-strong);border-radius:999px;padding:3px 8px"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M6 18L18 6"></path></svg>Epuizat</span></sc-if>
+      </div>
+      <span style="font-size:13.5px;line-height:1.45;color:var(--text-2);text-wrap:pretty">{{ desc }}</span>
+      <span style="font-size:12px;color:var(--text-3)">{{ includes }}</span>
+    </div>
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right">
+      <span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ nameColor }}">{{ total }}</span>
+      <span style="font-size:12px;color:var(--text-2)">total, taxe incluse</span>
+      <span style="font-size:12.5px;color:var(--text-2)">{{ installment }}</span>
+    </div>
+  </div>
+  <sc-if value="{{ available }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span style="font-size:13px;color:var(--text-2)">{{ qtyLabel }}</span>
+      <div role="group" aria-label="{{ qtyGroup }}" style="display:flex;align-items:center;gap:4px">
+        <button type="button" onClick="{{ onDec }}" aria-label="Scade un bilet" disabled="{{ decDisabled }}" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:20px;line-height:1;cursor:pointer;opacity:{{ decOpacity }}">−</button>
+        <span aria-live="polite" style="min-width:32px;text-align:center;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">{{ qty }}</span>
+        <button type="button" onClick="{{ onInc }}" aria-label="Adaugă un bilet" style="width:44px;height:44px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:20px;line-height:1;cursor:pointer">+</button>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ soldOut }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--text-2)">{{ waitNote }}</span>
+      <button type="button" onClick="{{ onWaitlist }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">{{ waitLabel }}</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420,&quot;height&quot;:220},&quot;tierName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Acces General · 4 zile&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;desc&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Acces la festival pe toată durata. Nibiru Arena și Promenada.&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;includes&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;total&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;539 RON&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;installment&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;sau 10 lei acum + rate&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;state&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;default&quot;,&quot;selected&quot;,&quot;soldout&quot;],&quot;default&quot;:&quot;default&quot;,&quot;tsType&quot;:&quot;'default' | 'selected' | 'soldout'&quot;},&quot;qty&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:0,&quot;max&quot;:10,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;},&quot;badge&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;waitlisted&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;spotId&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onInc&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;onDec&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;onWaitlist&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const st = p.state ?? 'default';
+    const soldOut = st === 'soldout';
+    const qty = Number(p.qty ?? 0);
+    const selected = st === 'selected' || (!soldOut && qty > 0);
+    const name = p.tierName ?? 'Acces General · 4 zile';
+    return {
+      spotId: p.spotId ?? '', name, desc: p.desc ?? 'Acces la festival pe toată durata. Nibiru Arena și Promenada.',
+      includes: p.includes ?? '', total: p.total ?? '539 RON', installment: p.installment ?? 'sau 10 lei acum + rate',
+      badge: p.badge, hasBadge: !!p.badge && !soldOut, soldOut, available: !soldOut,
+      border: selected ? '1.5px solid var(--accent)' : '1px solid var(--line)',
+      bg: selected ? 'var(--accent-tint)' : 'var(--surface-2)',
+      nameColor: soldOut ? 'var(--text-3)' : 'var(--text)',
+      qty, qtyLabel: qty > 0 ? qty + (qty === 1 ? ' bilet ales' : ' bilete alese') : 'Câte bilete?',
+      qtyGroup: 'Număr de bilete ' + name,
+      decDisabled: qty <= 0, decOpacity: qty <= 0 ? 0.4 : 1,
+      onInc: p.onInc, onDec: p.onDec, onWaitlist: p.onWaitlist,
+      waitLabel: p.waitlisted ? 'Ești pe listă ✓' : 'Intră pe lista de așteptare',
+      waitNote: p.waitlisted ? 'Te anunțăm dacă se eliberează locuri.' : 'Locurile se pot elibera din retururi.',
+    };
+  }
+}
+</script>
+</body>
+</html>

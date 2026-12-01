@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="eps-tokens.css"></helmet>
+<div style="box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-family:var(--font-ui)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ modeLabel }}</span>
+      <span style="font-size:12.5px;color:var(--text-2)">{{ note }}</span>
+    </div>
+    <sc-if value="{{ hasLink }}" hint-placeholder-val="{{ true }}">
+      <button type="button" onClick="{{ onOpenPlan }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px">Plan după vreme<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+    </sc-if>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat({{ n }},minmax(0,1fr));gap:6px">
+    <sc-for list="{{ days }}" as="d" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:12px;background:var(--surface);text-align:center">
+        <span style="font-size:12px;font-weight:600;color:var(--text-2)">{{ d.day }}</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <sc-if value="{{ d.sun }}" hint-placeholder-val="{{ true }}"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></sc-if>
+          <sc-if value="{{ d.cloud }}" hint-placeholder-val="{{ false }}"><circle cx="9" cy="9" r="3.4"></circle><path d="M9 2.8v1.4M3 9h1.4M4.8 4.8l1 1"></path><path d="M8 19h9a3.5 3.5 0 000-7 5 5 0 00-9.6 1.6A2.7 2.7 0 008 19z"></path></sc-if>
+        </svg>
+        <span style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.t }}</span>
+        <span style="font-size:11.5px;font-weight:600;color:{{ d.uvColor }}">UV {{ d.uv }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420,&quot;height&quot;:200},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;tipic&quot;,&quot;prognoza&quot;],&quot;default&quot;:&quot;tipic&quot;,&quot;tsType&quot;:&quot;'tipic' | 'prognoza'&quot;},&quot;note&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;days&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;{ day: string; icon: 'sun' | 'cloud'; t: string; uv: number }[]&quot;},&quot;onOpenPlan&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const days = p.days ?? [
+      { day: 'Joi 15', icon: 'sun', t: '29°', uv: 8 },
+      { day: 'Vin 16', icon: 'sun', t: '30°', uv: 8 },
+      { day: 'Sâm 17', icon: 'cloud', t: '27°', uv: 6 },
+      { day: 'Dum 18', icon: 'sun', t: '28°', uv: 7 },
+    ];
+    const typical = (p.mode ?? 'tipic') === 'tipic';
+    return {
+      modeLabel: typical ? 'Vremea tipică' : 'Prognoza',
+      note: p.note ?? (typical ? 'Media ultimilor 10 ani. Prognoza apare cu 10 zile înainte.' : 'Actualizată azi, 08:00'),
+      hasLink: !!p.onOpenPlan, onOpenPlan: p.onOpenPlan,
+      n: days.length,
+      days: days.map(d => ({ ...d, sun: d.icon !== 'cloud', cloud: d.icon === 'cloud', uvColor: d.uv >= 8 ? 'var(--alert)' : 'var(--text-2)' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

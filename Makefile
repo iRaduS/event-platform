@@ -1,0 +1,37 @@
+# EPS Next: entry points. Run `make help` for the list.
+# Targets not implemented yet fail loudly with the plan step that brings them,
+# so a placeholder can never pass for a green check.
+
+.DEFAULT_GOAL := help
+.PHONY: help up data train seed test drop-test smoke zip
+
+todo = @echo "make $@: not implemented yet (arrives in $(1), see PLAN.md)" >&2; exit 1
+
+help: ## List the available targets
+	@echo "EPS Next: make <target>"
+	@echo
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+up: ## Build and start db, ml and api (http://localhost:3000)
+	$(call todo,S1)
+
+data: ## Generate the synthetic dataset into data/generated/
+	$(call todo,S2)
+
+train: ## Train the recommender and write services/ml/artifacts/
+	$(call todo,S4)
+
+seed: ## Load data/generated/ into Postgres
+	$(call todo,S3)
+
+test: ## Run the critical-path tests (api holds and orders, ml /recommend)
+	$(call todo,S4)
+
+drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
+	$(call todo,S7)
+
+smoke: ## Hit /api/health and the home page
+	$(call todo,S1)
+
+zip: ## Build eps-next.zip from committed files only
+	$(call todo,S16)

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Anton&amp;family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="eps-tokens.css">
+<style>html,body{margin:0;background:#E7E6E2}body{font-family:"Geist",system-ui,sans-serif;color:#111;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#111}a:hover{color:#5E5E5E}</style>
+</helmet>
+<section data-screen-label="Sistem · intro" style="padding:56px 56px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px;max-width:2000px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+    <span style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.12em;color:#555">EPS NEXT · SISTEM WHITE-LABEL</span>
+    <h1 style="margin:0;font-size:56px;font-weight:700;letter-spacing:-.035em;line-height:1">O interfață, temată pe brand</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#444">Componentele, layout-ul și comportamentul sunt identice. Se schimbă doar tokenii: culori, font display, slot de logo, rampa de niveluri, avatarul ghidului, imaginile și tonul. Tema urmează evenimentul.</p>
+  </div>
+  <a href="EPS Next.dc.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#111;color:#fff;font-weight:600;text-decoration:none">Deschide prototipul →</a>
+</section>
+
+<section data-screen-label="Tokeni" style="padding:24px 56px 40px">
+  <h2 style="margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em">1 · Tokeni</h2>
+  <p style="margin:0 0 20px;font-size:14px;color:#555">Variabile CSS sub <code style="font-family:'Geist Mono',monospace">[data-theme]</code> în eps-tokens.css. Componentele citesc doar <code style="font-family:'Geist Mono',monospace">var(--…)</code>.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,560px);gap:20px">
+    <sc-for list="{{ themes }}" as="t" hint-placeholder-count="3">
+      <div data-theme="{{ t.id }}" style="border-radius:24px;padding:28px;background:var(--bg);color:var(--text);font-family:var(--font-ui);border:1px solid rgba(0,0,0,.12);display:flex;flex-direction:column;gap:22px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+          <span style="font-size:20px;font-weight:700">{{ t.name }}</span>
+          <code style="font-family:var(--font-mono);font-size:12px;color:var(--text-2)">data-theme="{{ t.id }}"</code>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <sc-for list="{{ t.swatches }}" as="sw" hint-placeholder-count="8">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span style="height:52px;border-radius:12px;background:{{ sw.v }};border:1px solid var(--line-strong)"></span>
+              <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text)">{{ sw.n }}</span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-2)">{{ sw.hex }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--line)">
+          <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Eyebrow · {{ t.eyebrow }}</span>
+          <span style="font-family:var(--font-display);font-weight:var(--display-weight);font-size:{{ t.h1Sample }};line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">{{ t.sample }}</span>
+          <span style="font-size:16px;line-height:1.5;color:var(--text-2)">{{ t.body }}</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">{{ t.typeSpec }}</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <button type="button" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">Cumpără bilet</button>
+          <button type="button" style="min-height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">Cu gașca</button>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">card {{ t.radius }} · pill 999</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:16px;border-top:1px solid var(--line)">
+          <span style="font-size:13px;font-weight:700">Rampa de niveluri · nume + formă + culoare</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <sc-for list="{{ t.levels }}" as="lv" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:var(--surface)">
+                <span style="height:6px;border-radius:3px;background:{{ lv.c }}"></span>
+                <span style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><sc-if value="{{ lv.l1 }}" hint-placeholder-val="{{ true }}"><circle cx="6" cy="6" r="4.4" fill="{{ lv.c }}" stroke="var(--text)" stroke-width=".8"></circle></sc-if><sc-if value="{{ lv.l2 }}" hint-placeholder-val="{{ false }}"><path d="M6 .8 L11.2 6 L6 11.2 L.8 6 Z" fill="{{ lv.c }}" stroke="var(--text)" stroke-width=".8"></path></sc-if><sc-if value="{{ lv.l3 }}" hint-placeholder-val="{{ false }}"><path d="M6 1 L11.2 10.8 H.8 Z" fill="{{ lv.c }}" stroke="var(--text)" stroke-width=".8"></path></sc-if><sc-if value="{{ lv.l4 }}" hint-placeholder-val="{{ false }}"><path d="M6 .6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L6 9.1 2.6 11l.8-3.8L.5 4.6l3.9-.4z" fill="{{ lv.c }}" stroke="var(--text)" stroke-width=".8"></path></sc-if></svg>{{ lv.name }}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-2)">{{ lv.hex }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;padding-top:16px;border-top:1px solid var(--line)">
+          <dc-import name="Nova" kind="{{ t.avatar }}" state="idle" size="56" visor="var(--lvl-2)" hint-size="56px,56px"></dc-import>
+          <div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:700">Nova · {{ t.avatarName }}</span><span style="font-size:13px;color:var(--text-2)">{{ t.voice }}</span></div>
+          <span style="margin-left:auto;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:6px;padding:6px 9px">{{ t.logo }}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section data-screen-label="Brățara · link" style="padding:8px 56px 32px"><a href="Bratara Board.dc.html" style="display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:1720px;padding:24px 28px;border-radius:20px;background:#111;color:#fff;text-decoration:none"><span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:24px;font-weight:700;letter-spacing:-.02em">2 · Brățara: toate stările, ambele viewport-uri, ambele teme</span><span style="font-size:14px;color:#c9c9cc">Plus tranzițiile (morph vs. mișcare redusă) și Brățara extinsă. Board separat, ca să rămână rapid.</span></span><span style="font-size:15px;font-weight:600">Deschide board-ul →</span></a></section>
+<section data-screen-label="Nova · avatar" style="padding:24px 56px 40px">
+  <h2 style="margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em">3 · Nova · avatar ca slot de temă</h2>
+  <p style="margin:0 0 20px;font-size:14px;color:#555">Nibiru: astronaut original, 2D, viziera reflectă culoarea nivelului. Orice altă temă (inclusiv Beach, Please!): orb neutru în accentul temei. Cinci stări comune. 28 px în Brățară, iese din ea în Spotlight.</p>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <sc-for list="{{ avatarRows }}" as="ar" hint-placeholder-count="3">
+      <div data-theme="{{ ar.theme }}" style="display:grid;grid-template-columns:220px repeat(5,180px);gap:12px;align-items:stretch;padding:16px;border-radius:18px;background:var(--bg);color:var(--text);font-family:var(--font-ui);width:fit-content">
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:4px"><span style="font-size:15px;font-weight:700">{{ ar.title }}</span><span style="font-size:12.5px;color:var(--text-2)">{{ ar.sub }}</span></div>
+        <sc-for list="{{ ar.states }}" as="st" hint-placeholder-count="5">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;border-radius:14px;background:var(--surface)">
+            <dc-import name="Nova" kind="{{ ar.kind }}" state="{{ st.id }}" size="72" visor="{{ st.visor }}" hint-size="72px,72px"></dc-import>
+            <span style="font-size:13px;font-weight:700">{{ st.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section data-screen-label="Componente" style="padding:24px 56px 40px">
+  <h2 style="margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em">4 · Componente</h2>
+  <p style="margin:0 0 20px;font-size:14px;color:#555">Aceleași componente, randate în teme diferite. Inelul de focus apare pe orice element interactiv (aici forțat pe al treilea buton).</p>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;flex-wrap:wrap;gap:16px">
+      <sc-for list="{{ themes }}" as="t" hint-placeholder-count="3">
+        <div data-theme="{{ t.id }}" style="width:560px;padding:22px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);border:1px solid rgba(0,0,0,.12);display:flex;flex-direction:column;gap:16px">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Button · Chip · {{ t.name }}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+            <button type="button" style="min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">Principal</button>
+            <button type="button" style="min-height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">Secundar</button>
+            <button type="button" style="min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);outline:2px solid var(--accent);outline-offset:3px">Focus</button>
+            <button type="button" disabled="" style="min-height:52px;padding:0 22px;border-radius:999px;border:1px dashed var(--line-strong);background:transparent;color:var(--text-3);font-family:var(--font-ui);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">Indisponibil</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-size:14px;font-weight:700">Lucenzo</span>
+            <span style="min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--accent-tint);border:1px solid var(--accent);font-size:13.5px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>ai ales Latino</span>
+            <span style="min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--accent-tint);border:1px solid var(--accent);font-size:13.5px;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>vii cu prietenii</span>
+            <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:700">Vin 16</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <div data-theme="nibiru" style="width:820px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">EventCard · hero · Nibiru</span><dc-import name="EventCard" variant="hero" title="Galaxia Festival 2027" eyebrow="Top potrivire · Festival latino" dates="15–18 iulie 2027 · Nibiru Arena, Costinești" price="539 RON" badge="Top potrivire" cta="Vezi Galaxia" hint-size="100%,300px"></dc-import></div>
+      <div data-theme="nibiru" style="width:360px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">EventCard · în tema proprie</span><dc-import name="EventCard" theme="beach" title="Beach, Please! 2027" eyebrow="Hip-hop · 5 zile" dates="7–11 iulie 2027 · Nibiru, Costinești" price="599 RON" logo-label="LOGO BEACH, PLEASE!" image-label="FOTO · public, duotone verde" hint-size="100%,430px"></dc-import></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <div data-theme="nibiru" style="width:460px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">TierRow · implicit / ales / epuizat</span>
+        <dc-import name="TierRow" tier-name="Acces General Plus · 4 zile" desc="Tot ce are Acces General, plus Fast Lane la intrare." total="659 RON" hint-size="100%,180px"></dc-import>
+        <dc-import name="TierRow" tier-name="Acces General · 4 zile" desc="Toate cele 4 nopți. Nibiru Arena și Promenada." includes="Bilet 439 RON + servicii emitere 100 RON" total="539 RON" qty="4" badge="Recomandat" hint-size="100%,200px"></dc-import>
+        <dc-import name="TierRow" tier-name="Ultra VIP · 4 zile" desc="Platforma Ultra VIP, bar dedicat, masă la cerere." total="1.239 RON" state="soldout" hint-size="100%,200px"></dc-import>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div data-theme="nibiru" style="width:560px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">PriceLadder · Nibiru</span><dc-import name="PriceLadder" hint-size="100%,320px"></dc-import></div>
+        <div data-theme="beach" style="width:560px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">PriceLadder · Beach, Please!</span><dc-import name="PriceLadder" title="General Access · 5 zile" steps="{{ bpLadder }}" current="1" hint-size="100%,320px"></dc-import></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div data-theme="nibiru" style="width:460px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">WeatherStrip · vremea tipică</span><dc-import name="WeatherStrip" hint-size="100%,190px"></dc-import></div>
+        <div data-theme="beach" style="width:460px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">WeatherStrip · prognoză</span><dc-import name="WeatherStrip" mode="prognoza" days="{{ bpDays }}" hint-size="100%,190px"></dc-import></div>
+        <div data-theme="nibiru" style="width:460px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);display:flex;flex-direction:column;gap:10px">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Toast · declanșat de Nova</span>
+          <div role="status" style="padding:12px 12px 12px 14px;border-radius:16px;background:var(--surface-3);border:1px solid var(--line-strong);color:var(--text);display:flex;align-items:center;gap:12px">
+            <span aria-hidden="true" style="flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:14.5px">Adăugat în coș</strong><span style="font-size:13px;color:var(--text-2)">Nova a pus 4 × Acces General · 2.156 RON</span></div>
+            <span style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);font-size:13px;font-weight:700;display:grid;place-items:center">Anulează</span>
+            <span style="min-height:44px;padding:0 14px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;display:grid;place-items:center">La plată</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <div data-theme="platform" style="width:820px;padding:20px;border-radius:20px;background:var(--bg);font-family:var(--font-ui);border:1px solid rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px">
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">StampCard · Platform · obținută / de obținut</span>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+          <sc-for list="{{ stamps }}" as="st" hint-placeholder-count="5"><dc-import name="StampCard" index="{{ st.index }}" name-label="{{ st.name }}" desc="{{ st.desc }}" earned="{{ st.earned }}" when="1 dec" hint-size="100%,230px"></dc-import></sc-for>
+        </div>
+      </div>
+      <div data-theme="nibiru" style="position:relative;width:460px;height:420px;border-radius:20px;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-ui)">
+        <span style="position:absolute;left:20px;top:16px;z-index:5;font-family:var(--font-mono);font-size:11px;color:#fff">SpotlightOverlay</span>
+        <div style="position:absolute;left:0;right:0;top:40px;display:flex;justify-content:center;z-index:4"><dc-import name="Bratara" viewport="phone" kind="nova" icon="spark" line1="Îți arăt Galaxia" line2="urmărește firul" avatar-away="{{ true }}" level="2" stamps="3" logo-label="LOGO NIBIRU" hint-size="358px,56px"></dc-import></div>
+        <div style="position:absolute;left:24px;right:24px;top:140px;height:96px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);padding:16px;display:flex;justify-content:space-between"><span style="font-size:16px;font-weight:700">Acces General · 4 zile</span><span style="font-size:20px;font-weight:700">539 RON</span></div>
+        <div style="position:absolute;left:18px;right:18px;top:134px;height:108px;border-radius:22px;border:2px solid var(--accent);box-shadow:0 0 0 999px rgba(0,0,0,.7),0 0 30px var(--accent-glow);z-index:2"></div>
+        <svg width="460" height="420" style="position:absolute;inset:0;z-index:3" aria-hidden="true"><line x1="230" y1="96" x2="290" y2="128" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 5"></line><circle cx="290" cy="128" r="4.5" fill="var(--accent)"></circle></svg>
+        <div style="position:absolute;left:24px;right:24px;top:262px;z-index:4;display:flex;gap:8px;align-items:flex-start">
+          <span style="margin-top:-10px"><dc-import name="Nova" kind="astronaut" state="pointing" size="60" visor="var(--lvl-2)" hint-size="60px,60px"></dc-import></span>
+          <div style="flex:1;padding:14px 16px;border-radius:18px;background:var(--surface-3);border:1px solid var(--accent);display:flex;flex-direction:column;gap:12px"><span style="font-size:14.5px;line-height:1.45">Acces General e cel mai bun raport pentru voi 4: 539 RON de persoană, cu taxe incluse.</span><span style="align-self:flex-start;min-height:44px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;display:grid;place-items:center">Adaugă 4 în coș</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="Stări" style="padding:24px 56px 40px">
+  <h2 style="margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em">5 · Stări</h2>
+  <p style="margin:0 0 20px;font-size:14px;color:#555">Toate pot fi declanșate și în prototip, din bara de sus („Ecran” și comutatoarele de simulare).</p>
+  <div style="display:grid;grid-template-columns:repeat(3,460px);gap:16px;align-items:start">
+    <div data-theme="nibiru" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Încărcare · skeleton</span>
+      <div aria-busy="true" style="display:flex;flex-direction:column;gap:10px"><div style="height:150px;border-radius:16px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out infinite"></div><div style="width:70%;height:30px;border-radius:8px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .15s infinite"></div><div style="width:45%;height:14px;border-radius:7px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .3s infinite"></div><div style="height:80px;border-radius:14px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .45s infinite"></div></div>
+    </div>
+    <div data-theme="nibiru" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Gol · fără bilete</span>
+      <div style="min-height:250px;padding:28px 20px;border-radius:20px;border:1px dashed var(--line-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center"><span style="font-size:17px;font-weight:700">Nu ai bilete active.</span><span style="max-width:30ch;font-size:14px;line-height:1.5;color:var(--text-2)">Când cumperi, biletul apare aici și Brățara devine biletul tău, cu cod QR.</span><span style="min-height:48px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;display:grid;place-items:center">Descoperă evenimente</span></div>
+    </div>
+    <div data-theme="beach" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Eroare la plată</span>
+      <div role="alert" style="display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;border:1.5px solid var(--danger);background:var(--surface)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.5"></path></svg><div style="display:flex;flex-direction:column;gap:6px"><strong style="font-size:15.5px">Plata n-a trecut</strong><span style="font-size:14px;line-height:1.45;color:var(--text-2)">Banca a refuzat tranzacția. Nu ți-am luat niciun ban, iar rezervarea e încă activă.</span><div style="display:flex;gap:8px;margin-top:4px"><span style="min-height:44px;padding:0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:800;letter-spacing:.1em;display:grid;place-items:center">ÎNCEARCĂ DIN NOU</span><span style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);font-size:14px;font-weight:700;display:grid;place-items:center">Altă metodă</span></div></div></div>
+    </div>
+    <div data-theme="nibiru" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Tip de bilet epuizat · listă de așteptare</span>
+      <dc-import name="TierRow" tier-name="Ultra VIP · 4 zile" desc="Platforma Ultra VIP, bar dedicat, masă la cerere." total="1.239 RON" state="soldout" hint-size="100%,200px"></dc-import>
+      <dc-import name="TierRow" tier-name="Ultra VIP · 4 zile" desc="Platforma Ultra VIP, bar dedicat, masă la cerere." total="1.239 RON" state="soldout" waitlisted="{{ true }}" hint-size="100%,200px"></dc-import>
+    </div>
+    <div data-theme="nibiru" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Rezervare expirată</span>
+      <div style="display:flex;justify-content:center"><dc-import name="Bratara" viewport="phone" kind="expired" line1="Rezervarea a expirat" line2="Biletele s-au întors în vânzare" progress="0" action-label="Rezervă din nou" level="2" stamps="3" logo-label="LOGO NIBIRU" hint-size="358px,56px"></dc-import></div>
+      <div role="alert" style="padding:20px;border-radius:20px;border:1px solid var(--alert);background:var(--surface);display:flex;flex-direction:column;gap:10px"><span style="font-family:var(--font-display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:-.02em;line-height:1">Rezervarea a expirat</span><span style="font-size:14px;line-height:1.5;color:var(--text-2)">Am ținut biletele 10 minute, apoi s-au întors în vânzare. Numele și datele tale au rămas completate.</span><span style="align-self:flex-start;min-height:48px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:700;display:grid;place-items:center">Rezervă din nou</span></div>
+    </div>
+    <div data-theme="beach" style="padding:20px;border-radius:20px;background:var(--bg);color:var(--text);font-family:var(--font-ui);display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">Nova offline</span>
+      <div style="display:flex;justify-content:center"><dc-import name="Bratara" viewport="phone" kind="offline" line1="Nova e offline" line2="continuă manual" avatar-kind="orb" level="2" stamps="2" theme="beach" logo-label="LOGO BEACH, PLEASE!" hint-size="358px,56px"></dc-import></div>
+      <div role="status" style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--alert);background:var(--surface-2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--alert)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0"></path><path d="M3 3l18 18"></path></svg><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px">Nova e offline · continuă manual</strong><span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">Poți cumpăra normal: biletele, filtrele și plata merg și fără Nova.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section data-screen-label="React mapping" style="padding:24px 56px 72px">
+  <h2 style="margin:0 0 6px;font-size:28px;font-weight:700;letter-spacing:-.02em">6 · Mapare în React + Tailwind + shadcn/ui + Framer Motion</h2>
+  <p style="margin:0 0 20px;font-size:14px;color:#555;max-width:900px">Tailwind citește tokenii: <code style="font-family:'Geist Mono',monospace">colors: {{ twColors }}</code>. Tema se pune pe <code style="font-family:'Geist Mono',monospace">&lt;html data-theme&gt;</code> din ruta evenimentului; Brățara primește <code style="font-family:'Geist Mono',monospace">data-theme</code> propriu după plată.</p>
+  <div style="display:grid;grid-template-columns:repeat(3,460px);gap:12px">
+    <sc-for list="{{ mapping }}" as="m" hint-placeholder-count="6">
+      <div style="padding:18px;border-radius:16px;background:#fff;border:1px solid rgba(0,0,0,.1);display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:15px;font-weight:700">{{ m.name }}</span>
+        <code style="font-family:'Geist Mono',monospace;font-size:12px;line-height:1.5;color:#333">{{ m.api }}</code>
+        <span style="font-size:13px;line-height:1.45;color:#555">{{ m.how }}</span>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  qrEl = null;
+  qr() {
+    if (this.qrEl) return this.qrEl;
+    const N = 25; let x = 2166136261;
+    for (const ch of 'beach-andrei') x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+    let d = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const inF = (r0, c0) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7; let on;
+      const F = inF(0, 0) ? [0, 0] : inF(0, N - 7) ? [0, N - 7] : inF(N - 7, 0) ? [N - 7, 0] : null;
+      if (F) { const fr = r - F[0], fc = c - F[1]; on = fr === 0 || fr === 6 || fc === 0 || fc === 6 || (fr >= 2 && fr <= 4 && fc >= 2 && fc <= 4); }
+      else if ((r <= 7 && c <= 7) || (r <= 7 && c >= N - 8) || (r >= N - 8 && c <= 7)) on = false; else on = rnd() > 0.5;
+      if (on) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" shape-rendering="crispEdges"><path d="' + d + '" fill="#000"/></svg>';
+    this.qrEl = React.createElement('img', { src: 'data:image/svg+xml,' + encodeURIComponent(svg), width: 170, height: 170, alt: 'Cod QR demo', style: { display: 'block', imageRendering: 'pixelated' } });
+    return this.qrEl;
+  }
+  renderVals() {
+    if (!this._st) this._st = this.buildAll();
+    return { ...this._st, rowsLoading: false };
+  }
+  buildAll() {
+    const lvShape = (i) => ({ l1: i === 0, l2: i === 1, l3: i === 2, l4: i === 3 });
+    const LV = ['Curios', 'Explorator', 'Pilot', 'Comandant'];
+    const themes = [
+      { id: 'nibiru', name: 'Nibiru', eyebrow: 'Inter Tight 700, 12 px', sample: 'Care e universul tău?', h1Sample: '48px', body: 'Direct, la persoana a doua, cu vocabular cosmic. Body 16 px.', typeSpec: 'Inter Tight (stand-in Helvetica Now Display) · H1 60/36 · H2 44/28 · −0.02em · UPPERCASE', radius: '20 · inner 12–16', avatar: 'astronaut', avatarName: 'astronaut', voice: 'Ghid prietenos; viziera ia culoarea nivelului.', logo: 'LOGO NIBIRU',
+        swatches: [['--bg', '#000000'], ['--surface', '#111111'], ['--surface-2', '#0A0A0A'], ['--line', 'alb 12%'], ['--accent', '#FFA0D1'], ['--accent-tint', '#FF9FCF 25%'], ['--accent-2', '#ADE2FF'], ['--accent-3', '#F4C85D']], ramp: ['#FFFFFF', '#ADE2FF', '#FFA0D1', '#F4C85D'] },
+      { id: 'beach', name: 'Beach, Please!', eyebrow: 'Geist 800, 12 px, 0.1em', sample: 'Beach, Please!', h1Sample: '84px', body: 'Îndrăzneț, ironic, scurt. Atât.', typeSpec: 'Anton (stand-in condensed) · H1 136/64 · lh 0.84 · UI Geist · butoane Geist 800 UPPERCASE 0.1em', radius: '20 · pill', avatar: 'orb', avatarName: 'orb', voice: 'Fără mascotă: orb neutru în verdele temei.', logo: 'LOGO BEACH, PLEASE!',
+        swatches: [['--bg', '#000000'], ['--surface', '#0C0D0C'], ['--surface-2', '#161816'], ['--surface-3', '#191B19'], ['--accent', '#00FF00'], ['--alert', '#FF6A60'], ['--text-2', 'alb 66%'], ['--text-3', 'alb 48%']], ramp: ['#FFFFFF', '#00FF00 45%', '#00FF00', '#FF6A60'] },
+      { id: 'platform', name: 'Platform (neutru)', eyebrow: 'Geist 600, 12 px', sample: 'Pașaportul tău', h1Sample: '48px', body: 'Neutru, pentru Pașaport și organizatori noi. Negru, alb, un gri.', typeSpec: 'Geist 700 · H1 56/34 · −0.035em · sentence case', radius: '16 · inner 12', avatar: 'orb', avatarName: 'orb', voice: 'Orb gri, fără brand.', logo: 'LOGO EPS',
+        swatches: [['--bg', '#FFFFFF'], ['--surface', '#F4F4F3'], ['--surface-3', '#EAEAE8'], ['--line', 'negru 12%'], ['--text', '#0A0A0A'], ['--text-2', 'negru 68%'], ['--accent', '#5E5E5E'], ['--on-accent', '#FFFFFF']], ramp: ['#D4D4D2', '#A3A3A1', '#6B6B69', '#0A0A0A'] },
+    ].map((t) => ({ ...t, swatches: t.swatches.map(([n, hex]) => ({ n, hex, v: 'var(' + n + ')' })), levels: LV.map((name, i) => ({ name, hex: t.ramp[i], c: 'var(--lvl-' + (i + 1) + ')', ...lvShape(i) })) }));
+
+    const STATES = [
+      ['6', 'Compact · inactiv, cu coș', { kind: 'idle', stamps: 2, level: 2, cart: 4 }],
+      ['1', 'Rezervare · timp', { kind: 'timer', line1: 'Rezervat 09:42', line2: 'Locurile tale sunt ținute', progress: 0.62, actionLabel: 'Mai am nevoie de timp' }],
+      ['1', 'Rezervare expirată', { kind: 'expired', line1: 'Rezervarea a expirat', line2: 'Biletele s-au întors în vânzare', progress: 0, actionLabel: 'Rezervă din nou' }],
+      ['2', 'Coadă · tragere', { kind: 'queue', line1: 'Sala de așteptare', line2: 'tragere în 00:42' }],
+      ['2', 'Coadă · poziție', { kind: 'queue', line1: 'Poziția 312', line2: 'circa 2 min' }],
+      ['2', 'Coadă · e rândul tău', { kind: 'queue', icon: 'check', line1: 'E rândul tău', line2: 'ai 10 minute', avatarState: 'celebrating' }],
+      ['3', 'Nova · ascultă', { kind: 'nova', icon: 'mic', line1: 'Te ascult…', line2: 'vorbește liber', avatarState: 'listening' }],
+      ['3', 'Nova · lucrează', { kind: 'nova', icon: 'spark', line1: 'Caut festivaluri latino pentru 4 persoane', line2: 'pasul 1 din 3', avatarState: 'thinking' }, { line1: 'Citesc biletele Beach, Please!' }],
+      ['3', 'Nova · acționează (Spotlight)', { kind: 'nova', icon: 'spark', line1: 'Îți arăt Galaxia', line2: 'urmărește firul', avatarState: 'pointing', avatarAway: true }, { line1: 'Îți arăt biletul' }],
+      ['3', 'Nova · gata', { kind: 'nova', icon: 'check', line1: 'Gata', line2: '4 bilete în coș', avatarState: 'celebrating' }],
+      ['4', 'Alertă · vreme', { kind: 'alert', icon: 'sun', line1: 'UV 8 la ora 15', line2: 'vezi planul', actionLabel: 'Vezi planul' }],
+      ['4', 'Alertă · preț real', { kind: 'alert', icon: 'tag', line1: 'Prețul crește în 14 zile', line2: '539 → 599 RON, 15 dec', actionLabel: 'Vezi scara' }, { line2: '599 → 699 RON, 15 dec' }],
+      ['4', 'Nova offline', { kind: 'offline', line1: 'Nova e offline', line2: 'continuă manual' }],
+      ['5', 'Recompensă · ștampilă (2,5 s)', { kind: 'reward', icon: 'stamp', line1: 'Ștampilă nouă: Universul tău', line2: '2 din 5 în Pașaport', avatarState: 'celebrating' }],
+      ['5', 'Recompensă · nivel nou (2,5 s)', { kind: 'reward', icon: 'level', line1: 'Nivel nou: Explorator', line2: 'Nivelul 2 din 4', avatarState: 'celebrating' }],
+      ['✓', 'După plată · bilet live', { kind: 'ticket', line1: 'Galaxia · 4 bilete', level: 4, stamps: 5 }, { line1: 'Beach, Please! · 4 bilete' }],
+    ];
+    const COLS = [['nibiru', 'phone'], ['nibiru', 'laptop'], ['beach', 'phone'], ['beach', 'laptop']];
+    const rows = STATES.map(([p, name, base, bp]) => ({ p, name, cells: COLS.map(([theme, vp]) => {
+      const c = { level: 2, stamps: 2, cart: 0, ...base, ...(theme === 'beach' && bp ? bp : {}) };
+      const activity = c.kind !== 'idle' && c.kind !== 'ticket';
+      return { theme, vp, ...c, icon: c.icon, actionLabel: c.actionLabel || '', avatarKind: theme === 'nibiru' ? 'astronaut' : 'orb', avatarState: c.avatarState || 'idle', avatarAway: !!c.avatarAway, urgent: !!c.urgent, progress: c.progress ?? 1, logo: theme === 'nibiru' ? 'LOGO NIBIRU' : 'LOGO BEACH, PLEASE!', width: vp === 'laptop' && activity ? 460 : undefined };
+    }) }));
+
+
+    const AV = [['idle', 'Inactiv'], ['listening', 'Ascultă'], ['thinking', 'Se gândește'], ['pointing', 'Arată'], ['celebrating', 'Sărbătorește']];
+    const visors = ['var(--lvl-1)', 'var(--lvl-2)', 'var(--lvl-3)', 'var(--lvl-4)', 'var(--lvl-4)'];
+    const avatarRows = [['nibiru', 'astronaut', 'Astronaut · Nibiru', 'Viziera: Curios → Comandant'], ['beach', 'orb', 'Orb · Beach, Please!', 'Accent #00FF00'], ['platform', 'orb', 'Orb · Platform', 'Accent gri #5E5E5E']].map(([theme, kind, title, sub]) => ({ theme, kind, title, sub, states: AV.map(([id, label], i) => ({ id, label, visor: kind === 'astronaut' ? visors[i] : 'var(--lvl-2)' })) }));
+
+    return {
+      themes, rows, cols: ['NIBIRU · TELEFON 390', 'NIBIRU · LAPTOP 1440', 'BEACH, PLEASE! · TELEFON 390', 'BEACH, PLEASE! · LAPTOP 1440'],
+      avatarRows, qr: this.qr(),
+      bpLadder: [{ label: 'Faza 1', price: 499, when: 'până la 1 nov' }, { label: 'Faza 2', price: 599, when: 'până la 15 dec' }, { label: 'Faza 3', price: 699, when: 'până la 1 mai' }, { label: 'La intrare', price: 799, when: 'iulie 2027' }],
+      bpDays: [{ day: 'Mie 7', icon: 'sun', t: '28°', uv: 8 }, { day: 'Joi 8', icon: 'sun', t: '29°', uv: 8 }, { day: 'Vin 9', icon: 'sun', t: '30°', uv: 8 }, { day: 'Sâm 10', icon: 'cloud', t: '27°', uv: 6 }, { day: 'Dum 11', icon: 'sun', t: '28°', uv: 7 }],
+      stamps: ['Aterizare', 'Universul tău', 'Plan de zbor', 'Echipaj', 'Îmbarcare'].map((name, i) => ({ index: i + 1, name, earned: i === 0, desc: ['Ai deschis universul.', 'Termină quiz-ul de vibe.', 'Alege un eveniment.', 'Adu-ți gașca.', 'Ia-ți biletul.'][i] })),
+      twColors: "{ accent: 'var(--accent)', surface: 'var(--surface)', … }",
+      mapping: [
+        { name: 'Bratara', api: '<Bratara size="compact|activity" activity={{kind, line1, line2, progress, action}} level stamps cart />', how: 'motion.div cu layout pentru morph; reducedMotion → AnimatePresence cu opacity. Telefon: Sheet (side="bottom", 85vh). Laptop: Popover 440 px + Tabs; fixare → panou lateral.' },
+        { name: 'NovaAvatar', api: '<NovaAvatar kind="astronaut|orb" state="idle|listening|thinking|pointing|celebrating" visor />', how: 'SVG + variants Framer Motion per stare. kind vine din temă, nu din cod.' },
+        { name: 'SpotlightOverlay', api: '<SpotlightOverlay target={ref} text onPrimary />', how: 'Portal + Dialog non-modal; inel cu box-shadow 70%; fir SVG de la Brățară; focus pe acțiunea principală; Esc închide.' },
+        { name: 'Button · Chip', api: 'cva({ variant: primary|secondary|ghost, size })', how: 'shadcn Button și Toggle; culorile vin doar din bg-accent / text-on-accent; focus-visible:ring-accent.' },
+        { name: 'EventCard · TierRow', api: '<EventCard theme? variant="card|hero" /> · <TierRow state="default|selected|soldout" qty />', how: 'shadcn Card. EventCard poate purta data-theme propriu (BP în universul Nibiru). Prețul afișat e mereu total.' },
+        { name: 'PriceLadder · WeatherStrip', api: '<PriceLadder steps current nextDate /> · <WeatherStrip days mode="tipic|prognoza" />', how: 'SVG step chart cu vector-effect; ToggleGroup pentru prognoză / vremea tipică.' },
+        { name: 'StampCard · Toast', api: '<StampCard index earned /> · toast() din Sonner', how: 'Starea nu depinde doar de culoare: bifă, lacăt, text. Toast cu acțiuni „Anulează” și „La plată”.' },
+        { name: 'Tokeni', api: '[data-theme="nibiru|beach|platform"] { --accent: … }', how: 'Tailwind: theme.extend.colors mapate pe var(--…); fonturi prin --font-display / --font-ui.' },
+        { name: 'Mod accesibil', api: '<html data-a11y="on" data-motion="reduced">', how: 'Text +15%, contrast ridicat (--text-2/3, --line), fără autoplay și animații, citire cu voce pe anunțurile Brățării (aria-live).' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

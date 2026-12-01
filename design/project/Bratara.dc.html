@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Anton&amp;family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"><link rel="stylesheet" href="eps-tokens.css"><script src="nova-render.js"></script></helmet>
+<div data-theme="{{ theme }}" data-bratara="{{ kind }}" style="display:inline-flex;position:relative;flex:none;height:{{ outerH }}px;width:{{ width }}px;max-width:100%;transition:{{ morph }};opacity:{{ bandOpacity }};font-family:var(--font-ui);color:var(--text);background:transparent;vertical-align:middle">
+  <div aria-hidden="true" style="position:absolute;left:0;right:12px;top:4px;bottom:4px;border-radius:12px;background:repeating-linear-gradient(45deg,var(--weave) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,var(--weave) 0 1px,transparent 1px 6px),var(--surface);border:1px solid var(--line);box-shadow:0 0 24px -6px var(--accent-glow);overflow:hidden">
+    <div style="position:absolute;left:10px;right:10px;top:3px;border-top:1px dashed var(--line)"></div>
+    <div style="position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:2px;background:{{ stripe }}"></div>
+  </div>
+  <div style="position:relative;display:flex;align-items:center;gap:6px;width:100%;height:100%;padding-left:4px;box-sizing:border-box;opacity:{{ contentOpacity }};transition:{{ fade }}">
+    <button type="button" onClick="{{ onOpen }}" aria-label="{{ openLabel }}" aria-haspopup="dialog" style="flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0 2px 0 0;margin:0;color:inherit;cursor:pointer;text-align:left;border-radius:12px;font:inherit">
+      <span style="position:relative;flex:none;width:36px;height:36px;display:grid;place-items:center">
+        <sc-if value="{{ showRing }}" hint-placeholder-val="{{ false }}">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="18" cy="18" r="16" fill="none" stroke="var(--line-strong)" stroke-width="2.5"></circle><circle cx="18" cy="18" r="16" fill="none" stroke="{{ ringColor }}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="{{ ringDash }}" style="transition:stroke-dasharray .9s linear"></circle></svg>
+        </sc-if>
+        <sc-if value="{{ avatarAway }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--text-3);box-sizing:border-box"></span>
+        </sc-if>
+        <sc-if value="{{ avatarHere }}" hint-placeholder-val="{{ true }}">
+          <span style="display:inline-flex;opacity:{{ avatarOpacity }};filter:{{ avatarFilter }}">
+            {{ avatarEl }}
+          </span>
+        </sc-if>
+        <span aria-hidden="true" style="position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;background:var(--bg);display:grid;place-items:center;border:1px solid var(--line)">
+          <svg width="9" height="9" viewBox="0 0 12 12" style="display:block">
+            <sc-if value="{{ lv.l1 }}" hint-placeholder-val="{{ true }}"><circle cx="6" cy="6" r="4" fill="none" stroke="{{ stripe }}" stroke-width="2"></circle></sc-if>
+            <sc-if value="{{ lv.l2 }}" hint-placeholder-val="{{ false }}"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="{{ stripe }}"></path></sc-if>
+            <sc-if value="{{ lv.l3 }}" hint-placeholder-val="{{ false }}"><path d="M6 1.2 L11 10.5 H1 Z" fill="{{ stripe }}"></path></sc-if>
+            <sc-if value="{{ lv.l4 }}" hint-placeholder-val="{{ false }}"><path d="M6 .6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L6 9.1 2.6 11l.8-3.8L.5 4.6l3.9-.4z" fill="{{ stripe }}"></path></sc-if>
+          </svg>
+        </span>
+      </span>
+      <sc-if value="{{ isCompact }}" hint-placeholder-val="{{ true }}">
+        <span style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+          <sc-if value="{{ showLevelName }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text);white-space:nowrap">{{ levelName }}</span>
+          </sc-if>
+          <span aria-hidden="true" style="display:flex;gap:3px;align-items:center">
+            <sc-for list="{{ dots }}" as="d" hint-placeholder-count="5"><span style="width:7px;height:7px;border-radius:50%;box-sizing:border-box;background:{{ d.bg }};border:1.5px solid {{ d.bd }}"></span></sc-for>
+          </span>
+          <span aria-hidden="true" style="margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a1 1 0 01-1 .8H7.2a1 1 0 01-1-.8z"></path><path d="M9 8V6a3 3 0 016 0v2"></path></svg>{{ cart }}
+          </span>
+        </span>
+      </sc-if>
+      <sc-if value="{{ isTicket }}" hint-placeholder-val="{{ false }}">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+          <span style="display:flex;flex-direction:column;min-width:0;line-height:1.1">
+            <span style="font-size:9.5px;font-weight:800;letter-spacing:.12em;color:var(--accent)">BILET</span>
+            <span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ line1 }}</span>
+          </span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" style="margin-left:auto;flex:none"><rect x="1" y="1" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="11" y="1" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="1" y="11" width="6" height="6" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="11" y="11" width="3" height="3" fill="currentColor"></rect><rect x="14.5" y="14.5" width="2.5" height="2.5" fill="currentColor"></rect></svg>
+        </span>
+      </sc-if>
+      <sc-if value="{{ isActivity }}" hint-placeholder-val="{{ false }}">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0;flex:1">
+          <sc-if value="{{ showIcon }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex:none;width:16px;height:16px;color:{{ iconColor }};display:grid;place-items:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <sc-if value="{{ ico.clock }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></sc-if>
+              <sc-if value="{{ ico.queue }}" hint-placeholder-val="{{ false }}"><path d="M4 7h16M4 12h11M4 17h6"></path></sc-if>
+              <sc-if value="{{ ico.check }}" hint-placeholder-val="{{ false }}"><path d="M5 12.5l4.5 4.5L19 7.5"></path></sc-if>
+              <sc-if value="{{ ico.spark }}" hint-placeholder-val="{{ false }}"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"></path></sc-if>
+              <sc-if value="{{ ico.sun }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></sc-if>
+              <sc-if value="{{ ico.tag }}" hint-placeholder-val="{{ false }}"><path d="M3 12V4h8l10 10-8 8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></sc-if>
+              <sc-if value="{{ ico.stamp }}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="12" r="9" stroke-dasharray="3 2.4"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5"></path></sc-if>
+              <sc-if value="{{ ico.level }}" hint-placeholder-val="{{ false }}"><path d="M12 4l8 15H4z"></path></sc-if>
+              <sc-if value="{{ ico.ticket }}" hint-placeholder-val="{{ false }}"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"></path><path d="M14 7v10" stroke-dasharray="2 2"></path></sc-if>
+              <sc-if value="{{ ico.offline }}" hint-placeholder-val="{{ false }}"><path d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0"></path><path d="M3 3l18 18"></path></sc-if>
+              <sc-if value="{{ ico.alert }}" hint-placeholder-val="{{ false }}"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.5"></path></sc-if>
+              <sc-if value="{{ ico.mic }}" hint-placeholder-val="{{ false }}"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0014 0M12 18v3"></path></sc-if>
+            </svg>
+          </span></sc-if>
+          <span style="display:flex;flex-direction:{{ lineDir }};align-items:{{ lineAlign }};gap:{{ lineGap }};min-width:0;flex:1;line-height:1.2">
+            <span style="flex-shrink:{{ l1Shrink }};min-width:0;max-width:100%;font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{ line1 }}</span>
+            <sc-if value="{{ hasLine2 }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;font-weight:500;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums">{{ line2 }}</span></sc-if>
+          </span>
+          <sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex:none;padding-right:4px">{{ wave }}</span></sc-if>
+        </span>
+      </sc-if>
+    </button>
+    <sc-if value="{{ hasAction }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ onAction }}" style="flex:none;min-height:{{ actionH }}px;max-width:{{ actionMaxW }};white-space:{{ actionWrap }};padding:4px 14px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-family:var(--font-ui);font-size:12px;line-height:1.1;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">{{ actionLabel }}</button>
+    </sc-if>
+    <span aria-hidden="true" title="{{ logoLabel }}" style="flex:none;align-self:stretch;width:26px;border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 40%),var(--surface-3);border:1px solid var(--line-strong);display:grid;place-items:center;box-sizing:border-box">
+      <span style="writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-mono);font-size:7.5px;font-weight:600;letter-spacing:.14em;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:4px;padding:3px 1px">LOGO</span>
+    </span>
+  </div>
+  <span role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ liveText }}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:420,&quot;height&quot;:120},&quot;viewport&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;phone&quot;,&quot;laptop&quot;],&quot;default&quot;:&quot;phone&quot;,&quot;tsType&quot;:&quot;'phone' | 'laptop'&quot;},&quot;kind&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;idle&quot;,&quot;timer&quot;,&quot;expired&quot;,&quot;queue&quot;,&quot;nova&quot;,&quot;alert&quot;,&quot;reward&quot;,&quot;offline&quot;,&quot;ticket&quot;],&quot;default&quot;:&quot;timer&quot;,&quot;tsType&quot;:&quot;'idle' | 'timer' | 'expired' | 'queue' | 'nova' | 'alert' | 'reward' | 'offline' | 'ticket'&quot;},&quot;size&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;activity&quot;],&quot;default&quot;:null,&quot;tsType&quot;:&quot;'compact' | 'activity'&quot;},&quot;line1&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Rezervat 09:42&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;line2&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Locurile tale sunt ținute&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;icon&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;clock&quot;,&quot;queue&quot;,&quot;check&quot;,&quot;spark&quot;,&quot;sun&quot;,&quot;tag&quot;,&quot;stamp&quot;,&quot;level&quot;,&quot;ticket&quot;,&quot;offline&quot;,&quot;alert&quot;,&quot;mic&quot;],&quot;default&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;progress&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;min&quot;:0,&quot;max&quot;:1,&quot;step&quot;:0.01,&quot;default&quot;:0.97,&quot;tsType&quot;:&quot;number&quot;},&quot;urgent&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;actionLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Mai am nevoie de timp&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;level&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:1,&quot;max&quot;:4,&quot;default&quot;:2,&quot;tsType&quot;:&quot;1 | 2 | 3 | 4&quot;},&quot;stamps&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:0,&quot;max&quot;:5,&quot;default&quot;:2,&quot;tsType&quot;:&quot;number&quot;},&quot;cart&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;min&quot;:0,&quot;max&quot;:20,&quot;default&quot;:0,&quot;tsType&quot;:&quot;number&quot;},&quot;avatarKind&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;astronaut&quot;,&quot;orb&quot;],&quot;default&quot;:&quot;astronaut&quot;,&quot;tsType&quot;:&quot;'astronaut' | 'orb'&quot;},&quot;avatarState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;idle&quot;,&quot;listening&quot;,&quot;thinking&quot;,&quot;pointing&quot;,&quot;celebrating&quot;],&quot;default&quot;:&quot;idle&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;avatarAway&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nibiru&quot;,&quot;beach&quot;,&quot;platform&quot;],&quot;default&quot;:null,&quot;tsType&quot;:&quot;'nibiru' | 'beach' | 'platform'&quot;},&quot;logoLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;LOGO NIBIRU&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;width&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;announce&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;openLabel&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;avatarDim&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;boolean&quot;},&quot;onOpen&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;},&quot;onAction&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  state = { flash: false };
+  componentDidUpdate() {
+    const p = this.props; const key = (p.kind ?? 'idle') + '|' + (p.size ?? '') + '|' + (p.viewport ?? 'phone');
+    if (this._k !== undefined && this._k !== key) {
+      this.setState({ flash: true });
+      clearTimeout(this.ft);
+      this.ft = setTimeout(() => this.setState({ flash: false }), 40);
+    }
+    this._k = key;
+  }
+  uid = 'bg' + Math.random().toString(36).slice(2, 8);
+  componentDidMount() {
+    if (!window.EPSNova) this.wait = setInterval(() => { if (window.EPSNova) { clearInterval(this.wait); this.forceUpdate(); } }, 40);
+    const p = this.props; this._k = (p.kind ?? 'idle') + '|' + (p.size ?? '') + '|' + (p.viewport ?? 'phone'); }
+  componentWillUnmount() { clearTimeout(this.ft); clearInterval(this.wait); }
+  renderVals() {
+    const h = React.createElement;
+    const p = this.props;
+    const phone = (p.viewport ?? 'phone') === 'phone';
+    const kind = p.kind ?? 'idle';
+    const size = p.size ?? (kind === 'idle' || kind === 'ticket' ? 'compact' : 'activity');
+    const compact = size === 'compact';
+    const reduced = !!p.reducedMotion;
+    const level = Math.min(4, Math.max(1, Number(p.level ?? 1)));
+    const levelNames = ['Curios', 'Explorator', 'Pilot', 'Comandant'];
+    const stamps = Number(p.stamps ?? 1);
+    const stripe = 'var(--lvl-' + level + ')';
+    const icon = p.icon ?? ({ timer: 'clock', expired: 'clock', queue: 'queue', alert: 'alert', reward: 'stamp', offline: 'offline', nova: 'spark' })[kind] ?? 'spark';
+    const ico = {}; ['clock', 'queue', 'check', 'spark', 'sun', 'tag', 'stamp', 'level', 'ticket', 'offline', 'alert', 'mic'].forEach(k => ico[k] = icon === k);
+    const alertish = kind === 'alert' || kind === 'expired' || (kind === 'timer' && p.urgent);
+    const progress = Math.max(0, Math.min(1, Number(p.progress ?? 1)));
+    const C = 2 * Math.PI * 16;
+    const isListening = kind === 'nova' && p.avatarState === 'listening';
+    const wave = h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: 2, height: 18 } },
+      [0.45, 0.8, 0.6, 1, 0.5, 0.75, 0.35].map((s, i) => h('span', { key: i, style: { width: 3, height: 18, borderRadius: 2, background: 'var(--accent)', transform: 'scaleY(' + s + ')', animation: reduced ? undefined : 'eps-bar ' + (0.6 + (i % 3) * 0.17) + 's ease-in-out ' + i * 0.07 + 's infinite' } })));
+    const width = Number(p.width ?? (compact ? (phone ? 166 : 248) : (phone ? 358 : 540)));
+    const outerH = compact ? (phone ? 44 : 40) : (phone ? 56 : 44);
+    const flash = this.state.flash;
+    const cart = Number(p.cart ?? 0);
+    const line1 = p.line1 ?? '';
+    const line2 = p.line2 ?? '';
+    const lvName = levelNames[level - 1];
+    const openLabel = p.openLabel ?? ('Brățara · nivel ' + lvName + ' · ' + stamps + ' din 5 ștampile · ' + cart + ' în coș' + (line1 && !compact ? ' · ' + line1 : '') + '. Deschide');
+    return {
+      theme: p.theme, kind, width, outerH, stripe, reduced,
+      morph: reduced ? 'none' : 'width .48s cubic-bezier(.2,.8,.2,1), height .48s cubic-bezier(.2,.8,.2,1)',
+      bandOpacity: reduced && flash ? 0 : 1,
+      contentOpacity: !reduced && flash ? 0 : 1,
+      fade: flash ? 'none' : (reduced ? 'opacity .22s ease' : 'opacity .3s ease .12s'),
+      isCompact: compact && kind !== 'ticket',
+      isTicket: kind === 'ticket' && compact,
+      isActivity: !compact,
+      showIcon: kind !== 'timer' && kind !== 'expired',
+      showLevelName: !phone && compact,
+      levelName: lvName,
+      lv: { l1: level === 1, l2: level === 2, l3: level === 3, l4: level === 4 },
+      dots: [0, 1, 2, 3, 4].map(i => ({ bg: i < stamps ? 'var(--text)' : 'transparent', bd: i < stamps ? 'var(--text)' : 'var(--text-3)' })),
+      cart,
+      showRing: kind === 'timer' || kind === 'expired',
+      ringColor: alertish ? 'var(--alert)' : 'var(--accent)',
+      ringDash: (C * progress).toFixed(1) + ' ' + C.toFixed(1),
+      avatarAway: !!p.avatarAway,
+      avatarHere: !p.avatarAway,
+      avatarEl: window.EPSNova ? (reduced && p.theme && window.EPSNova.img ? window.EPSNova.img(h, { kind: p.avatarKind ?? 'astronaut', state: p.avatarState ?? 'idle', size: 28, visor: stripe, uid: this.uid }, p.theme) : window.EPSNova(h, { kind: p.avatarKind ?? 'astronaut', state: p.avatarState ?? 'idle', size: 28, visor: stripe, still: reduced, uid: this.uid })) : h('span', { style: { display: 'block', width: 28, height: 28 } }),
+      avatarLabel: 'Nova · ' + ({ idle: 'în așteptare', listening: 'ascultă', thinking: 'se gândește', pointing: 'arată', celebrating: 'sărbătorește' }[p.avatarState ?? 'idle']),
+      avatarKind: p.avatarKind ?? 'astronaut',
+      avatarState: p.avatarState ?? 'idle',
+      avatarOpacity: kind === 'offline' || p.avatarDim ? 0.45 : 1,
+      avatarFilter: kind === 'offline' || p.avatarDim ? 'grayscale(1)' : 'none',
+      ico, iconColor: alertish ? 'var(--alert)' : 'var(--accent)',
+      line1, line2: phone ? line2 : '· ' + line2, hasLine2: !!line2,
+      lineDir: phone ? 'column' : 'row', lineAlign: phone ? 'flex-start' : 'baseline', lineGap: phone ? '1px' : '8px',
+      isListening, wave,
+      hasAction: !compact && !!p.actionLabel,
+      actionLabel: p.actionLabel, onAction: p.onAction, actionH: phone ? 44 : 32, actionMaxW: phone ? '124px' : 'none', actionWrap: phone ? 'normal' : 'nowrap', l1Shrink: phone ? 1 : 0,
+      onOpen: p.onOpen,
+      logoLabel: p.logoLabel ?? 'LOGO',
+      openLabel,
+      liveText: p.announce ?? (compact ? '' : [line1, line2].filter(Boolean).join(' · ')),
+    };
+  }
+}
+</script>
+</body>
+</html>

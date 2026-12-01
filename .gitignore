@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+
+# OS and local tool state
+.DS_Store
+.claude/settings.local.json
+
+# Screenshots of the real sites (real logos): kept local, never committed or zipped
+design/project/uploads/

@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Anton&amp;family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="eps-tokens.css">
+<style>html,body{margin:0;height:100%;background:#0c0c0d}body{font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:inherit}a:hover{color:var(--accent)}input,textarea,select,button{font:inherit}</style>
+</helmet>
+<div style="height:100vh;display:flex;flex-direction:column;background:#0c0c0d;color:#ededee;font-family:'Geist',system-ui,sans-serif">
+  <div role="toolbar" aria-label="Controale prototip" style="flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 16px;border-bottom:1px solid #26262a;background:#121214;font-size:12.5px">
+    <div style="display:flex;align-items:baseline;gap:8px"><span style="font-weight:700;font-size:14px;letter-spacing:-.01em">EPS Next</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#a3a3a8">prototip clickabil</span></div>
+    <div role="group" aria-label="Viewport" style="display:flex;padding:3px;border-radius:999px;background:#1d1d20;border:1px solid #2c2c30">
+      <button type="button" onClick="{{ setPhone }}" aria-pressed="{{ isPhone }}" style="min-height:30px;padding:0 12px;border-radius:999px;border:0;background:{{ segPhoneBg }};color:{{ segPhoneFg }};font-weight:600;cursor:pointer">Telefon 390</button>
+      <button type="button" onClick="{{ setLaptop }}" aria-pressed="{{ isLaptop }}" style="min-height:30px;padding:0 12px;border-radius:999px;border:0;background:{{ segLapBg }};color:{{ segLapFg }};font-weight:600;cursor:pointer">Laptop 1440</button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px"><span style="color:#a3a3a8">Ecran</span>
+      <select value="" onChange="{{ onJump }}" style="min-height:32px;max-width:260px;border-radius:8px;background:#1d1d20;color:#ededee;border:1px solid #2c2c30;padding:0 8px">
+        <sc-for list="{{ jumps }}" as="j" hint-placeholder-count="1"><option value="{{ j.id }}">{{ j.label }}</option></sc-for>
+      </select>
+    </label>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <sc-for list="{{ simToggles }}" as="t" hint-placeholder-count="4">
+        <button type="button" onClick="{{ t.onClick }}" aria-pressed="{{ t.on }}" style="min-height:30px;padding:0 11px;border-radius:999px;border:1px solid {{ t.bd }};background:{{ t.bg }};color:{{ t.fg }};font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:{{ t.dot }};border:1px solid #a3a3a8"></span>{{ t.label }}</button>
+      </sc-for>
+      <button type="button" onClick="{{ expireNow }}" style="min-height:30px;padding:0 11px;border-radius:999px;border:1px solid #2c2c30;background:transparent;color:#ededee;font-weight:600;cursor:pointer">Expiră rezervarea</button>
+      <button type="button" onClick="{{ resetAll }}" style="min-height:30px;padding:0 11px;border-radius:999px;border:1px solid #2c2c30;background:transparent;color:#ededee;font-weight:600;cursor:pointer">Reset</button>
+    </div>
+    <a href="EPS Next System.dc.html" style="margin-left:auto;font-weight:600;color:#ededee;text-decoration:none;border-bottom:1px solid #55555a">Sistem &amp; componente →</a>
+  </div>
+
+  <div ref="{{ stageRef }}" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px">
+    <div style="position:relative;flex:none;width:{{ scaledW }}px;height:{{ scaledH }}px">
+      <div style="position:absolute;left:0;top:0;width:{{ frameW }}px;height:{{ frameH }}px;transform:scale({{ scale }});transform-origin:0 0">
+        <div style="width:{{ frameW }}px;height:{{ frameH }}px;padding:{{ shellPad }};border-radius:{{ shellRadius }};background:#1a1a1c;box-shadow:inset 0 0 0 1px #2e2e33;display:flex;flex-direction:column;overflow:hidden">
+          <sc-if value="{{ isLaptop }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;height:36px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#161618;border-bottom:1px solid #2a2a2e">
+              <div aria-hidden="true" style="display:flex;gap:7px"><span style="width:11px;height:11px;border-radius:50%;background:#3a3a3f"></span><span style="width:11px;height:11px;border-radius:50%;background:#3a3a3f"></span><span style="width:11px;height:11px;border-radius:50%;background:#3a3a3f"></span></div>
+              <div style="flex:1;display:flex;justify-content:center"><span style="min-width:380px;text-align:center;font-family:'Geist Mono',monospace;font-size:12px;color:#b4b4b9;background:#0f0f10;border-radius:8px;padding:5px 14px">{{ url }}</span></div>
+              <span style="width:60px"></span>
+            </div>
+          </sc-if>
+          <div ref="{{ appRef }}" data-theme="{{ theme }}" data-a11y="{{ a11yAttr }}" data-motion="{{ motionAttr }}" style="position:relative;flex:none;width:{{ vw }}px;height:{{ vh }}px;overflow:hidden;border-radius:{{ appRadius }};background:var(--bg);color:var(--text);font-family:var(--font-ui);container-type:inline-size;transition:background-color .35s">
+
+            <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+              <div aria-hidden="true" style="position:absolute;top:0;left:0;right:0;height:44px;z-index:21;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:600;background:var(--bg);color:var(--text)">
+                <span>9:41</span>
+                <span style="display:flex;align-items:center;gap:6px"><span style="display:flex;align-items:flex-end;gap:2px;height:11px"><span style="width:3px;height:4px;background:currentColor;border-radius:1px"></span><span style="width:3px;height:6px;background:currentColor;border-radius:1px"></span><span style="width:3px;height:8px;background:currentColor;border-radius:1px"></span><span style="width:3px;height:11px;background:currentColor;border-radius:1px"></span></span><span style="width:24px;height:12px;border:1.5px solid currentColor;border-radius:4px;padding:1.5px;display:flex"><span style="flex:1;background:currentColor;border-radius:1.5px"></span></span></span>
+              </div>
+            </sc-if>
+
+            <header style="position:absolute;left:0;right:0;top:{{ headerTop }}px;height:{{ headerH }}px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 {{ headerPad }}px;background:var(--bg);border-bottom:1px solid var(--line)">
+              <div style="display:flex;align-items:center;gap:16px;opacity:{{ sideOpacity }};visibility:{{ sideVis }};transition:opacity .25s">
+                <button type="button" onClick="{{ goPortal }}" aria-label="{{ homeLabel }}" style="min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:var(--text)">
+                  <span style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;max-width:{{ logoMaxW }}px;font-family:var(--font-mono);font-size:{{ logoFs }}px;line-height:1.15;letter-spacing:.1em;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:6px;padding:5px 8px;text-align:left"><span>LOGO</span><span style="color:var(--text)">{{ logoShort }}</span></span>
+                </button>
+                <sc-if value="{{ isLaptop }}" hint-placeholder-val="{{ false }}">
+                  <nav aria-label="Principal" style="display:flex;gap:2px">
+                    <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="3"><button type="button" onClick="{{ n.onClick }}" aria-current="{{ n.current }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:0;background:{{ n.bg }};color:var(--text);font-weight:600;font-size:15px;cursor:pointer" style-hover="background:var(--surface-3)">{{ n.label }}</button></sc-for>
+                  </nav>
+                </sc-if>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;opacity:{{ sideOpacity }};visibility:{{ sideVis }};transition:opacity .25s">
+                <sc-if value="{{ isLaptop }}" hint-placeholder-val="{{ false }}">
+                  <button type="button" role="switch" aria-checked="{{ a11yOn }}" onClick="{{ toggleA11y }}" style="min-height:44px;padding:0 12px 0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:10px">Mod accesibil<span aria-hidden="true" style="width:36px;height:20px;border-radius:999px;background:{{ a11yTrack }};border:1px solid var(--line-strong);position:relative;display:inline-block"><span style="position:absolute;top:2px;left:{{ a11yKnob }};width:14px;height:14px;border-radius:50%;background:{{ a11yKnobBg }};transition:left .2s"></span></span><span style="font-size:12px;color:var(--text-2);min-width:24px">{{ a11yState }}</span></button>
+                </sc-if>
+                <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}">
+                  <button type="button" role="switch" aria-checked="{{ a11yOn }}" aria-label="Mod accesibil" onClick="{{ toggleA11y }}" style="width:44px;height:44px;border-radius:999px;border:1px solid {{ a11yBd }};background:{{ a11yTrack }};color:{{ a11yFg }};display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"></circle><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6M12 15l3 6"></path></svg></button>
+                </sc-if>
+                <button type="button" onClick="{{ goCart }}" aria-label="{{ cartLabel }}" style="position:relative;width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer" style-hover="background:var(--surface-3)">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 01-1 .8H7.2a1 1 0 01-1-.8z"></path><path d="M9 8V6a3 3 0 016 0v2"></path></svg>
+                  <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;display:grid;place-items:center">{{ cartCount }}</span></sc-if>
+                </button>
+              </div>
+            </header>
+
+            <div style="position:absolute;left:0;right:0;top:{{ headerTop }}px;height:{{ headerH }}px;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none">
+              <div style="pointer-events:auto;display:flex">
+                <dc-import name="Bratara" viewport="{{ vp }}" kind="{{ band.kind }}" line1="{{ band.line1 }}" line2="{{ band.line2 }}" icon="{{ band.icon }}" progress="{{ band.progress }}" urgent="{{ band.urgent }}" action-label="{{ band.actionLabel }}" on-action="{{ band.onAction }}" level="{{ level }}" stamps="{{ stampsCount }}" cart="{{ cartCount }}" avatar-kind="{{ band.avatarKind }}" avatar-state="{{ band.avatarState }}" avatar-away="{{ band.avatarAway }}" avatar-dim="{{ novaOffline }}" reduced-motion="{{ reduced }}" theme="{{ band.theme }}" logo-label="{{ band.logo }}" width="{{ band.width }}" announce="{{ band.announce }}" on-open="{{ toggleSheet }}" hint-size="156px,44px"></dc-import>
+              </div>
+            </div>
+
+            <main ref="{{ scrollRef }}" aria-label="{{ screenLabel }}" style="position:absolute;left:0;top:{{ contentTop }}px;bottom:0;right:{{ contentRight }}px;overflow-y:{{ scrollY }};overflow-x:hidden">
+              <div style="zoom:{{ zoom }};min-height:100%;display:flex;flex-direction:column">
+
+                <sc-if value="{{ sc.portal }}" hint-placeholder-val="{{ true }}">
+                  <section data-screen-label="01 Portal" style="position:relative;flex:1;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+                    <div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 22% 30%,var(--img-1),transparent 70%),radial-gradient(ellipse 55% 60% at 80% 62%,var(--img-2),transparent 70%),radial-gradient(ellipse 40% 35% at 58% 12%,var(--img-3),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 1px,transparent 1px 10px),#030303"></div>
+                    <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.1) 35%,rgba(0,0,0,.9) 100%)"></div>
+                    <div style="position:absolute;top:16px;left:clamp(20px,4cqw,64px);right:clamp(20px,4cqw,64px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+                      <span style="font-family:var(--font-mono);font-size:11px;line-height:1.4;color:#fff;border:1px dashed rgba(255,255,255,.5);border-radius:6px;padding:6px 9px;background:rgba(0,0,0,.45)">{{ videoLabel }}</span>
+                      <button type="button" onClick="{{ toggleVideo }}" aria-label="{{ videoBtnLabel }}" style="flex:none;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;cursor:pointer">
+                        <sc-if value="{{ videoPlaying }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg></sc-if>
+                        <sc-if value="{{ videoPaused }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"></path></svg></sc-if>
+                      </button>
+                    </div>
+                    <div style="position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:20px;width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(20px,4cqw,64px) clamp(36px,6cqw,88px)">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Nibiru · Costinești · vara 2027</span>
+                      <h1 style="margin:0;max-width:11ch;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case);text-wrap:balance">Care e <span style="color:var(--accent)">universul</span> tău?</h1>
+                      <p style="margin:0;max-width:44ch;font-size:17px;line-height:1.5;color:var(--text-2)">74 de zile de vară, șase festivaluri. Răspunzi la trei întrebări și îți arătăm unde să aterizezi.</p>
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+                        <button type="button" onClick="{{ startQuiz }}" style="min-height:56px;padding:0 28px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer;display:inline-flex;align-items:center;gap:10px" style-hover="filter:brightness(1.06)">Descoperă în 3 tap-uri<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+                        <button type="button" onClick="{{ seeAll }}" style="min-height:44px;padding:0;background:none;border:0;color:var(--text);font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:5px;cursor:pointer">Vezi toate evenimentele</button>
+                      </div>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.quiz }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="02 Vibe quiz" style="width:100%;max-width:980px;margin:0 auto;padding:20px clamp(20px,4cqw,64px) 56px;display:flex;flex-direction:column;gap:26px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                      <button type="button" onClick="{{ quizBack }}" style="min-height:44px;padding:0 2px;background:none;border:0;color:var(--text-2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Înapoi</button>
+                      <span style="font-size:13px;font-weight:600;color:var(--text-2)">Pasul {{ quizNum }} din 3</span>
+                      <button type="button" onClick="{{ quizSkip }}" style="min-height:44px;padding:0 2px;background:none;border:0;color:var(--text);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer">Sari peste</button>
+                    </div>
+                    <div role="progressbar" aria-label="Progres quiz" aria-valuemin="1" aria-valuemax="3" aria-valuenow="{{ quizNum }}" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+                      <sc-for list="{{ quizBars }}" as="b" hint-placeholder-count="3"><span style="height:4px;border-radius:2px;background:{{ b.bg }}"></span></sc-for>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ q.eyebrow }}</span>
+                      <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">{{ q.title }}</h1>
+                      <p style="margin:0;font-size:15px;color:var(--text-2)">{{ q.sub }}</p>
+                    </div>
+                    <div role="group" aria-label="{{ q.title }}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,{{ q.min }}),1fr));gap:12px">
+                      <sc-for list="{{ q.options }}" as="o" hint-placeholder-count="3">
+                        <button type="button" onClick="{{ o.onClick }}" aria-pressed="{{ o.on }}" style="position:relative;min-height:{{ q.h }}px;padding:18px 20px;border-radius:var(--r-card);border:{{ o.border }};background:{{ o.bg }};color:var(--text);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;transition:border-color .15s,background-color .15s" style-hover="border-color:var(--accent)">
+                          <span aria-hidden="true" style="position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;border:2px solid {{ o.ring }};background:{{ o.dot }};display:grid;place-items:center;color:var(--on-accent)"><sc-if value="{{ o.on }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>
+                          <span style="font-size:22px;font-weight:700;letter-spacing:-.01em;padding-right:36px">{{ o.label }}</span>
+                          <span style="font-size:14px;color:var(--text-2)">{{ o.hint }}</span>
+                        </button>
+                      </sc-for>
+                    </div>
+                    <sc-if value="{{ q.multi }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                        <button type="button" onClick="{{ quizNext }}" style="min-height:56px;padding:0 28px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:var(--btn-weight);cursor:pointer;display:inline-flex;align-items:center;gap:10px">Continuă<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+                        <span aria-live="polite" style="font-size:14px;color:var(--text-2)">{{ soundsNote }}</span>
+                      </div>
+                    </sc-if>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.swipe }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="02b Vibe swipe" style="width:100%;max-width:720px;margin:0 auto;padding:16px clamp(20px,4cqw,64px) 40px;display:flex;flex-direction:column;align-items:center;gap:18px">
+                    <div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">
+                      <button type="button" onClick="{{ swipeBack }}" style="min-height:44px;padding:0 2px;background:none;border:0;color:var(--text-2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Înapoi</button>
+                      <span style="font-size:13px;font-weight:600;color:var(--text-2)">{{ swipeCount }}</span>
+                      <button type="button" onClick="{{ finishSwipe }}" style="min-height:44px;padding:0 2px;background:none;border:0;color:var(--text);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer">Sari peste</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Vibe swipe</span>
+                      <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Ce te prinde?</h1>
+                      <p style="margin:0;font-size:14px;color:var(--text-2)">Trage la dreapta dacă îți place, la stânga dacă nu.</p>
+                    </div>
+                    <div style="position:relative;width:min(100%,310px);aspect-ratio:3/4">
+                      <sc-for list="{{ deck }}" as="c" hint-placeholder-count="1">
+                        <div onPointerDown="{{ c.down }}" onPointerMove="{{ c.move }}" onPointerUp="{{ c.up }}" onPointerCancel="{{ c.up }}" aria-hidden="{{ c.hidden }}" style="position:absolute;inset:0;border-radius:22px;overflow:hidden;border:1px solid var(--line-strong);background:{{ c.bg }};transform:{{ c.transform }};transition:{{ c.transition }};z-index:{{ c.z }};touch-action:none;cursor:grab;user-select:none">
+                          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 50%,rgba(0,0,0,.85))"></div>
+                          <div style="position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:8px">
+                            <span style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5)"></span>
+                            <span style="font-size:13px;font-weight:700;color:#fff">{{ c.handle }}</span>
+                            <span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:#000;background:#fff;border-radius:4px;padding:3px 6px">DEMO</span>
+                          </div>
+                          <span style="position:absolute;top:50%;left:14px;right:14px;transform:translateY(-50%);font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.85);text-align:center">{{ c.label }}</span>
+                          <span aria-hidden="true" style="position:absolute;top:64px;left:18px;transform:rotate(-12deg);font-size:22px;font-weight:800;letter-spacing:.06em;color:var(--on-accent);background:var(--accent);border-radius:8px;padding:4px 10px;opacity:{{ c.likeOp }}">ÎMI PLACE</span>
+                          <span aria-hidden="true" style="position:absolute;top:64px;right:18px;transform:rotate(12deg);font-size:22px;font-weight:800;letter-spacing:.06em;color:#000;background:#fff;border-radius:8px;padding:4px 10px;opacity:{{ c.nopeOp }}">NU PREA</span>
+                          <div style="position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;color:#fff">
+                            <span style="font-size:18px;font-weight:700;line-height:1.25">{{ c.caption }}</span>
+                            <span style="align-self:flex-start;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:4px 10px">#{{ c.tag }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:18px">
+                      <button type="button" onClick="{{ swipeNo }}" aria-label="Nu prea" style="width:64px;height:64px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                      <button type="button" onClick="{{ swipeYes }}" aria-label="Îmi place" style="width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.6a4.3 4.3 0 017.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"></path></svg></button>
+                    </div>
+                    <p style="margin:0;font-size:12.5px;color:var(--text-3)">Tastatură: ← nu prea · → îmi place</p>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.universe }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="03 Universul tău" style="width:100%;max-width:1200px;margin:0 auto;padding:20px clamp(20px,4cqw,64px) 56px;display:flex;flex-direction:column;gap:26px">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ uni.eyebrow }}</span>
+                      <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case);text-wrap:balance">{{ uni.title }}</h1>
+                      <p style="margin:0;max-width:52ch;font-size:16px;line-height:1.5;color:var(--text-2)">{{ uni.sub }}</p>
+                    </div>
+                    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+                      <div aria-busy="true" aria-label="Se încarcă potrivirile" style="display:flex;flex-direction:column;gap:16px">
+                        <div style="height:300px;border-radius:var(--r-card);background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out infinite"></div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px"><div style="height:340px;border-radius:var(--r-card);background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .15s infinite"></div><div style="height:340px;border-radius:var(--r-card);background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .3s infinite"></div><div style="height:340px;border-radius:var(--r-card);background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .45s infinite"></div></div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+                      <sc-if value="{{ uni.hasWhy }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                          <span style="font-size:14px;font-weight:700;margin-right:4px">De ce Galaxia?</span>
+                          <sc-for list="{{ uni.why }}" as="w" hint-placeholder-count="2"><span style="min-height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--accent-tint);border:1px solid var(--accent);font-size:13.5px;font-weight:600;color:var(--text)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{{ w }}</span></sc-for>
+                        </div>
+                      </sc-if>
+                      <dc-import name="EventCard" variant="hero" title="Galaxia Festival 2027" eyebrow="Top potrivire · Festival latino" dates="15–18 iulie 2027 · Nibiru Arena, Costinești" price="539 RON" badge="Top potrivire" logo-label="LOGO NIBIRU" image-label="FOTO · Galaxia, scena principală noaptea" cta="Vezi Galaxia" on-open="{{ openGalaxia }}" hint-size="100%,380px"></dc-import>
+                      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px">
+                        <h2 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h3);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Mai ai trei potriviri</h2>
+                        <button type="button" onClick="{{ askNova }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px">Nu ești sigur? Întreab-o pe Nova</button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px">
+                        <dc-import name="EventCard" theme="beach" title="Beach, Please! 2027" eyebrow="Hip-hop · 5 zile" dates="7–11 iulie 2027 · Nibiru, Costinești" price="599 RON" logo-label="LOGO BEACH, PLEASE!" image-label="FOTO · public, duotone verde" cta="Vezi" on-open="{{ openBeach }}" hint-size="100%,430px"></dc-import>
+                        <dc-import name="EventCard" title="Nebula X Festival 2027" eyebrow="Electronic · 4 zile" dates="22–25 iulie 2027 · Nibiru Arena" price="199 RON" logo-label="LOGO NIBIRU" image-label="FOTO · laser show, violet" cta="Vezi" on-open="{{ openOther }}" hint-size="100%,430px"></dc-import>
+                        <dc-import name="EventCard" title="Retrograde 2027" eyebrow="Anii '90 · 4 zile" dates="27–30 august 2027 · Nibiru Arena" price="469 RON" logo-label="LOGO NIBIRU" image-label="FOTO · public, lumini calde" cta="Vezi" on-open="{{ openOther }}" hint-size="100%,430px"></dc-import>
+                      </div>
+                    </sc-if>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.event }}" hint-placeholder-val="{{ false }}">
+                  <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+                    <div aria-busy="true" aria-label="Se încarcă evenimentul" style="display:flex;flex-direction:column;gap:18px">
+                      <div style="height:clamp(240px,32cqw,420px);background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out infinite"></div>
+                      <div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(20px,4cqw,64px);display:flex;flex-direction:column;gap:12px"><div style="width:70%;height:44px;border-radius:10px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out infinite"></div><div style="width:45%;height:16px;border-radius:8px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .2s infinite"></div><div style="height:120px;border-radius:16px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .3s infinite"></div><div style="height:120px;border-radius:16px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .45s infinite"></div></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+                    <section data-screen-label="04 Pagina evenimentului" style="display:flex;flex-direction:column;width:100%">
+                      <div style="position:relative;height:clamp(240px,32cqw,420px);background:radial-gradient(ellipse 60% 70% at 25% 40%,var(--img-1),transparent 70%),radial-gradient(ellipse 50% 60% at 80% 60%,var(--img-2),transparent 70%),radial-gradient(ellipse 30% 40% at 60% 10%,var(--img-3),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 1px,transparent 1px 10px),#040404">
+                        <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),transparent 40%,rgba(0,0,0,.75))"></div>
+                        <div style="position:absolute;top:12px;left:clamp(20px,4cqw,64px);right:clamp(20px,4cqw,64px);display:flex;justify-content:space-between;align-items:center;gap:10px">
+                          <button type="button" onClick="{{ eventBack }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Universul tău</button>
+                          <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;color:#fff;border:1px dashed rgba(255,255,255,.55);border-radius:6px;padding:6px 9px;background:rgba(0,0,0,.4)">{{ ev.logo }}</span>
+                        </div>
+                        <span style="position:absolute;left:clamp(20px,4cqw,64px);bottom:14px;font-family:var(--font-mono);font-size:10.5px;color:rgba(255,255,255,.85)">{{ ev.heroLabel }}</span>
+                      </div>
+                      <div style="width:100%;max-width:1200px;margin:0 auto;padding:24px clamp(20px,4cqw,64px) 8px;display:flex;flex-direction:column;gap:12px">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ ev.eyebrow }}</span>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case);text-wrap:balance">{{ ev.name }}</h1>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--text-2)"><span style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>{{ ev.datesLong }}</span><span style="display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>{{ ev.venue }}</span></div>
+                      </div>
+                      <div style="width:100%;max-width:1200px;margin:0 auto;padding:16px clamp(20px,4cqw,64px) 40px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+                        <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+                          <p style="margin:0;max-width:60ch;font-size:17px;line-height:1.55;color:var(--text)">{{ ev.intro }}</p>
+                          <div style="display:flex;flex-direction:column;gap:10px">
+                            <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--text-2)">Line-up</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ ev.lineup }}" as="a" hint-placeholder-count="3"><span style="min-height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);font-size:15px;font-weight:700">{{ a }}</span></sc-for></div>
+                          </div>
+                          <dc-import name="WeatherStrip" days="{{ ev.days }}" mode="tipic" on-open-plan="{{ goPlan }}" hint-size="100%,190px"></dc-import>
+                          <dc-import name="PriceLadder" steps="{{ ev.ladder }}" current="{{ ev.ladderCur }}" next-date="{{ ev.nextDate }}" title="{{ ev.ladderTitle }}" spot-id="ladder" hint-size="100%,330px"></dc-import>
+                        </div>
+                        <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:12px">
+                          <div style="display:flex;flex-direction:column;gap:4px">
+                            <h2 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Bilete</h2>
+                            <span style="font-size:14px;color:var(--text-2)">Prețuri totale, cu taxe incluse. Ce vezi aici plătești.</span>
+                          </div>
+                          <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
+                            <dc-import name="TierRow" tier-name="{{ t.name }}" desc="{{ t.desc }}" includes="{{ t.inc }}" total="{{ t.total }}" state="{{ t.state }}" qty="{{ t.qty }}" badge="{{ t.badge }}" waitlisted="{{ t.waitlisted }}" spot-id="{{ t.spot }}" on-inc="{{ t.inc1 }}" on-dec="{{ t.dec1 }}" on-waitlist="{{ t.wait }}" hint-size="100%,190px"></dc-import>
+                          </sc-for>
+                          <button type="button" onClick="{{ toggleGang }}" aria-expanded="{{ gangOpen }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.4"></circle><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M15 14.2c2.4-.3 4.6 1.4 5.2 4.8"></path></svg>Cumpără cu gașca</button>
+                          <sc-if value="{{ gangOpen }}" hint-placeholder-val="{{ false }}">
+                            <div style="padding:18px;border-radius:16px;border:1px solid var(--line-strong);background:var(--surface);display:flex;flex-direction:column;gap:14px">
+                              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+                                <span style="font-size:16px;font-weight:700">Câți sunteți?</span>
+                                <div role="group" aria-label="Mărimea gășcii" style="display:flex;align-items:center;gap:4px">
+                                  <button type="button" onClick="{{ gangDec }}" aria-label="Mai puțini" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:20px;cursor:pointer">−</button>
+                                  <span aria-live="polite" style="min-width:32px;text-align:center;font-size:18px;font-weight:700">{{ gangN }}</span>
+                                  <button type="button" onClick="{{ gangInc }}" aria-label="Mai mulți" style="width:44px;height:44px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:20px;cursor:pointer">+</button>
+                                </div>
+                              </div>
+                              <p style="margin:0;font-size:14px;line-height:1.5;color:var(--text-2)">Fiecare bilet e pe numele cuiva din gașcă. Plătești tot acum sau 10 lei acum și restul în rate.</p>
+                              <button type="button" onClick="{{ gangReserve }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">{{ gangCta }}</button>
+                            </div>
+                          </sc-if>
+                        </div>
+                      </div>
+                      <sc-if value="{{ cartHere }}" hint-placeholder-val="{{ false }}">
+                        <div style="position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line)">
+                          <div style="max-width:1200px;margin:0 auto;padding:12px clamp(20px,4cqw,64px);display:flex;align-items:center;justify-content:space-between;gap:12px">
+                            <div style="display:flex;flex-direction:column;min-width:0"><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ totalFmt }} RON</span><span style="font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cartShort }} · taxe incluse</span></div>
+                            <button type="button" onClick="{{ goCheckout }}" style="flex:none;min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer;display:inline-flex;align-items:center;gap:8px">Continuă la plată<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </section>
+                  </sc-if>
+                </sc-if>
+
+                <sc-if value="{{ sc.checkout }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="06 Checkout" style="width:100%;max-width:640px;margin:0 auto;padding:12px clamp(20px,4cqw,40px) 56px;display:flex;flex-direction:column;gap:20px">
+                    <sc-if value="{{ coEmpty }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top:24px;padding:44px 24px;border-radius:var(--r-card);border:1px dashed var(--line-strong);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 01-1 .8H7.2a1 1 0 01-1-.8z"></path><path d="M9 8V6a3 3 0 016 0v2"></path></svg>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Coșul e gol</h1>
+                        <p style="margin:0;max-width:34ch;font-size:15px;line-height:1.5;color:var(--text-2)">Alege un bilet și ți-l ținem rezervat 10 minute cât completezi datele.</p>
+                        <button type="button" onClick="{{ goUniverse }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Vezi evenimentele</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ coQueue }}" hint-placeholder-val="{{ false }}">
+                      <div role="status" style="margin-top:12px;padding:28px 22px;border-radius:var(--r-card);border:1px solid var(--line-strong);background:var(--surface);display:flex;flex-direction:column;gap:14px">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Sala de așteptare · {{ coEvName }}</span>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case);font-variant-numeric:tabular-nums">{{ queueView.title }}</h1>
+                        <p style="margin:0;font-size:15px;line-height:1.5;color:var(--text-2)">{{ queueView.text }}</p>
+                        <div aria-hidden="true" style="height:6px;border-radius:3px;background:var(--line-strong);overflow:hidden"><div style="height:100%;width:{{ queueView.pct }};background:var(--accent);transition:width .3s"></div></div>
+                        <button type="button" onClick="{{ skipQueue }}" style="align-self:flex-start;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Sari peste (demo)</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ coExpired }}" hint-placeholder-val="{{ false }}">
+                      <div role="alert" style="margin-top:12px;padding:28px 22px;border-radius:var(--r-card);border:1px solid var(--alert);background:var(--surface);display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+                        <span style="width:48px;height:48px;border-radius:50%;border:1.5px solid var(--alert);display:grid;place-items:center;color:var(--alert)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Rezervarea a expirat</h1>
+                        <p style="margin:0;font-size:15px;line-height:1.5;color:var(--text-2)">Am ținut biletele 10 minute, apoi s-au întors în vânzare. Numele și datele tale au rămas completate.</p>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px">
+                          <button type="button" onClick="{{ restartRes }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Rezervă din nou</button>
+                          <button type="button" onClick="{{ backToEvent }}" style="min-height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Înapoi la eveniment</button>
+                        </div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ coForm }}" hint-placeholder-val="{{ false }}">
+                      <div style="padding:22px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line-strong);display:flex;flex-direction:column;gap:8px">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Total · totul inclus</span>
+                        <span style="font-family:var(--font-display);font-weight:var(--display-weight);font-size:clamp(48px,5cqw,68px);line-height:.92;letter-spacing:var(--display-tracking);font-variant-numeric:tabular-nums">{{ totalFmt }} RON</span>
+                        <span style="font-size:14.5px;font-weight:600">{{ cartLine }}</span>
+                        <span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">{{ coCopy.fee }}</span>
+                        <sc-if value="{{ payRate }}" hint-placeholder-val="{{ false }}"><span style="margin-top:4px;padding:10px 12px;border-radius:12px;background:var(--accent-tint);border:1px solid var(--accent);font-size:14px;line-height:1.45">{{ rateLine }}</span></sc-if>
+                      </div>
+                      <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px">
+                        <legend style="padding:0;margin-bottom:4px;font-size:19px;font-weight:700">{{ holdersTitle }}</legend>
+                        <span style="font-size:13.5px;color:var(--text-2);margin-top:-4px">{{ holdersSub }}</span>
+                        <sc-for list="{{ holders }}" as="h" hint-placeholder-count="2">
+                          <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;font-weight:600;color:var(--text-2)">Bilet {{ h.n }} · {{ h.tier }}</span><input value="{{ h.value }}" onChange="{{ h.onChange }}" placeholder="Nume și prenume" autocomplete="name" aria-invalid="{{ h.invalid }}" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid {{ h.border }};background:var(--surface-2);color:var(--text);font-size:16px"></label>
+                          <sc-if value="{{ h.invalid }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--danger)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>Scrie numele pentru biletul {{ h.n }}.</span></sc-if>
+                        </sc-for>
+                      </fieldset>
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <span id="pay-mode-label" style="font-size:19px;font-weight:700">Cum plătești?</span>
+                        <div role="radiogroup" aria-labelledby="pay-mode-label" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--line)">
+                          <button type="button" role="radio" aria-checked="{{ payFull }}" onClick="{{ setFull }}" style="min-height:48px;border-radius:999px;border:0;background:{{ fullBg }};color:{{ fullFg }};font-size:15px;font-weight:700;cursor:pointer">Integral</button>
+                          <button type="button" role="radio" aria-checked="{{ payRate }}" onClick="{{ setRate }}" style="min-height:48px;border-radius:999px;border:0;background:{{ rateBg }};color:{{ rateFg }};font-size:15px;font-weight:700;cursor:pointer">10 lei acum + rate</button>
+                        </div>
+                      </div>
+                      <div role="radiogroup" aria-label="Metodă de plată" style="display:flex;flex-direction:column;gap:8px">
+                        <sc-for list="{{ methods }}" as="m" hint-placeholder-count="3">
+                          <button type="button" role="radio" aria-checked="{{ m.on }}" onClick="{{ m.onClick }}" style="min-height:58px;padding:0 16px;border-radius:14px;border:{{ m.border }};background:{{ m.bg }};color:var(--text);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700;text-align:left;cursor:pointer">
+                            <span aria-hidden="true" style="flex:none;width:22px;height:22px;border-radius:50%;border:2px solid {{ m.ring }};display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:{{ m.dot }}"></span></span>
+                            <span>{{ m.label }}</span><span style="margin-left:auto;font-size:12.5px;font-weight:500;color:var(--text-2)">{{ m.note }}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ methodCard }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                          <label style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)">Numărul cardului<input inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-size:16px"></label>
+                          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)">Expiră<input autocomplete="cc-exp" placeholder="LL/AA" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-size:16px"></label>
+                          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)">CVC<input inputmode="numeric" autocomplete="cc-csc" placeholder="123" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-size:16px"></label>
+                        </div>
+                      </sc-if>
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)">Email pentru bilete<input type="email" value="{{ email }}" onChange="{{ onEmail }}" autocomplete="email" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-size:16px"></label>
+                        <button type="button" role="checkbox" aria-checked="{{ guest }}" onClick="{{ toggleGuest }}" style="min-height:48px;padding:0;background:none;border:0;color:var(--text);display:flex;align-items:center;gap:12px;text-align:left;font-size:14.5px;cursor:pointer">
+                          <span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:7px;border:2px solid {{ guestBd }};background:{{ guestMark }};display:grid;place-items:center;color:var(--on-accent)"><sc-if value="{{ guest }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>
+                          <span>Continui fără cont. Biletele vin pe email și în Brățară.</span>
+                        </button>
+                      </div>
+                      <sc-if value="{{ payError }}" hint-placeholder-val="{{ false }}">
+                        <div role="alert" style="display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;border:1.5px solid var(--danger);background:var(--surface)">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+                          <div style="display:flex;flex-direction:column;gap:6px">
+                            <strong style="font-size:15.5px">Plata n-a trecut</strong>
+                            <span style="font-size:14px;line-height:1.45;color:var(--text-2)">Banca a refuzat tranzacția. Nu ți-am luat niciun ban, iar rezervarea e încă activă.</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+                              <button type="button" onClick="{{ retryPay }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Încearcă din nou</button>
+                              <button type="button" onClick="{{ otherMethod }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Altă metodă</button>
+                            </div>
+                          </div>
+                        </div>
+                      </sc-if>
+                      <button type="button" onClick="{{ pay }}" aria-busy="{{ paying }}" style="min-height:58px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer;opacity:{{ payOp }}">{{ payLabel }}</button>
+                      <p style="margin:0;font-size:12.5px;line-height:1.5;color:var(--text-2);text-align:center">Plată securizată. Ce vezi sus e tot ce plătești.</p>
+                    </sc-if>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.ticket }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="07 Bilet live" style="width:100%;max-width:1200px;margin:0 auto;padding:20px clamp(20px,4cqw,64px) 56px;display:flex;flex-direction:column;gap:22px">
+                    <sc-if value="{{ noTicket }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:16px">
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Biletele mele</h1>
+                        <div style="min-height:280px;padding:40px 24px;border-radius:var(--r-card);border:1px dashed var(--line-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center">
+                          <span style="font-size:18px;font-weight:700">Nu ai bilete active.</span>
+                          <span style="max-width:36ch;font-size:15px;line-height:1.5;color:var(--text-2)">Când cumperi, biletul apare aici și Brățara devine biletul tău, cu cod QR.</span>
+                          <button type="button" onClick="{{ goUniverse }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Descoperă evenimente</button>
+                        </div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ hasTicket }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ tk.eyebrow }}</span>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case);text-wrap:balance">{{ tk.name }}</h1>
+                        <span style="font-size:15px;color:var(--text-2)">{{ tk.dates }} · {{ tk.venue }}</span>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+                        <div style="flex:1 1 340px;max-width:480px;min-width:0;display:flex;flex-direction:column;gap:12px">
+                          <div style="padding:18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line-strong);display:flex;flex-direction:column;align-items:center;gap:14px">
+                            <div style="align-self:stretch;display:flex;align-items:center;justify-content:space-between">
+                              <button type="button" onClick="{{ holderPrev }}" aria-label="Biletul anterior" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                              <span aria-live="polite" style="font-size:14px;font-weight:700">Bilet {{ tk.idxLabel }}</span>
+                              <button type="button" onClick="{{ holderNext }}" aria-label="Biletul următor" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                            </div>
+                            <div style="background:#fff;padding:16px;border-radius:18px;line-height:0">{{ qrBig }}</div>
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center">
+                              <span style="font-size:20px;font-weight:700">{{ tk.holder }}</span>
+                              <span style="font-size:14px;color:var(--text-2)">{{ tk.tierName }}</span>
+                              <span style="font-size:13.5px;color:var(--text-2)">{{ tk.gate }}</span>
+                            </div>
+                            <span style="font-size:12.5px;color:var(--text-2);text-align:center">Arată codul la intrare. Dă luminozitatea la maximum.</span>
+                          </div>
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                            <button type="button" onClick="{{ openTransfer }}" aria-expanded="{{ tkTransfer }}" style="min-height:52px;padding:6px 12px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:var(--btn-size);line-height:1.15;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Transferă</button>
+                            <button type="button" onClick="{{ openResell }}" aria-expanded="{{ tkResell }}" style="min-height:52px;padding:6px 12px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:var(--btn-size);line-height:1.15;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Revinde la preț nominal</button>
+                          </div>
+                          <sc-if value="{{ tkTransfer }}" hint-placeholder-val="{{ false }}">
+                            <div style="padding:16px;border-radius:16px;border:1px solid var(--line-strong);background:var(--surface-2);display:flex;flex-direction:column;gap:12px">
+                              <strong style="font-size:15.5px">Transferă biletul lui {{ tk.holder }}</strong>
+                              <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text-2)">Email sau telefon<input placeholder="prieten@exemplu.ro" style="min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--surface);color:var(--text);font-size:16px"></label>
+                              <span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">Codul vechi se anulează și se emite unul nou, pe numele noului deținător.</span>
+                              <button type="button" onClick="{{ confirmTransfer }}" style="min-height:50px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Trimite invitația</button>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{ tkResell }}" hint-placeholder-val="{{ false }}">
+                            <div style="padding:16px;border-radius:16px;border:1px solid var(--line-strong);background:var(--surface-2);display:flex;flex-direction:column;gap:12px">
+                              <strong style="font-size:15.5px">Revinde la {{ tk.price }} RON</strong>
+                              <span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">Exact cât ai dat, nici mai mult, nici mai puțin. Îl punem în vânzarea oficială; primești banii când se vinde. Până atunci rămâne al tău.</span>
+                              <button type="button" onClick="{{ confirmResell }}" style="min-height:50px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Pune în vânzare</button>
+                            </div>
+                          </sc-if>
+                        </div>
+                        <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px">
+                          <div style="padding:20px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px">
+                            <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ tk.countLabel }}</span>
+                            <div role="timer" aria-label="Timp până la eveniment" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+                              <sc-for list="{{ count }}" as="c" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:14px;background:var(--surface)"><span style="font-family:var(--font-display);font-weight:var(--display-weight);font-size:clamp(30px,3cqw,46px);line-height:1;color:{{ countColor }};font-variant-numeric:tabular-nums">{{ c.v }}</span><span style="font-size:12px;color:var(--text-2)">{{ c.u }}</span></div></sc-for>
+                            </div>
+                          </div>
+                          <div style="padding:20px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px">
+                            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:18px;font-weight:700">Planul tău · {{ tk.planDay }}</span><span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2)">program demo</span></div>
+                            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                              <span style="min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13.5px;font-weight:600"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>29° · se simte ca 32°</span>
+                              <span style="min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:1px solid var(--alert);font-size:13.5px;font-weight:700"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--alert)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>UV 8 la 15:00</span>
+                              <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13.5px;font-weight:600">Vânt 14 km/h</span>
+                              <span style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13.5px;font-weight:600">Marea 24°</span>
+                            </div>
+                            <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+                              <sc-for list="{{ tkPlan }}" as="p" hint-placeholder-count="4"><li style="display:grid;grid-template-columns:64px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)"><span style="font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--accent)">{{ p.h }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ p.t }}</span><span style="font-size:13px;color:var(--text-2)">{{ p.w }}</span></span></li></sc-for>
+                            </ol>
+                            <button type="button" onClick="{{ goPlan }}" style="min-height:50px;padding:0 20px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Plan după vreme</button>
+                          </div>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.plan }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="09 Plan după vreme" style="width:100%;max-width:1200px;margin:0 auto;padding:16px clamp(20px,4cqw,64px) 56px;display:flex;flex-direction:column;gap:20px">
+                    <button type="button" onClick="{{ planBack }}" style="align-self:flex-start;min-height:44px;padding:0 2px;background:none;border:0;color:var(--text-2);font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Înapoi</button>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ planEvName }} · Costinești</span>
+                      <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Plan după vreme</h1>
+                    </div>
+                    <div role="group" aria-label="Alege ziua" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">
+                      <sc-for list="{{ planDays }}" as="pd" hint-placeholder-count="4"><button type="button" onClick="{{ pd.onClick }}" aria-pressed="{{ pd.on }}" style="flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid {{ pd.bd }};background:{{ pd.bg }};color:{{ pd.fg }};font-size:14px;font-weight:700;cursor:pointer">{{ pd.label }}</button></sc-for>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+                      <div style="flex:1 1 440px;min-width:0;padding:20px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:16px">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                          <span style="font-size:20px;font-weight:700">{{ pw.title }}</span>
+                          <div role="radiogroup" aria-label="Tip de date" style="display:flex;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line)">
+                            <button type="button" role="radio" aria-checked="{{ planForecast }}" onClick="{{ setForecast }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:0;background:{{ foBg }};color:{{ foFg }};font-size:13.5px;font-weight:700;cursor:pointer">Prognoză</button>
+                            <button type="button" role="radio" aria-checked="{{ planTypical }}" onClick="{{ setTypical }}" style="min-height:40px;padding:0 14px;border-radius:999px;border:0;background:{{ tipBg }};color:{{ tipFg }};font-size:13.5px;font-weight:700;cursor:pointer">Vremea tipică</button>
+                          </div>
+                        </div>
+                        <span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">{{ pw.note }}</span>
+                        <div style="display:flex;align-items:center;gap:16px">
+                          <span aria-hidden="true" style="color:var(--accent-3)"><sc-if value="{{ pw.isSun }}" hint-placeholder-val="{{ true }}"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path></svg></sc-if><sc-if value="{{ pw.isCloud }}" hint-placeholder-val="{{ false }}"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="9" cy="9" r="3.4"></circle><path d="M9 2.8v1.4M3 9h1.4M4.8 4.8l1 1"></path><path d="M8 19h9a3.5 3.5 0 000-7 5 5 0 00-9.6 1.6A2.7 2.7 0 008 19z"></path></svg></sc-if></span>
+                          <span style="font-family:var(--font-display);font-weight:var(--display-weight);font-size:clamp(56px,5cqw,72px);line-height:.9;letter-spacing:var(--display-tracking)">{{ pw.temp }}</span>
+                          <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">{{ pw.cond }}</span><span style="font-size:14px;color:var(--text-2)">{{ pw.feels }}</span></span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+                          <div style="padding:14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;font-weight:600;color:var(--text-2)">Indice UV</span><span style="font-size:26px;font-weight:700">{{ pw.uv }}</span><span style="font-size:12.5px;color:var(--text-2)">{{ uvLabel }} · vârf la 15:00</span></div>
+                          <div style="padding:14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;font-weight:600;color:var(--text-2)">Temperatura resimțită</span><span style="font-size:26px;font-weight:700">{{ pw.feelsVal }}</span><span style="font-size:12.5px;color:var(--text-2)">la umbră, la 15:00</span></div>
+                          <div style="padding:14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;font-weight:600;color:var(--text-2)">Vânt</span><span style="font-size:20px;font-weight:700">{{ pw.wind }}</span><span style="font-size:12.5px;color:var(--text-2)">se întețește seara</span></div>
+                          <div style="padding:14px;border-radius:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px"><span style="font-size:12.5px;font-weight:600;color:var(--text-2)">Temperatura mării</span><span style="font-size:26px;font-weight:700">{{ pw.sea }}</span><span style="font-size:12.5px;color:var(--text-2)">la mal, dimineața</span></div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <span style="font-size:12.5px;font-weight:600;color:var(--text-2)">UV pe ore</span>
+                          <div role="img" aria-label="UV pe ore: 10:00 4, 12:00 7, 14:00 8, 15:00 8, 16:00 7, 18:00 3" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:92px">
+                            <sc-for list="{{ uvHours }}" as="u" hint-placeholder-count="6"><div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%"><span style="font-size:12px;font-weight:700">{{ u.v }}</span><span style="width:100%;max-width:28px;height:{{ u.hgt }};border-radius:6px 6px 2px 2px;background:{{ u.bg }}"></span><span style="font-size:11px;color:var(--text-2)">{{ u.hh }}</span></div></sc-for>
+                          </div>
+                        </div>
+                      </div>
+                      <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:12px">
+                        <sc-for list="{{ planAlerts }}" as="al" hint-placeholder-count="2">
+                          <div role="note" style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px solid var(--line-strong);background:var(--surface-2)">
+                            <span aria-hidden="true" style="flex:none;width:38px;height:38px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;color:var(--alert)">
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <sc-if value="{{ al.isSun }}" hint-placeholder-val="{{ true }}"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></sc-if>
+                                <sc-if value="{{ al.isWind }}" hint-placeholder-val="{{ false }}"><path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h8"></path></sc-if>
+                                <sc-if value="{{ al.isWave }}" hint-placeholder-val="{{ false }}"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"></path></sc-if>
+                              </svg>
+                            </span>
+                            <div style="display:flex;flex-direction:column;gap:3px"><strong style="font-size:15.5px">{{ al.title }}</strong><span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">{{ al.text }}</span></div>
+                          </div>
+                        </sc-for>
+                        <div style="padding:18px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px">
+                          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:18px;font-weight:700">Ce iei cu tine</span><span aria-live="polite" style="font-size:13px;color:var(--text-2)">{{ packedNote }}</span></div>
+                          <ul style="list-style:none;margin:0;padding:0">
+                            <sc-for list="{{ packList }}" as="pk" hint-placeholder-count="5"><li style="border-top:1px solid var(--line)"><label style="display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer"><input type="checkbox" checked="{{ pk.on }}" onChange="{{ pk.onChange }}" style="flex:none;width:22px;height:22px;margin:0;accent-color:var(--accent);cursor:pointer"><span style="font-size:15px;text-decoration:{{ pk.deco }};color:{{ pk.fg }}">{{ pk.t }}</span></label></li></sc-for>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.passport }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="08 Pașaport" style="width:100%;max-width:1200px;margin:0 auto;padding:20px clamp(20px,4cqw,64px) 56px;display:flex;flex-direction:column;gap:28px">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">EPS · Pașaport</span>
+                      <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking);text-transform:var(--display-case)">Pașaportul tău</h1>
+                      <p style="margin:0;max-width:56ch;font-size:16px;line-height:1.5;color:var(--text-2)">Unul singur, pentru toate evenimentele de pe platformă. Ștampilele și nivelul te urmează de la un festival la altul.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch">
+                      <div style="flex:1 1 300px;padding:22px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:18px">
+                        <span aria-hidden="true" style="flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--text)"><svg width="34" height="34" viewBox="0 0 12 12"><sc-if value="{{ lvShape.l1 }}" hint-placeholder-val="{{ true }}"><circle cx="6" cy="6" r="4" fill="{{ levelColor }}" stroke="var(--text)" stroke-width=".7"></circle></sc-if><sc-if value="{{ lvShape.l2 }}" hint-placeholder-val="{{ false }}"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="{{ levelColor }}" stroke="var(--text)" stroke-width=".7"></path></sc-if><sc-if value="{{ lvShape.l3 }}" hint-placeholder-val="{{ false }}"><path d="M6 1.2 L11 10.5 H1 Z" fill="{{ levelColor }}" stroke="var(--text)" stroke-width=".7"></path></sc-if><sc-if value="{{ lvShape.l4 }}" hint-placeholder-val="{{ false }}"><path d="M6 .6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L6 9.1 2.6 11l.8-3.8L.5 4.6l3.9-.4z" fill="{{ levelColor }}" stroke="var(--text)" stroke-width=".7"></path></sc-if></svg></span>
+                        <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:var(--text-2)">Nivelul {{ level }} din 4 · {{ nSt }} din 5 ștampile</span><span style="font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h2);line-height:1;letter-spacing:var(--display-tracking)">{{ levelName }}</span><span style="font-size:14px;color:var(--text-2)">{{ levelNext }}</span></div>
+                      </div>
+                      <ol aria-label="Niveluri" style="flex:1 1 340px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px">
+                        <sc-for list="{{ levels }}" as="lv" hint-placeholder-count="4">
+                          <li style="display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border-radius:12px;border:{{ lv.bd }};background:var(--surface-2)">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 12 12"><sc-if value="{{ lv.l1 }}" hint-placeholder-val="{{ true }}"><circle cx="6" cy="6" r="4.4" fill="{{ lv.color }}" stroke="var(--text)" stroke-width=".8"></circle></sc-if><sc-if value="{{ lv.l2 }}" hint-placeholder-val="{{ false }}"><path d="M6 .8 L11.2 6 L6 11.2 L.8 6 Z" fill="{{ lv.color }}" stroke="var(--text)" stroke-width=".8"></path></sc-if><sc-if value="{{ lv.l3 }}" hint-placeholder-val="{{ false }}"><path d="M6 1 L11.2 10.8 H.8 Z" fill="{{ lv.color }}" stroke="var(--text)" stroke-width=".8"></path></sc-if><sc-if value="{{ lv.l4 }}" hint-placeholder-val="{{ false }}"><path d="M6 .6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L6 9.1 2.6 11l.8-3.8L.5 4.6l3.9-.4z" fill="{{ lv.color }}" stroke="var(--text)" stroke-width=".8"></path></sc-if></svg>
+                            <span style="flex:1;font-size:15px;font-weight:700">{{ lv.name }}</span>
+                            <span style="font-size:13px;color:var(--text-2)">{{ lv.range }}</span>
+                            <span style="min-width:64px;text-align:right;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">{{ lv.curLabel }}</span>
+                          </li>
+                        </sc-for>
+                      </ol>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                      <h2 style="margin:0;font-size:20px;font-weight:700">Ștampile</h2>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:12px">
+                        <sc-for list="{{ stampList }}" as="st" hint-placeholder-count="5"><dc-import name="StampCard" index="{{ st.index }}" name-label="{{ st.name }}" desc="{{ st.desc }}" earned="{{ st.earned }}" when="{{ st.when }}" hint-size="100%,230px"></dc-import></sc-for>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:20px;font-weight:700">Colecția de brățări</h2><span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;border:1px solid var(--line-strong);border-radius:4px;padding:2px 6px;color:var(--text-2)">DEMO</span></div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px">
+                        <sc-for list="{{ bands }}" as="bd" hint-placeholder-count="3">
+                          <div data-theme="{{ bd.theme }}" style="padding:22px 16px 16px;border-radius:16px;background:var(--bg);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:14px;font-family:var(--font-ui)">
+                            <dc-import name="Bratara" viewport="phone" kind="ticket" line1="{{ bd.label }}" level="{{ bd.level }}" stamps="5" theme="{{ bd.theme }}" avatar-kind="{{ bd.avatar }}" logo-label="{{ bd.logo }}" open-label="{{ bd.aria }}" reduced-motion="{{ true }}" hint-size="156px,44px"></dc-import>
+                            <span style="font-size:13px;font-weight:600;color:var(--text-2)">{{ bd.caption }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;align-items:center;gap:10px"><h2 style="margin:0;font-size:20px;font-weight:700">Avantaje</h2><span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;border:1px solid var(--line-strong);border-radius:4px;padding:2px 6px;color:var(--text-2)">DEMO</span></div>
+                      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+                        <sc-for list="{{ perks }}" as="pk" hint-placeholder-count="3">
+                          <li style="display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)">
+                            <span aria-hidden="true" style="flex:none;width:28px;height:28px;border-radius:50%;border:1.5px {{ pk.bs }} var(--text);display:grid;place-items:center"><sc-if value="{{ pk.ok }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if><sc-if value="{{ pk.locked }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg></sc-if></span>
+                            <span style="flex:1;font-size:15px;font-weight:600;color:{{ pk.fg }}">{{ pk.t }}</span>
+                            <span style="font-size:13px;color:var(--text-2)">{{ pk.req }}</span>
+                          </li>
+                        </sc-for>
+                      </ul>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{ sc.studio }}" hint-placeholder-val="{{ false }}">
+                  <section data-screen-label="10 Organizer Studio" style="width:100%;max-width:1360px;margin:0 auto;padding:20px clamp(20px,3cqw,48px) 56px;display:flex;flex-direction:column;gap:22px">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px">
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">EPS · Studio pentru organizatori</span>
+                        <h1 style="margin:0;font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--h1);line-height:var(--display-lh);letter-spacing:var(--display-tracking)">Pagina ta de bilete, în trei rânduri</h1>
+                      </div>
+                      <button type="button" onClick="{{ publish }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--text);color:var(--bg);font-size:15px;font-weight:600;cursor:pointer">Publică pagina</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+                      <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
+                        <div style="padding:20px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:12px">
+                          <label for="studio-prompt" style="font-size:17px;font-weight:700">Descrie evenimentul în 3 rânduri</label>
+                          <textarea id="studio-prompt" rows="4" value="{{ studioPrompt }}" onChange="{{ onPrompt }}" style="width:100%;resize:vertical;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line-strong);background:var(--bg);color:var(--text);font-size:15.5px;line-height:1.5"></textarea>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                            <span style="font-size:13px;color:var(--text-2)">Ce e, cui se adresează, cât de mare e.</span>
+                            <button type="button" onClick="{{ generate }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:600;cursor:pointer">Generează</button>
+                          </div>
+                        </div>
+                        <div style="padding:20px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:14px">
+                          <span style="font-size:17px;font-weight:700">Temă</span>
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <span id="accent-label" style="font-size:13.5px;font-weight:600;color:var(--text-2)">Culoare accent · {{ studioAccent }}</span>
+                            <div role="radiogroup" aria-labelledby="accent-label" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                              <sc-for list="{{ swatches }}" as="sw" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{ sw.on }}" aria-label="{{ sw.label }}" onClick="{{ sw.onClick }}" style="width:44px;height:44px;border-radius:50%;border:{{ sw.ring }};padding:3px;background:transparent;cursor:pointer"><span style="display:block;width:100%;height:100%;border-radius:50%;background:{{ sw.c }};border:1px solid rgba(0,0,0,.15)"></span></button></sc-for>
+                              <label style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:13.5px;font-weight:600;cursor:pointer">Altă culoare<input type="color" value="{{ studioAccent }}" onChange="{{ onAccent }}" style="width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer"></label>
+                            </div>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <span style="font-size:13.5px;font-weight:600;color:var(--text-2)">Logo</span>
+                            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                              <label style="position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--text);font-size:14.5px;font-weight:600;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>Încarcă logo<input type="file" accept="image/*" onChange="{{ onLogo }}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
+                              <span style="font-size:13px;color:var(--text-2)">{{ studioLogoName }}</span>
+                            </div>
+                          </div>
+                          <span style="font-size:13px;line-height:1.45;color:var(--text-2)">Textul de pe butoane trece automat pe negru sau alb, ca să rămână lizibil pe accent.</span>
+                        </div>
+                        <div style="padding:20px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:12px">
+                          <span style="font-size:17px;font-weight:700">Bilete sugerate</span>
+                          <sc-if value="{{ studioWorking }}" hint-placeholder-val="{{ false }}">
+                            <div aria-busy="true" style="display:flex;flex-direction:column;gap:8px"><span style="font-size:14px;color:var(--text-2)">Nova citește descrierea…</span><div style="height:64px;border-radius:12px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out infinite"></div><div style="height:64px;border-radius:12px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .2s infinite"></div><div style="height:64px;border-radius:12px;background:var(--surface-3);animation:eps-shimmer 1.4s ease-in-out .4s infinite"></div></div>
+                          </sc-if>
+                          <sc-if value="{{ studioGen }}" hint-placeholder-val="{{ true }}">
+                            <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+                              <sc-for list="{{ studioTiers }}" as="stt" hint-placeholder-count="3"><li style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--line)"><span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15.5px;font-weight:700">{{ stt.name }}</span><span style="font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums">{{ stt.price }}</span></span><span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">{{ stt.why }}</span></li></sc-for>
+                            </ul>
+                            <span style="font-size:12.5px;color:var(--text-2)">Prețurile includ taxele. Le poți schimba oricând.</span>
+                          </sc-if>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:var(--r-card);background:var(--text);color:var(--bg)">
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                          <span style="font-size:15.5px;font-weight:600">Brățara, Nova și recomandările vin incluse.</span>
+                        </div>
+                      </div>
+                      <div style="flex:1.1 1 440px;min-width:0;display:flex;flex-direction:column;gap:10px">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Previzualizare live</span><span style="font-size:12.5px;color:var(--text-2)">Se schimbă pe loc</span></div>
+                        <div data-theme="nibiru" style="border-radius:24px;overflow:hidden;border:1px solid var(--line-strong);background:#000">
+                          <div style="{{ studioVars }}">
+                            <div style="max-width:420px;margin:0 auto;padding:14px 16px 22px;display:flex;flex-direction:column;gap:16px;background:var(--bg);color:var(--text);font-family:var(--font-ui)">
+                              <div style="position:relative;height:52px;display:flex;align-items:center;justify-content:space-between">
+                                <sc-if value="{{ hasLogo }}" hint-placeholder-val="{{ false }}">{{ studioLogoImg }}</sc-if>
+                                <sc-if value="{{ noLogo }}" hint-placeholder-val="{{ true }}"><span style="font-family:var(--font-mono);font-size:8px;letter-spacing:.1em;color:var(--text-2);border:1px dashed var(--line-strong);border-radius:6px;padding:5px 7px;line-height:1.2">LOGO<br>ORGANIZATOR</span></sc-if>
+                                <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><dc-import name="Bratara" viewport="phone" kind="idle" level="2" stamps="2" cart="0" avatar-kind="orb" logo-label="LOGO ORGANIZATOR" reduced-motion="{{ reduced }}" hint-size="156px,44px"></dc-import></div>
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 01-1 .8H7.2a1 1 0 01-1-.8z"></path><path d="M9 8V6a3 3 0 016 0v2"></path></svg>
+                              </div>
+                              <div style="position:relative;height:170px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 25% 40%,var(--img-1),transparent 70%),radial-gradient(ellipse 50% 60% at 80% 60%,var(--img-2),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 1px,transparent 1px 10px),#050505"><span style="position:absolute;left:12px;bottom:10px;font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.85)">FOTO · imaginea evenimentului</span></div>
+                              <div style="display:flex;flex-direction:column;gap:6px">
+                                <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)">3 zile · final de august</span>
+                                <span style="font-size:28px;font-weight:700;line-height:1;letter-spacing:-.02em;text-transform:uppercase;text-wrap:balance">{{ studioTitle }}</span>
+                              </div>
+                              <dc-import name="Bratara" viewport="phone" kind="timer" line1="Rezervat 09:42" line2="Locurile tale sunt ținute" progress="0.86" action-label="Mai am nevoie de timp" level="2" stamps="2" avatar-kind="orb" logo-label="LOGO ORGANIZATOR" reduced-motion="{{ reduced }}" hint-size="358px,56px"></dc-import>
+                              <dc-import name="TierRow" tier-name="Abonament 3 zile" desc="Toate cele 3 zile, acces pe plajă și la scena principală." total="449 RON" badge="Recomandat" qty="2" hint-size="100%,190px"></dc-import>
+                              <button type="button" tabindex="-1" aria-hidden="true" style="min-height:52px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:700">Continuă la plată</button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </sc-if>
+
+              </div>
+            </main>
+
+            <sc-if value="{{ sheetBackdrop }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ closeSheet }}" aria-hidden="true" style="position:absolute;inset:0;z-index:34;background:{{ backdropBg }}"></div>
+            </sc-if>
+            <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+              <div ref="{{ sheetRef }}" role="dialog" aria-modal="{{ sheetModal }}" aria-label="Brățara: Nova, Pașaport, Bilet" style="position:absolute;z-index:36;left:{{ sh.left }};right:{{ sh.right }};top:{{ sh.top }};bottom:{{ sh.bottom }};width:{{ sh.width }};height:{{ sh.height }};transform:{{ sh.transform }};border-radius:{{ sh.radius }};display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-strong);color:var(--text);overflow:hidden">
+                <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="flex:none;display:flex;justify-content:center;padding-top:8px"><span style="width:40px;height:5px;border-radius:3px;background:var(--line-strong)"></span></div></sc-if>
+                <div style="flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line)">
+                  <div role="tablist" aria-label="Brățara" style="flex:1;display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)">
+                    <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+                      <button type="button" role="tab" aria-selected="{{ tb.on }}" onClick="{{ tb.onClick }}" style="flex:1;min-height:40px;border-radius:999px;border:0;background:{{ tb.bg }};color:{{ tb.fg }};font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px">{{ tb.label }}<sc-if value="{{ tb.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;opacity:.8">{{ tb.badge }}</span></sc-if></button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ isLaptop }}" hint-placeholder-val="{{ false }}">
+                    <button type="button" onClick="{{ toggleDock }}" aria-pressed="{{ docked }}" aria-label="{{ dockLabel }}" title="{{ dockLabel }}" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M14 4v16"></path></svg></button>
+                  </sc-if>
+                  <button type="button" onClick="{{ closeSheet }}" aria-label="Închide Brățara" style="width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+                </div>
+
+                <sc-if value="{{ tabNova }}" hint-placeholder-val="{{ true }}">
+                  <div ref="{{ msgRef }}" role="log" aria-live="polite" aria-label="Conversație cu Nova" style="flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+                    <sc-if value="{{ novaOffline }}" hint-placeholder-val="{{ false }}">
+                      <div role="status" style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--alert);background:var(--surface-2)">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--alert)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0"></path><path d="M3 3l18 18"></path></svg>
+                        <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px">Nova e offline · continuă manual</strong><span style="font-size:13.5px;line-height:1.45;color:var(--text-2)">Poți cumpăra normal: biletele, filtrele și plata merg și fără Nova. Revine singură când are semnal.</span></div>
+                      </div>
+                    </sc-if>
+                    <div style="display:flex;align-items:flex-end;gap:10px">
+                      <span style="flex:none;opacity:{{ novaAvatarOp }}"><dc-import name="Nova" kind="{{ avatarKind }}" state="{{ novaAvatarState }}" size="40" visor="{{ levelColor }}" still="{{ reduced }}" hint-size="40px,40px"></dc-import></span>
+                      <div style="max-width:86%;padding:12px 14px;border-radius:18px 18px 18px 4px;background:var(--surface-3);font-size:15px;line-height:1.45">{{ novaGreeting }}</div>
+                    </div>
+                    <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="0">
+                      <sc-if value="{{ m.isMe }}" hint-placeholder-val="{{ false }}"><div style="align-self:flex-end;max-width:82%;padding:11px 14px;border-radius:18px 18px 4px 18px;background:var(--accent);color:var(--on-accent);font-size:15px;line-height:1.4;font-weight:500">{{ m.text }}</div></sc-if>
+                      <sc-if value="{{ m.isWork }}" hint-placeholder-val="{{ false }}">
+                        <div style="align-self:stretch;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:8px">
+                          <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ m.title }}</span>
+                          <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px">
+                            <sc-for list="{{ m.steps }}" as="st" hint-placeholder-count="3">
+                              <li style="display:flex;align-items:center;gap:10px;min-height:26px;font-size:14px;color:{{ st.color }}">
+                                <span aria-hidden="true" style="flex:none;width:18px;height:18px;display:grid;place-items:center">
+                                  <sc-if value="{{ st.done }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+                                  <sc-if value="{{ st.active }}" hint-placeholder-val="{{ false }}"><span style="width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:eps-spin .8s linear infinite"></span></sc-if>
+                                  <sc-if value="{{ st.pending }}" hint-placeholder-val="{{ true }}"><span style="width:12px;height:12px;border-radius:50%;border:1.5px solid var(--text-3)"></span></sc-if>
+                                </span>
+                                <span>{{ st.t }}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">{{ st.sr }}</span>
+                              </li>
+                            </sc-for>
+                          </ul>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ m.isNova }}" hint-placeholder-val="{{ false }}">
+                        <div style="align-self:flex-start;max-width:90%;display:flex;flex-direction:column;gap:10px">
+                          <div style="padding:12px 14px;border-radius:18px 18px 18px 4px;background:var(--surface-3);font-size:15px;line-height:1.45">{{ m.text }}</div>
+                          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ m.actions }}" as="a" hint-placeholder-count="0"><button type="button" onClick="{{ a.onClick }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid {{ a.bd }};background:{{ a.bg }};color:{{ a.fg }};font-size:14px;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">{{ a.label }}</button></sc-for></div>
+                        </div>
+                      </sc-if>
+                    </sc-for>
+                    <sc-if value="{{ showSuggest }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                        <span style="font-size:12.5px;color:var(--text-3)">Încearcă:</span>
+                        <sc-for list="{{ suggestions }}" as="sg" hint-placeholder-count="2"><button type="button" onClick="{{ sg.onClick }}" style="align-self:flex-start;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:14px;font-weight:600;text-align:left;cursor:pointer" style-hover="border-color:var(--accent)">{{ sg.label }}</button></sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                  <form onSubmit="{{ onSend }}" style="flex:none;display:flex;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface)">
+                    <input value="{{ draft }}" onChange="{{ onDraft }}" disabled="{{ novaOffline }}" placeholder="{{ inputPh }}" aria-label="Mesaj pentru Nova" style="flex:1;min-width:0;min-height:48px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text);font-size:15px">
+                    <button type="button" onClick="{{ onMic }}" disabled="{{ novaOffline }}" aria-label="Vorbește cu Nova" style="flex:none;width:48px;height:48px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;opacity:{{ composerOp }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0014 0M12 18v3"></path></svg></button>
+                    <button type="submit" disabled="{{ novaOffline }}" aria-label="Trimite" style="flex:none;width:48px;height:48px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;opacity:{{ composerOp }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
+                  </form>
+                  <sc-if value="{{ isLaptop }}" hint-placeholder-val="{{ false }}"><div style="flex:none;padding:0 14px 10px;font-size:12px;color:var(--text-3);background:var(--surface)">Ctrl/⌘ + K deschide și închide Brățara · Esc închide</div></sc-if>
+                </sc-if>
+
+                <sc-if value="{{ tabPass }}" hint-placeholder-val="{{ false }}">
+                  <div style="flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:16px">
+                    <div style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)">
+                      <span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid {{ levelColor }}"><svg width="24" height="24" viewBox="0 0 12 12"><sc-if value="{{ lvShape.l1 }}" hint-placeholder-val="{{ true }}"><circle cx="6" cy="6" r="4" fill="none" stroke="{{ levelColor }}" stroke-width="1.6"></circle></sc-if><sc-if value="{{ lvShape.l2 }}" hint-placeholder-val="{{ false }}"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="{{ levelColor }}"></path></sc-if><sc-if value="{{ lvShape.l3 }}" hint-placeholder-val="{{ false }}"><path d="M6 1.2 L11 10.5 H1 Z" fill="{{ levelColor }}"></path></sc-if><sc-if value="{{ lvShape.l4 }}" hint-placeholder-val="{{ false }}"><path d="M6 .6l1.6 3.6 3.9.4-2.9 2.6.8 3.8L6 9.1 2.6 11l.8-3.8L.5 4.6l3.9-.4z" fill="{{ levelColor }}"></path></sc-if></svg></span>
+                      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--text-2)">Nivelul {{ level }} din 4</span><span style="font-size:22px;font-weight:800">{{ levelName }}</span><span style="font-size:13px;color:var(--text-2)">{{ levelNext }}</span></div>
+                    </div>
+                    <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px">
+                      <sc-for list="{{ stampList }}" as="sp" hint-placeholder-count="5">
+                        <li style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:12px;border:1px {{ sp.bs }} var(--line-strong)">
+                          <span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px {{ sp.bs }} {{ sp.ring }};font-family:var(--font-mono);font-size:10px;color:var(--text-2)">{{ sp.roman }}</span>
+                          <span style="flex:1;font-size:15px;font-weight:600;color:{{ sp.fg }}">{{ sp.name }}</span>
+                          <span style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:{{ sp.fg }}">{{ sp.status }}</span>
+                        </li>
+                      </sc-for>
+                    </ol>
+                    <button type="button" onClick="{{ goPassport }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Deschide Pașaportul</button>
+                    <button type="button" role="switch" aria-checked="{{ a11yOn }}" onClick="{{ toggleA11y }}" style="min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between">Mod accesibil<span style="font-size:13px;color:var(--text-2)">{{ a11yState }}</span></button>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ tabTicket }}" hint-placeholder-val="{{ false }}">
+                  <div style="flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px">
+                    <sc-if value="{{ hasTicket }}" hint-placeholder-val="{{ false }}">
+                      <div data-theme="{{ tk.theme }}" style="padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line-strong);color:var(--text);display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--font-ui)">
+                        <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">Bilet live · {{ tk.short }}</span>
+                        <div style="background:#fff;padding:12px;border-radius:14px;line-height:0">{{ qrSmall }}</div>
+                        <span style="font-size:17px;font-weight:700">{{ tk.holder }}</span>
+                        <span style="font-size:13px;color:var(--text-2)">{{ tk.tierName }} · bilet {{ tk.idxLabel }}</span>
+                      </div>
+                      <button type="button" onClick="{{ goTicket }}" style="min-height:52px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Deschide biletul</button>
+                    </sc-if>
+                    <sc-if value="{{ noTicket }}" hint-placeholder-val="{{ true }}">
+                      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px 12px;border-radius:18px;border:1px dashed var(--line-strong)">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"></path><path d="M14 7v10" stroke-dasharray="2 2"></path></svg>
+                        <span style="font-size:17px;font-weight:700">Încă n-ai bilete</span>
+                        <span style="max-width:30ch;font-size:14px;line-height:1.45;color:var(--text-2)">Când cumperi, biletul apare aici și Brățara devine biletul tău, cu cod QR.</span>
+                        <button type="button" onClick="{{ seeAll }}" style="min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--text);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Vezi evenimentele</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ spotOn }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ endSpot }}" aria-hidden="true" style="position:absolute;inset:0;z-index:30;background:{{ spotVeil }}"></div>
+              <sc-if value="{{ spotReady }}" hint-placeholder-val="{{ false }}">
+                <div aria-hidden="true" style="position:absolute;z-index:31;pointer-events:none;left:{{ sp.rx }}px;top:{{ sp.ry }}px;width:{{ sp.rw }}px;height:{{ sp.rh }}px;border-radius:22px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.7),0 0 30px var(--accent-glow)"></div>
+                <svg aria-hidden="true" width="{{ vw }}" height="{{ vh }}" style="position:absolute;left:0;top:0;z-index:32;pointer-events:none;overflow:visible"><line x1="{{ sp.x1 }}" y1="{{ sp.y1 }}" x2="{{ sp.x2 }}" y2="{{ sp.y2 }}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 5"></line><circle cx="{{ sp.x1 }}" cy="{{ sp.y1 }}" r="3.5" fill="var(--accent)"></circle><circle cx="{{ sp.x2 }}" cy="{{ sp.y2 }}" r="4.5" fill="var(--accent)"></circle></svg>
+                <div role="dialog" aria-label="Nova îți arată" style="position:absolute;z-index:33;left:{{ sp.tx }}px;top:{{ sp.ty }}px;width:{{ sp.tw }}px;display:flex;align-items:flex-start;gap:8px">
+                  <span style="flex:none;margin-top:-10px"><dc-import name="Nova" kind="{{ avatarKind }}" state="pointing" size="60" visor="{{ levelColor }}" still="{{ reduced }}" hint-size="60px,60px"></dc-import></span>
+                  <div style="flex:1;min-width:0;padding:14px 16px;border-radius:18px;background:var(--surface-3);border:1px solid var(--accent);display:flex;flex-direction:column;gap:12px">
+                    <p style="margin:0;font-size:15px;line-height:1.45;color:var(--text)">{{ spotText }}</p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <button type="button" data-spot-primary="1" onClick="{{ spotAdd }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case);cursor:pointer">Adaugă 4 în coș</button>
+                      <button type="button" onClick="{{ endSpot }}" style="min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--text);font-size:14px;font-weight:700;cursor:pointer">Închide</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-if>
+
+            <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
+              <div role="status" aria-live="polite" style="position:absolute;z-index:45;left:50%;bottom:{{ toastBottom }}px;transform:translateX(-50%);width:min(calc(100% - 32px),460px);padding:12px 12px 12px 14px;border-radius:16px;background:var(--surface-3);border:1px solid var(--line-strong);color:var(--text);display:flex;align-items:center;gap:12px">
+                <span aria-hidden="true" style="flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><strong style="font-size:14.5px">{{ toast.title }}</strong><span style="font-size:13px;line-height:1.35;color:var(--text-2)">{{ toast.text }}</span></div>
+                <div style="flex:none;display:flex;gap:6px"><sc-for list="{{ toastActions }}" as="ta" hint-placeholder-count="0"><button type="button" onClick="{{ ta.onClick }}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1px solid {{ ta.bd }};background:{{ ta.bg }};color:{{ ta.fg }};font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">{{ ta.label }}</button></sc-for></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;viewport&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;phone&quot;,&quot;laptop&quot;],&quot;default&quot;:&quot;phone&quot;,&quot;tsType&quot;:&quot;'phone' | 'laptop'&quot;},&quot;reducedMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;novaOffline&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  LEVELS = ['Curios', 'Explorator', 'Pilot', 'Comandant'];
+  STAMPS = [
+    { name: 'Aterizare', desc: 'Ai deschis universul.' },
+    { name: 'Universul tău', desc: 'Ai terminat quiz-ul de vibe.' },
+    { name: 'Plan de zbor', desc: 'Ai ales un eveniment.' },
+    { name: 'Echipaj', desc: 'Ți-ai adus gașca.' },
+    { name: 'Îmbarcare', desc: 'Ai biletul în Brățară.' },
+  ];
+  EV = {
+    galaxia: {
+      id: 'galaxia', theme: 'nibiru', name: 'Galaxia Festival 2027', short: 'Galaxia', dates: '15–18 iulie 2027', datesLong: 'Joi 15 – Dum 18 iulie 2027 · 4 nopți', venue: 'Nibiru Arena, Costinești', start: '2027-07-15T18:00:00+03:00', logo: 'LOGO NIBIRU',
+      eyebrow: 'Festival latino · Nibiru Arena', heroLabel: 'FOTO · Galaxia, scena principală noaptea, magenta și cyan', intro: 'Patru nopți pe orbita latino, cu marea la câțiva pași. Tu alegi cât de aproape de scenă aterizezi.',
+      lineup: ['Becky G', 'Lucenzo', 'Alte nume, în curând'],
+      tiers: [
+        { id: 'ga', name: 'Acces General · 4 zile', price: 539, desc: 'Toate cele 4 nopți. Nibiru Arena și Promenada.', inc: 'Bilet 439 RON + servicii emitere 100 RON' },
+        { id: 'gap', name: 'Acces General Plus · 4 zile', price: 659, desc: 'Tot ce are Acces General, plus Fast Lane la intrare.', inc: 'Include servicii emitere 100 RON' },
+        { id: 'gc', name: 'Golden Circle · 4 zile', price: 839, desc: 'Zona din fața scenei și Fast Lane.', inc: 'Include servicii emitere 100 RON' },
+        { id: 'vip', name: 'VIP · 4 zile', price: 939, desc: 'Platformă VIP cu vedere spre scenă, bar și toalete dedicate.', inc: 'Include servicii emitere 100 RON' },
+        { id: 'uvip', name: 'Ultra VIP · 4 zile', price: 1239, desc: 'Platforma Ultra VIP, bar dedicat, masă la cerere.', inc: 'Include servicii emitere 100 RON', soldout: true },
+      ],
+      ladderTitle: 'Acces General · 4 zile',
+      ladder: [{ label: 'Early bird', price: 449, when: 'până la 15 nov' }, { label: 'Faza 1', price: 539, when: 'până la 15 dec' }, { label: 'Faza 2', price: 599, when: 'până la 1 mai' }, { label: 'La intrare', price: 699, when: 'iulie 2027' }],
+      ladderCur: 1, nextDate: '15 decembrie', nextPrice: 599,
+      days: [{ day: 'Joi 15', icon: 'sun', t: '29°', uv: 8 }, { day: 'Vin 16', icon: 'sun', t: '30°', uv: 8 }, { day: 'Sâm 17', icon: 'cloud', t: '27°', uv: 6 }, { day: 'Dum 18', icon: 'sun', t: '28°', uv: 7 }],
+      planDays: ['Joi, 15 iulie', 'Vineri, 16 iulie', 'Sâmbătă, 17 iulie', 'Duminică, 18 iulie'],
+      rec: 'ga', recLine: 'Acces General e cel mai bun raport pentru voi 4: 539 RON de persoană, cu taxe incluse.',
+      nova: { ask: 'Ceva latino pentru 4 prieteni, în iulie', steps: ['Caut festivaluri latino pentru 4 persoane', 'Verific vremea pe 16 iulie', 'Compar prețurile cu taxe incluse'], answer: 'Galaxia Festival, 15–18 iulie: latino, 4 nopți, la mare. Acces General costă 539 RON de persoană cu taxe incluse, adică 2.156 RON pentru 4.', acting: 'Îți arăt Galaxia', show: 'Arată-mi Galaxia' },
+      copy: { coEyebrow: 'Checkout · Galaxia', coTitle: 'Pregătit de lansare', holders: 'Pe numele cui scriem biletele?', crew: 'Echipajul tău', tkEyebrow: 'Biletul tău · live', countLabel: 'Lansarea în', fee: 'Include servicii de emitere 100 RON pe bilet. Nimic nu se adaugă la final.', done: 'Ai aterizat. Biletele sunt în Brățară și pe email.' },
+      gates: ['Poarta A', 'Poarta A', 'Poarta B', 'Poarta B'],
+    },
+    beach: {
+      id: 'beach', theme: 'beach', name: 'Beach, Please! 2027', short: 'Beach, Please!', dates: '7–11 iulie 2027', datesLong: 'Mie 7 – Dum 11 iulie 2027 · 5 zile', venue: 'Nibiru, Costinești', start: '2027-07-07T16:00:00+03:00', logo: 'LOGO BEACH, PLEASE!',
+      eyebrow: 'Hip-hop. Plajă. 5 zile.', heroLabel: 'FOTO · public, duotone verde', intro: 'Cel mai mare festival de hip-hop de pe plajă. Tu aduci vocea. Noi, restul.',
+      lineup: ['Line-up: se anunță', 'Hip-hop', 'Trap', 'Drill'],
+      tiers: [
+        { id: 'ga', name: 'General Access · 5 zile', price: 599, desc: 'Intri. Dansezi. Repeți. 5 zile.', inc: 'Taxe incluse' },
+        { id: 'fl', name: 'Fast Lane · 5 zile', price: 749, desc: 'Aceeași distracție. Coadă mai scurtă.', inc: 'Taxe incluse' },
+        { id: 'vip', name: 'VIP · 5 zile', price: 1099, desc: 'Zonă VIP. Bar separat. Vedere bună.', inc: 'Taxe incluse' },
+      ],
+      ladderTitle: 'General Access · 5 zile',
+      ladder: [{ label: 'Faza 1', price: 499, when: 'până la 1 nov' }, { label: 'Faza 2', price: 599, when: 'până la 15 dec' }, { label: 'Faza 3', price: 699, when: 'până la 1 mai' }, { label: 'La intrare', price: 799, when: 'iulie 2027' }],
+      ladderCur: 1, nextDate: '15 decembrie', nextPrice: 699,
+      days: [{ day: 'Mie 7', icon: 'sun', t: '28°', uv: 8 }, { day: 'Joi 8', icon: 'sun', t: '29°', uv: 8 }, { day: 'Vin 9', icon: 'sun', t: '30°', uv: 8 }, { day: 'Sâm 10', icon: 'cloud', t: '27°', uv: 6 }, { day: 'Dum 11', icon: 'sun', t: '28°', uv: 7 }],
+      planDays: ['Miercuri, 7 iulie', 'Joi, 8 iulie', 'Vineri, 9 iulie', 'Sâmbătă, 10 iulie', 'Duminică, 11 iulie'],
+      rec: 'ga', recLine: 'General Access. 599 RON de om, cu taxe. Fără surprize.',
+      nova: { ask: 'Ce bilet ne ia? Suntem 4.', steps: ['Citesc biletele Beach, Please!', 'Compar prețurile cu taxe incluse', 'Verific ce e inclus'], answer: 'General Access. 599 RON de om, taxe incluse. 2.396 RON pentru 4. Restul e show.', acting: 'Îți arăt biletul', show: 'Arată-mi' },
+      copy: { coEyebrow: 'Checkout · Beach, Please!', coTitle: 'Ultimul pas. Promitem.', holders: 'Ale cui sunt biletele?', crew: 'Gașca', tkEyebrow: 'Bilet. Live.', countLabel: 'Mai sunt', fee: 'Taxele sunt deja în preț. Zero surprize la final.', done: 'Gata. Ne vedem pe plajă.' },
+      gates: ['Intrarea 1', 'Intrarea 1', 'Intrarea 2', 'Intrarea 2'],
+    },
+  };
+  CARDS = [
+    { tag: 'Latino', key: 'Latino & Reggaeton', handle: '@galaxia.demo', caption: 'Reggaeton până la 4 dimineața', label: 'CLIP · public dansând, lumini magenta', bg: 'radial-gradient(circle at 30% 30%,rgba(255,43,214,.6),transparent 60%),radial-gradient(circle at 70% 80%,rgba(123,60,255,.5),transparent 60%),#0a0a0a' },
+    { tag: 'HipHop', key: 'Hip-hop', handle: '@beachplease.demo', caption: 'Primul rând, a doua seară', label: 'CLIP · crowd, duotone verde', bg: 'radial-gradient(circle at 40% 40%,rgba(0,255,0,.4),transparent 60%),#050805' },
+    { tag: 'Electronic', key: 'Electronic', handle: '@nebulax.demo', caption: 'Set la răsărit, cu picioarele în nisip', label: 'CLIP · laser show, violet', bg: 'radial-gradient(circle at 60% 30%,rgba(123,60,255,.6),transparent 60%),radial-gradient(circle at 20% 80%,rgba(24,200,255,.35),transparent 60%),#07070a' },
+    { tag: 'Kpop', key: 'K-pop', handle: '@kpopdays.demo', caption: 'Dance challenge pe Promenadă', label: 'CLIP · coregrafie, roz', bg: 'radial-gradient(circle at 50% 30%,rgba(255,160,209,.55),transparent 60%),#0a0709' },
+    { tag: 'Rock', key: 'Rock', handle: '@rockdays.demo', caption: 'Mosh pit, ediția 2026', label: 'CLIP · scena, fum și lumini albe', bg: 'radial-gradient(circle at 50% 50%,rgba(255,255,255,.22),transparent 60%),#060606' },
+    { tag: 'Anii90', key: "Anii '90", handle: '@retrograde.demo', caption: 'Karaoke cu hiturile părinților', label: 'CLIP · public, lumini calde', bg: 'radial-gradient(circle at 40% 40%,rgba(244,200,93,.45),transparent 60%),#0a0805' },
+  ];
+  PACK = ['Cremă SPF 50', 'Apă în sticlă reutilizabilă', 'Ochelari de soare', 'Șapcă sau pălărie', 'Geacă subțire pentru noapte', 'Power bank', 'Dopuri de urechi'];
+  T = [];
+  qrCache = {};
+
+  init() {
+    return {
+      vp: this.props.viewport ?? 'phone', screen: 'portal', eventId: 'galaxia',
+      quizStep: 0, energy: null, gang: null, sounds: [], quizSkipped: false,
+      swipeIdx: 0, likes: [], dragX: 0, dragging: false, fly: 0,
+      cart: null, gangOpen: false, gangN: 4, waitlist: {},
+      sheet: false, tab: 'nova', docked: false, msgs: [], draft: '', nova: null,
+      spot: null, spotRect: null, toast: null,
+      stamps: [true, false, false, false, false], reward: null, rewardQ: [], alert: null, offlineUntil: 0, announce: '',
+      res: null, expired: false, now: Date.now(), queue: null, queuePassed: {},
+      pay: 'full', method: 'apple', guest: true, names: ['Andrei Ionescu', 'Maria Ionescu', 'Vlad Stan', 'Ioana Dinu'], email: 'andrei@exemplu.ro', nameErr: -1,
+      paying: false, payError: false, errorUsed: false, purchased: null, holderIdx: 0, tkPanel: null,
+      planDay: 1, planMode: 'tipic', packed: { 0: true, 2: true },
+      loading: false, reduced: !!this.props.reducedMotion, novaOffline: !!this.props.novaOffline, a11y: false, simSlow: false, simPayError: false,
+      videoPlaying: true, scale: 1,
+      studioPrompt: 'Festival de jazz pe plajă, 3 zile la final de august.\nPublic 25–40 de ani, cupluri și grupuri mici de prieteni.\n2.000 de locuri, cu zonă de camping.', studioAccent: '#B9A6FF', studioLogo: null, studioLogoName: '', studioGen: true, studioWorking: false,
+    };
+  }
+  state = this.init();
+
+  componentDidMount() {
+    this.tickI = setInterval(this.tick, 500);
+    window.addEventListener('keydown', this.onKey);
+    if (typeof ResizeObserver !== 'undefined') { this.ro = new ResizeObserver(() => this.fit()); if (this.stageEl) this.ro.observe(this.stageEl); }
+    window.addEventListener('resize', this.fit);
+    this.fit();
+  }
+  componentWillUnmount() {
+    clearInterval(this.tickI); clearInterval(this.qI); this.T.forEach(clearTimeout); clearTimeout(this.toastT); clearTimeout(this.rwT);
+    window.removeEventListener('keydown', this.onKey); window.removeEventListener('resize', this.fit); this.ro && this.ro.disconnect();
+  }
+  componentDidUpdate(pp) {
+    const s = this.state, ps = this._ps || {};
+    pp = pp || {};
+    if (pp.viewport !== this.props.viewport && this.props.viewport) this.setState({ vp: this.props.viewport }, this.fit);
+    if (pp.reducedMotion !== this.props.reducedMotion && this.props.reducedMotion !== undefined) this.setState({ reduced: !!this.props.reducedMotion });
+    if (pp.novaOffline !== this.props.novaOffline && this.props.novaOffline !== undefined) this.setState({ novaOffline: !!this.props.novaOffline });
+    if (ps.msgs !== s.msgs && this.msgEl) this.msgEl.scrollTop = this.msgEl.scrollHeight;
+    if (!ps.sheet && s.sheet && this.sheetEl) { const t = this.sheetEl.querySelector('[role=tab][aria-selected=true]'); t && t.focus(); }
+    if (!ps.spotRect && s.spotRect && this.appEl) { const b = this.appEl.querySelector('[data-spot-primary]'); b && b.focus(); }
+    this._ps = { msgs: s.msgs, sheet: s.sheet, spotRect: s.spotRect };
+  }
+
+  later = (fn, ms) => { const id = setTimeout(fn, ms); this.T.push(id); return id; };
+  stageRef = (el) => { if (el && el !== this.stageEl) { this.stageEl = el; this.ro && this.ro.observe(el); this.fit(); } };
+  appRef = (el) => { this.appEl = el; };
+  scrollRef = (el) => { this.scrollEl = el; };
+  msgRef = (el) => { this.msgEl = el; if (el) el.scrollTop = el.scrollHeight; };
+  sheetRef = (el) => { this.sheetEl = el; };
+  dims() { return this.state.vp === 'phone' ? { vw: 390, vh: 844, fw: 410, fh: 864 } : { vw: 1440, vh: 900, fw: 1442, fh: 938 }; }
+  fit = () => {
+    const el = this.stageEl; if (!el) return;
+    const r = el.getBoundingClientRect(); const d = this.dims();
+    const sc = Math.max(0.2, Math.min(1, (r.width - 32) / d.fw, (r.height - 32) / d.fh));
+    if (Math.abs(sc - this.state.scale) > 0.002) this.setState({ scale: sc });
+  };
+  fmt = (n) => Number(n).toLocaleString('ro-RO');
+  fmt2 = (n) => Number(n).toLocaleString('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  levelFor = (n) => (n >= 5 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : 1);
+
+  announce = (text) => {
+    this.setState({ announce: text });
+    if (this.state.a11y && window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(text); u.lang = 'ro-RO'; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) {} }
+  };
+  tick = () => {
+    const now = Date.now(); const s = this.state;
+    if (!s.res && !s.alert && !(s.screen === 'ticket' && s.purchased) && !(s.offlineUntil && s.offlineUntil > now - 1000)) return;
+    const upd = { now };
+    if (s.res) {
+      const rem = s.res.endsAt - now;
+      if (rem <= 0) { upd.res = null; upd.expired = true; this.announce('Rezervarea a expirat. Biletele s-au întors în vânzare.'); }
+      else { const sec = Math.ceil(rem / 1000); const M = { 300: '5 minute', 120: '2 minute', 60: 'un minut', 30: '30 de secunde' };
+        for (const m of [30, 60, 120, 300]) if (sec <= m && s.res.ann > m) { upd.res = { ...s.res, ann: m }; this.announce('Mai ai ' + M[m] + ' din rezervare. Poți cere mai mult timp.'); break; } }
+    }
+    if (s.alert && s.alert.until < now) upd.alert = null;
+    this.setState(upd);
+  };
+  onKey = (e) => {
+    const s = this.state;
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.toggleSheet(); return; }
+    if (e.key === 'Escape') { if (s.spot) this.endSpot(); else if (s.sheet) this.closeSheet(); return; }
+    if (s.screen === 'swipe' && !s.sheet) { if (e.key === 'ArrowRight') this.decide(1); if (e.key === 'ArrowLeft') this.decide(-1); }
+  };
+
+  themeFor(screen) {
+    const s = this.state;
+    if (['portal', 'quiz', 'swipe', 'universe'].includes(screen)) return 'nibiru';
+    if (screen === 'passport' || screen === 'studio') return 'platform';
+    if (screen === 'ticket' && s.purchased) return this.EV[s.purchased.eventId].theme;
+    if (screen === 'checkout' && s.cart) return this.EV[s.cart.eventId].theme;
+    return this.EV[s.eventId].theme;
+  }
+
+  go = (screen, extra = {}) => {
+    const keepSheet = this.state.docked && this.state.vp === 'laptop' && this.state.sheet;
+    this.setState({ screen, now: Date.now(), spot: null, spotRect: null, sheet: keepSheet, gangOpen: false, tkPanel: null, alert: null, ...extra }, () => {
+      if (this.scrollEl) this.scrollEl.scrollTop = 0;
+      this.onEnter(screen);
+    });
+  };
+  onEnter = (screen) => {
+    const s = this.state;
+    if (s.simSlow && (screen === 'universe' || screen === 'event')) { this.setState({ loading: true }); this.later(() => this.setState({ loading: false }), 1500); }
+    if (screen === 'universe' && !s.quizSkipped) this.earnStamp(1);
+    if (screen === 'event') { this.earnStamp(2); const ev = this.EV[s.eventId]; this.showAlert({ icon: 'tag', line1: 'Prețul crește în 14 zile', line2: ev.ladder[ev.ladderCur].price + ' → ' + ev.nextPrice + ' RON, 15 dec', actionLabel: 'Vezi scara', onAction: this.scrollToLadder }); }
+    if (screen === 'checkout' && s.cart) {
+      if (s.cart.eventId === 'beach' && !s.queuePassed.beach && !s.res && !s.expired) this.startQueue();
+      else if (!s.res && !s.expired) this.startRes();
+      if (s.cart.qty >= 2) this.later(() => this.earnStamp(3), 400);
+    }
+    if (screen === 'ticket' && s.purchased) this.showAlert({ icon: 'sun', line1: 'UV 8 la ora 15', line2: 'vezi planul', actionLabel: 'Vezi planul', onAction: () => this.go('plan', { eventId: this.state.purchased.eventId }) });
+  };
+  showAlert = (a) => this.setState({ now: Date.now(), alert: { ...a, until: Date.now() + 7000 } });
+  scrollToLadder = () => {
+    const el = this.appEl && this.appEl.querySelector('[data-spot="ladder"]'); const sc = this.scrollEl;
+    if (el && sc) { const k = this.appEl.getBoundingClientRect().width / this.dims().vw; sc.scrollTop += (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k - 16; }
+    this.setState({ alert: null });
+  };
+
+  earnStamp = (i) => {
+    if (this.state.stamps[i]) return;
+    const stamps = [...this.state.stamps]; const before = this.levelFor(this.state.stamps.filter(Boolean).length);
+    stamps[i] = true; const n = stamps.filter(Boolean).length; const after = this.levelFor(n);
+    const q = [{ icon: 'stamp', line1: 'Ștampilă nouă: ' + this.STAMPS[i].name, line2: n + ' din 5 în Pașaport' }];
+    if (after > before) q.push({ icon: 'level', line1: 'Nivel nou: ' + this.LEVELS[after - 1], line2: 'Nivelul ' + after + ' din 4' });
+    this.setState((st) => ({ stamps, rewardQ: [...st.rewardQ, ...q] }), () => { if (!this.state.reward) this.nextReward(); });
+  };
+  nextReward = () => {
+    const [r, ...rest] = this.state.rewardQ;
+    if (!r) { this.setState({ reward: null }); return; }
+    this.setState({ reward: r, rewardQ: rest }); this.announce(r.line1);
+    clearTimeout(this.rwT); this.rwT = setTimeout(this.nextReward, 2500);
+  };
+
+  startRes = () => { this.setState({ now: Date.now(), res: { endsAt: Date.now() + 600000, total: 600000, ext: 0, ann: 9999 }, expired: false }); this.announce('Biletele sunt rezervate pentru tine 10 minute.'); };
+  extend = () => { const r = this.state.res; if (!r || r.ext >= 2) return; this.setState({ res: { ...r, endsAt: r.endsAt + 300000, total: r.total + 300000, ext: r.ext + 1, ann: 9999 } }); this.announce('Ai primit încă 5 minute.'); };
+  restartRes = () => { this.setState({ expired: false }, () => { if (this.state.screen !== 'checkout') this.go('checkout'); else this.startRes(); }); };
+  startQueue = () => {
+    clearInterval(this.qI); this.setState({ queue: { phase: 'draw', secs: 42 } }); this.announce('Ești în sala de așteptare. Tragerea la sorți începe în 42 de secunde.');
+    this.qI = setInterval(() => {
+      const q = this.state.queue; if (!q) { clearInterval(this.qI); return; }
+      if (q.phase === 'draw') { if (q.secs <= 1) { this.setState({ queue: { phase: 'pos', pos: 312 } }); this.announce('Ești pe poziția 312.'); } else this.setState({ queue: { ...q, secs: q.secs - 1 } }); }
+      else if (q.phase === 'pos') { const np = q.pos - (9 + Math.round(Math.random() * 12)); if (np <= 0) this.queueTurn(); else this.setState({ queue: { ...q, pos: np } }); }
+    }, 200);
+  };
+  queueTurn = () => {
+    clearInterval(this.qI); this.setState({ queue: { phase: 'turn' } }); this.announce('E rândul tău. Ai 10 minute să finalizezi.');
+    this.later(() => { this.setState((st) => ({ queue: null, queuePassed: { ...st.queuePassed, beach: true } })); this.startRes(); }, 1800);
+  };
+
+  addToCart = (evId, tierId, qty, byNova) => {
+    const prev = this.state.cart; const ev = this.EV[evId]; const tier = ev.tiers.find((t) => t.id === tierId);
+    this.setState({ cart: { eventId: evId, tierId, qty } });
+    this.showToast({ title: 'Adăugat în coș', text: (byNova ? 'Nova a pus ' : '') + qty + ' × ' + tier.name.split(' · ')[0] + ' · ' + this.fmt(tier.price * qty) + ' RON', actions: [
+      { label: 'Anulează', onClick: () => { this.setState({ cart: prev, toast: null }); } },
+      { label: 'La plată', primary: true, onClick: () => { this.setState({ toast: null }); this.go('checkout', { eventId: evId }); } },
+    ] });
+  };
+  showToast = (t) => { this.setState({ toast: t }); clearTimeout(this.toastT); this.toastT = setTimeout(() => this.setState({ toast: null }), t.ms || 7000); };
+
+  openSheet = (tab) => {
+    const s = this.state;
+    this.setState({ sheet: true, tab: tab || (s.purchased && (s.screen === 'ticket') ? 'bilet' : 'nova'), spot: null, spotRect: null });
+    if ((tab || 'nova') === 'nova' && s.novaOffline) this.setState({ offlineUntil: Date.now() + 4000 });
+  };
+  toggleSheet = () => { if (this.state.sheet) this.closeSheet(); else this.openSheet(); };
+  closeSheet = () => this.setState({ sheet: false });
+
+  novaAsk = (text) => {
+    const s = this.state;
+    if (s.novaOffline) { this.setState({ offlineUntil: Date.now() + 4000 }); return; }
+    if (s.nova && s.nova.phase === 'working') return;
+    const evId = ['event', 'checkout', 'plan'].includes(s.screen) ? s.eventId : 'galaxia';
+    const ev = this.EV[evId]; const id = 'm' + Date.now(); const onEvent = s.screen === 'event' && s.eventId === evId;
+    const steps = ev.nova.steps;
+    const msgs = [...s.msgs, { id: id + 'u', from: 'me', text: text || ev.nova.ask }, { id: id + 'w', from: 'work', steps, active: 0 }];
+    this.setState({ msgs, draft: '', nova: { phase: 'working', step: 0, ev: evId }, docked: s.vp === 'laptop' && msgs.length >= 4 ? true : s.docked });
+    this.announce('Nova lucrează. ' + steps[0]);
+    const run = (i) => this.later(() => {
+      this.setState((st) => ({ msgs: st.msgs.map((m) => (m.id === id + 'w' ? { ...m, active: i + 1 } : m)), nova: i + 1 < steps.length ? { ...st.nova, step: i + 1 } : st.nova }));
+      if (i + 1 < steps.length) { this.announce(steps[i + 1]); run(i + 1); }
+      else this.later(() => {
+        this.setState((st) => ({ msgs: [...st.msgs, { id: id + 'a', from: 'nova', text: ev.nova.answer, actions: [{ label: onEvent ? 'Arată-mi' : ev.nova.show, act: 'spot', ev: evId, primary: true }, { label: 'Adaugă 4 în coș', act: 'add', ev: evId }] }], nova: { phase: 'done', ev: evId, doneText: 'Răspunsul e în Brățară' } }));
+        this.announce('Nova a terminat. ' + ev.nova.answer);
+        this.later(() => { if (this.state.nova && this.state.nova.phase === 'done') this.setState({ nova: null }); }, 2500);
+      }, 500);
+    }, 1100);
+    run(0);
+  };
+  onMic = () => {
+    const s = this.state; if (s.novaOffline) { this.setState({ offlineUntil: Date.now() + 4000 }); return; }
+    const evId = ['event', 'checkout', 'plan'].includes(s.screen) ? s.eventId : 'galaxia'; const ask = this.EV[evId].nova.ask;
+    this.setState({ nova: { phase: 'listening', ev: evId } }); this.announce('Nova te ascultă.');
+    this.later(() => this.setState({ draft: ask }), 1500);
+    this.later(() => this.novaAsk(ask), 2300);
+  };
+  startSpot = (evId) => {
+    const ev = this.EV[evId];
+    const doIt = () => {
+      this.setState({ nova: { phase: 'acting', ev: evId }, spot: { sel: '[data-spot="tier-' + ev.rec + '"]', text: ev.recLine, ev: evId }, spotRect: null }, () => this.measureSpot(true, 0));
+      this.announce(ev.nova.acting + '. ' + ev.recLine);
+    };
+    const nav = this.state.screen !== 'event' || this.state.eventId !== evId;
+    this.setState({ sheet: false, toast: null });
+    if (nav) { this.go('event', { eventId: evId }); this.later(doIt, this.state.simSlow ? 1700 : 500); } else this.later(doIt, 120);
+  };
+  measureSpot = (scroll, tries) => {
+    const app = this.appEl, sc = this.scrollEl; if (!app || !sc || !this.state.spot) return;
+    const el = app.querySelector(this.state.spot.sel);
+    if (!el) { if (tries < 20) this.later(() => this.measureSpot(scroll, tries + 1), 120); return; }
+    const k = app.getBoundingClientRect().width / this.dims().vw;
+    if (scroll) { const off = (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / k; sc.scrollTop += off - (this.state.vp === 'phone' ? 70 : 90); }
+    requestAnimationFrame(() => {
+      const ar = app.getBoundingClientRect(); const r = el.getBoundingClientRect();
+      this.setState({ spotRect: { x: (r.left - ar.left) / k, y: (r.top - ar.top) / k, w: r.width / k, h: r.height / k } });
+    });
+  };
+  endSpot = () => {
+    const ev = this.state.spot ? this.state.spot.ev : this.state.eventId;
+    this.setState({ spot: null, spotRect: null, nova: { phase: 'done', ev, doneText: 'Sunt aici dacă mai ai nevoie' } });
+    this.later(() => { if (this.state.nova && this.state.nova.phase === 'done') this.setState({ nova: null }); }, 2500);
+  };
+  spotAdd = () => {
+    const evId = this.state.spot ? this.state.spot.ev : this.state.eventId;
+    this.addToCart(evId, this.EV[evId].rec, 4, true);
+    this.setState({ spot: null, spotRect: null, nova: { phase: 'done', ev: evId, doneText: '4 bilete în coș' } });
+    this.later(() => { if (this.state.nova && this.state.nova.phase === 'done') this.setState({ nova: null }); }, 2500);
+  };
+
+  decide = (dir) => {
+    const s = this.state; if (s.fly || s.swipeIdx >= this.CARDS.length) return;
+    this.drag = null; this.setState({ fly: dir, dragging: false });
+    this.later(() => {
+      const idx = this.state.swipeIdx; const c = this.CARDS[idx];
+      this.setState((st) => ({ swipeIdx: idx + 1, fly: 0, dragX: 0, likes: dir > 0 ? [...st.likes, c.key] : st.likes }));
+      if (idx + 1 >= this.CARDS.length) this.later(this.finishSwipe, 200);
+    }, this.state.reduced ? 120 : 280);
+  };
+  finishSwipe = () => this.go('universe', { quizSkipped: false });
+
+  pay = () => {
+    const s = this.state; if (!s.cart || s.paying) return;
+    const miss = s.names.slice(0, s.cart.qty).findIndex((n) => !n.trim());
+    if (miss >= 0) { this.setState({ nameErr: miss }); this.announce('Scrie numele pentru biletul ' + (miss + 1) + '.'); return; }
+    this.setState({ paying: true, payError: false, nameErr: -1 });
+    this.later(() => {
+      const st = this.state;
+      if (st.simPayError && !st.errorUsed) { this.setState({ paying: false, payError: true, errorUsed: true }); this.announce('Plata n-a trecut. Nu ți-am luat niciun ban.'); return; }
+      const c = st.cart; const ev = this.EV[c.eventId];
+      this.setState({ purchased: { ...c, names: st.names.slice(0, c.qty) }, cart: null, res: null, paying: false, payError: false, holderIdx: 0, eventId: c.eventId });
+      this.earnStamp(4); this.go('ticket', { eventId: c.eventId });
+      this.showToast({ title: 'Plată reușită', text: ev.copy.done, actions: [] });
+    }, 1300);
+  };
+
+  qr(seed, size) {
+    const key = seed + size; if (this.qrCache[key]) return this.qrCache[key];
+    const h = React.createElement; const N = 25; let x = 2166136261;
+    for (const ch of seed) x = Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const rnd = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+    const rects = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      let on; const inF = (r0, c0) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7;
+      const F = inF(0, 0) ? [0, 0] : inF(0, N - 7) ? [0, N - 7] : inF(N - 7, 0) ? [N - 7, 0] : null;
+      if (F) { const fr = r - F[0], fc = c - F[1]; on = fr === 0 || fr === 6 || fc === 0 || fc === 6 || (fr >= 2 && fr <= 4 && fc >= 2 && fc <= 4); }
+      else if ((r <= 7 && c <= 7) || (r <= 7 && c >= N - 8) || (r >= N - 8 && c <= 7)) on = false;
+      else on = rnd() > 0.5;
+      if (on) rects.push('M' + c + ' ' + r + 'h1v1h-1z');
+    }
+    const svg = h('svg', { viewBox: '0 0 25 25', width: size, height: size, shapeRendering: 'crispEdges', role: 'img', 'aria-label': 'Cod QR al biletului' }, h('path', { d: rects.join(''), fill: '#000' }));
+    this.qrCache[key] = svg; return svg;
+  }
+
+  bandModel() {
+    const s = this.state, now = s.now; const pad = (n) => String(n).padStart(2, '0');
+    const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(t / 60)) + ':' + pad(t % 60); };
+    if (s.expired && s.screen === 'checkout') return { kind: 'expired', line1: 'Rezervarea a expirat', line2: 'Biletele s-au întors în vânzare', actionLabel: 'Rezervă din nou', onAction: this.restartRes, progress: 0 };
+    if (s.res) { const rem = s.res.endsAt - now; return { kind: 'timer', line1: 'Rezervat ' + mmss(rem), line2: s.res.ext >= 2 ? 'Prelungit la maximum' : 'Locurile tale sunt ținute', progress: rem / s.res.total, urgent: rem < 120000, actionLabel: s.res.ext < 2 ? 'Mai am nevoie de timp' : null, onAction: this.extend, announce: s.announce }; }
+    if (s.queue) {
+      const q = s.queue;
+      if (q.phase === 'draw') return { kind: 'queue', line1: 'Sala de așteptare', line2: 'tragere în 00:' + pad(q.secs), announce: s.announce };
+      if (q.phase === 'pos') return { kind: 'queue', line1: 'Poziția ' + q.pos, line2: 'circa ' + (q.pos > 150 ? 2 : 1) + ' min', announce: s.announce };
+      return { kind: 'queue', icon: 'check', line1: 'E rândul tău', line2: 'ai 10 minute', avatarState: 'celebrating', announce: s.announce };
+    }
+    if (s.nova) {
+      const n = s.nova, ev = this.EV[n.ev || 'galaxia'];
+      if (n.phase === 'listening') return { kind: 'nova', icon: 'mic', line1: 'Te ascult…', line2: 'vorbește liber', avatarState: 'listening' };
+      if (n.phase === 'working') return { kind: 'nova', icon: 'spark', line1: ev.nova.steps[n.step], line2: 'pasul ' + (n.step + 1) + ' din ' + ev.nova.steps.length, avatarState: 'thinking' };
+      if (n.phase === 'acting') return { kind: 'nova', icon: 'spark', line1: ev.nova.acting, line2: 'urmărește firul', avatarState: 'pointing', avatarAway: !!s.spotRect };
+      return { kind: 'nova', icon: 'check', line1: 'Gata', line2: n.doneText, avatarState: 'celebrating' };
+    }
+    if (s.offlineUntil > now) return { kind: 'offline', line1: 'Nova e offline', line2: 'continuă manual' };
+    if (s.alert) return { kind: 'alert', icon: s.alert.icon, line1: s.alert.line1, line2: s.alert.line2, actionLabel: s.alert.actionLabel, onAction: s.alert.onAction };
+    if (s.reward) return { kind: 'reward', icon: s.reward.icon, line1: s.reward.line1, line2: s.reward.line2, avatarState: 'celebrating' };
+    if (s.purchased) { const ev = this.EV[s.purchased.eventId]; return { kind: 'ticket', line1: ev.short + ' · ' + s.purchased.qty + ' bilete', theme: ev.theme }; }
+    return { kind: 'idle' };
+  }
+
+  renderVals() {
+    const s = this.state; const ph = s.vp === 'phone'; const d = this.dims();
+    const theme = this.themeFor(s.screen);
+    const ev = this.EV[s.eventId];
+    const b = this.bandModel();
+    const bandTheme = b.theme || theme;
+    const logos = { nibiru: ['LOGO NIBIRU', 'NIBIRU'], beach: ['LOGO BEACH, PLEASE!', 'BEACH, PLEASE!'], platform: ['LOGO EPS', 'EPS'] };
+    const nSt = s.stamps.filter(Boolean).length; const level = this.levelFor(nSt);
+    const avatarKind = theme === 'nibiru' ? 'astronaut' : 'orb';
+    const activity = b.kind !== 'idle' && b.kind !== 'ticket';
+    const headerTop = ph ? 44 : 0, headerH = ph ? 56 : 72;
+    const cart = s.cart; const cartEv = cart ? this.EV[cart.eventId] : null; const cartTier = cart ? cartEv.tiers.find((t) => t.id === cart.tierId) : null;
+    const total = cart ? cartTier.price * cart.qty : 0;
+    const sc = {}; ['portal', 'quiz', 'swipe', 'universe', 'event', 'checkout', 'ticket', 'plan', 'passport', 'studio'].forEach((k) => (sc[k] = s.screen === k));
+    const docked = !ph && s.docked && s.sheet;
+    const TOG = (label, on, fn) => ({ label, on, onClick: fn, bg: on ? '#ededee' : 'transparent', fg: on ? '#0c0c0d' : '#ededee', bd: on ? '#ededee' : '#2c2c30', dot: on ? '#0c0c0d' : 'transparent' });
+
+    // quiz
+    const QZ = [
+      { eyebrow: 'Energie', title: 'Câtă energie ai?', sub: 'Alege una. Poți schimba oricând.', min: '220px', h: 132, multi: false, opts: [['Chill', 'Apus, plajă, ritm lejer'], ['Dansez toată noaptea', 'Până răsare soarele'], ['Mosh pit', 'În față, la scenă']], sel: (v) => s.energy === v, pick: (v) => { this.setState({ energy: v }); this.later(() => this.setState({ quizStep: 1 }), 260); } },
+      { eyebrow: 'Gașca', title: 'Cu cine aterizezi?', sub: 'Alege una.', min: '160px', h: 112, multi: false, opts: [['Singur', 'Îmi fac prieteni acolo'], ['În doi', 'Doar noi doi'], ['Cu prietenii', 'Gașca întreagă'], ['Cu familia', 'Și cu cei mici']], sel: (v) => s.gang === v, pick: (v) => { this.setState({ gang: v }); this.later(() => this.setState({ quizStep: 2 }), 260); } },
+      { eyebrow: 'Sunet', title: 'Ce sunet te mișcă?', sub: 'Alege oricâte.', min: '160px', h: 96, multi: true, opts: [['Hip-hop', ''], ['Latino & Reggaeton', ''], ['Electronic', ''], ['Rock', ''], ['K-pop', ''], ["Anii '90", '']], sel: (v) => s.sounds.includes(v), pick: (v) => this.setState((st) => ({ sounds: st.sounds.includes(v) ? st.sounds.filter((x) => x !== v) : [...st.sounds, v] })) },
+    ][s.quizStep];
+    const q = { ...QZ, options: QZ.opts.map(([label, hint]) => { const on = QZ.sel(label); return { label, hint, on, onClick: () => QZ.pick(label), border: on ? '2px solid var(--accent)' : '1px solid var(--line)', bg: on ? 'var(--accent-tint)' : 'var(--surface)', ring: on ? 'var(--accent)' : 'var(--text-3)', dot: on ? 'var(--accent)' : 'transparent' }; }) };
+
+    // swipe deck
+    const deck = this.CARDS.slice(s.swipeIdx, s.swipeIdx + 3).map((c, i) => {
+      const top = i === 0; const dx = top ? (s.fly ? s.fly * 560 : s.dragX) : 0;
+      return { ...c, z: 10 - i, hidden: !top, bg: c.bg,
+        transform: top ? 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)' : 'translateY(' + i * 14 + 'px) scale(' + (1 - i * 0.05) + ')',
+        transition: top && s.dragging ? 'none' : (s.reduced ? 'opacity .2s' : 'transform .28s ease'),
+        likeOp: top ? Math.max(0, Math.min(1, (s.fly > 0 ? 1 : dx / 90))) : 0, nopeOp: top ? Math.max(0, Math.min(1, (s.fly < 0 ? 1 : -dx / 90))) : 0,
+        down: top ? (e) => { this.drag = { x: e.clientX }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} this.setState({ dragging: true }); } : undefined,
+        move: top ? (e) => { if (!this.drag) return; const k = this.appEl ? this.appEl.getBoundingClientRect().width / d.vw : 1; this.setState({ dragX: (e.clientX - this.drag.x) / k }); } : undefined,
+        up: top ? () => { if (!this.drag) return; this.drag = null; const dx2 = this.state.dragX; if (dx2 > 90) this.decide(1); else if (dx2 < -90) this.decide(-1); else this.setState({ dragging: false, dragX: 0 }); } : undefined,
+      };
+    }).reverse();
+
+    // universe
+    const why = [];
+    if (s.sounds.includes('Latino & Reggaeton') || s.likes.includes('Latino & Reggaeton')) why.push('ai ales Latino'); else why.push('Latino e cel mai aproape de gusturile tale');
+    if (s.gang === 'Cu prietenii') why.push('vii cu prietenii'); else if (s.gang) why.push('vii ' + s.gang.toLowerCase());
+    if (s.energy === 'Dansez toată noaptea') why.push('dansezi toată noaptea');
+    if (s.likes.includes('Latino & Reggaeton')) why.push('ți-a plăcut clipul de reggaeton');
+    const uni = s.quizSkipped
+      ? { eyebrow: 'Vara 2027 la Nibiru', title: 'Toate evenimentele', sub: 'N-ai făcut quiz-ul? Nicio problemă. Începe cu cele mai căutate.', hasWhy: false, why: [] }
+      : { eyebrow: 'Universul tău', title: 'Ai aterizat lângă Galaxia', sub: (s.likes.length ? 'Pe baza a 3 răspunsuri și ' + s.likes.length + (s.likes.length === 1 ? ' clip apreciat.' : ' clipuri apreciate.') : 'Pe baza celor 3 răspunsuri.') + ' Prețurile sunt totale, cu taxe incluse.', hasWhy: true, why };
+
+    // event tiers
+    const tiers = ev.tiers.map((t) => {
+      const inCart = cart && cart.eventId === ev.id && cart.tierId === t.id; const qty = inCart ? cart.qty : 0;
+      return { name: t.name, desc: t.desc, inc: t.inc, total: this.fmt(t.price) + ' RON', state: t.soldout ? 'soldout' : qty > 0 ? 'selected' : 'default', qty, badge: t.id === ev.rec ? 'Recomandat' : '', waitlisted: !!s.waitlist[ev.id + t.id], spot: 'tier-' + t.id,
+        inc1: () => this.setState((st) => ({ cart: st.cart && st.cart.eventId === ev.id && st.cart.tierId === t.id ? { ...st.cart, qty: Math.min(10, st.cart.qty + 1) } : { eventId: ev.id, tierId: t.id, qty: 1 } })),
+        dec1: () => this.setState((st) => ({ cart: st.cart && st.cart.tierId === t.id && st.cart.eventId === ev.id ? (st.cart.qty <= 1 ? null : { ...st.cart, qty: st.cart.qty - 1 }) : st.cart })),
+        wait: () => { this.setState((st) => ({ waitlist: { ...st.waitlist, [ev.id + t.id]: true } })); this.showToast({ title: 'Ești pe lista de așteptare', text: 'Te anunțăm pe email dacă se eliberează locuri la ' + t.name.split(' · ')[0] + '. Nu plătești nimic acum.', actions: [] }); },
+      };
+    });
+    const recTier = ev.tiers.find((t) => t.id === ev.rec);
+
+    // band
+    const band = { ...b, avatarKind: bandTheme === 'nibiru' ? 'astronaut' : 'orb', avatarState: s.novaOffline ? 'idle' : (b.avatarState || 'idle'), logo: logos[bandTheme][0], width: !ph && activity ? 460 : undefined, actionLabel: b.actionLabel || '', theme: b.theme || '' };
+
+    // sheet geometry
+    const sh = ph ? { left: '0', right: '0', top: 'auto', bottom: '0', width: 'auto', height: '85%', transform: 'none', radius: '24px 24px 0 0' }
+      : docked ? { left: 'auto', right: '0', top: '72px', bottom: '0', width: '440px', height: 'auto', transform: 'none', radius: '0' }
+      : { left: '50%', right: 'auto', top: '80px', bottom: 'auto', width: '440px', height: 'min(640px, calc(100% - 100px))', transform: 'translateX(-50%)', radius: '20px' };
+    const tabDef = [['nova', 'Nova', ''], ['pasaport', 'Pașaport', nSt + '/5'], ['bilet', 'Bilet', s.purchased ? String(s.purchased.qty) : '']];
+    const tabs = tabDef.map(([id, label, badge]) => ({ label, badge, hasBadge: !!badge, on: s.tab === id, onClick: () => this.setState({ tab: id }), bg: s.tab === id ? 'var(--accent)' : 'transparent', fg: s.tab === id ? 'var(--on-accent)' : 'var(--text)' }));
+    const msgs = s.msgs.map((m) => {
+      if (m.from === 'work') return { isWork: true, title: m.active >= m.steps.length ? 'Nova a terminat' : 'Nova lucrează', steps: m.steps.map((t, j) => ({ t, done: j < m.active, active: j === m.active, pending: j > m.active, color: j <= m.active ? 'var(--text)' : 'var(--text-3)', sr: j < m.active ? '(gata)' : j === m.active ? '(în lucru)' : '(urmează)' })) };
+      if (m.from === 'me') return { isMe: true, text: m.text };
+      return { isNova: true, text: m.text, actions: (m.actions || []).map((a) => ({ label: a.label, bg: a.primary ? 'var(--accent)' : 'transparent', fg: a.primary ? 'var(--on-accent)' : 'var(--text)', bd: a.primary ? 'var(--accent)' : 'var(--line-strong)', onClick: a.act === 'spot' ? () => this.startSpot(a.ev) : () => this.addToCart(a.ev, this.EV[a.ev].rec, 4, true) })) };
+    });
+    const sugEv = ['event', 'checkout', 'plan'].includes(s.screen) ? ev : this.EV.galaxia;
+    const suggestions = [{ label: sugEv.nova.ask, onClick: () => this.novaAsk(sugEv.nova.ask) }, { label: 'Cât e cu tot cu taxe pentru 4?', onClick: () => this.novaAsk(sugEv.nova.ask) }];
+    const novaAvatarState = s.nova ? ({ listening: 'listening', working: 'thinking', acting: 'pointing', done: 'celebrating' })[s.nova.phase] : 'idle';
+
+    // spotlight geometry
+    const R = s.spotRect; let sp = {};
+    if (R) {
+      const tw = Math.min(380, d.vw - 32); const below = R.y + R.h + 190 < d.vh;
+      const ty = below ? R.y + R.h + 18 : Math.max(headerTop + headerH + 10, R.y - 170);
+      const tx = Math.max(16, Math.min(R.x, d.vw - tw - 16 - (docked ? 440 : 0)));
+      sp = { rx: R.x - 6, ry: R.y - 6, rw: R.w + 12, rh: R.h + 12, x1: d.vw / 2, y1: headerTop + headerH / 2 + (ph ? 26 : 20), x2: R.x + R.w * 0.62, y2: R.y - 6, tx, ty, tw };
+    }
+
+    // ticket
+    const P = s.purchased; let tk = {}; let qrBig = null, qrSmall = null; let count = [];
+    if (P) {
+      const pev = this.EV[P.eventId]; const tier = pev.tiers.find((t) => t.id === P.tierId); const i = Math.min(s.holderIdx, P.qty - 1);
+      tk = { theme: pev.theme, short: pev.short, name: pev.name, dates: pev.datesLong, venue: pev.venue, holder: P.names[i] || 'Bilet ' + (i + 1), tierName: tier.name, idxLabel: (i + 1) + ' din ' + P.qty, gate: pev.gates[i % 4], eyebrow: pev.copy.tkEyebrow, countLabel: pev.copy.countLabel, price: this.fmt(tier.price), planDay: pev.planDays[0] };
+      qrBig = this.qr(P.eventId + (P.names[i] || i), 200); qrSmall = this.qr(P.eventId + (P.names[i] || i), 150);
+      const diff = Math.max(0, new Date(pev.start).getTime() - s.now); const D = Math.floor(diff / 864e5), H = Math.floor(diff / 36e5) % 24, M = Math.floor(diff / 6e4) % 60, S = Math.floor(diff / 1e3) % 60;
+      count = [[D, 'zile'], [H, 'ore'], [M, 'min'], [S, 'sec']].map(([v, u]) => ({ v: String(v).padStart(2, '0'), u }));
+    }
+    const countColor = P && this.EV[P.eventId].theme === 'beach' ? 'var(--alert)' : 'var(--text)';
+
+    // checkout
+    const coEv = cartEv || ev; const qty = cart ? cart.qty : 0;
+    const holders = Array.from({ length: qty }, (_, i) => ({ n: i + 1, tier: cartTier ? cartTier.name.split(' · ')[0] : '', value: s.names[i] || '', invalid: s.nameErr === i, border: s.nameErr === i ? 'var(--danger)' : 'var(--line-strong)', onChange: (e) => { const v = e.target.value; this.setState((st) => { const names = [...st.names]; names[i] = v; return { names, nameErr: st.nameErr === i && v.trim() ? -1 : st.nameErr }; }); } }));
+    const rate = s.pay === 'rate'; const rest = Math.max(0, total - 10);
+    const methods = [['apple', 'Apple Pay', 'Confirmi cu Face ID'], ['google', 'Google Pay', 'Confirmi pe telefon'], ['card', 'Card', 'Visa, Mastercard']].map(([id, label, note]) => ({ label, note, on: s.method === id, onClick: () => this.setState({ method: id }), border: s.method === id ? '2px solid var(--accent)' : '1px solid var(--line)', bg: s.method === id ? 'var(--accent-tint)' : 'var(--surface-2)', dot: s.method === id ? 'var(--accent)' : 'transparent', ring: s.method === id ? 'var(--accent)' : 'var(--text-3)' }));
+    const payAmount = rate ? '10 lei acum' : this.fmt(total) + ' RON';
+    const methodName = { apple: ' cu Apple Pay', google: ' cu Google Pay', card: '' }[s.method];
+    const q2 = s.queue;
+    const queueView = q2 ? (q2.phase === 'draw' ? { title: 'Tragerea începe în 00:' + String(q2.secs).padStart(2, '0'), text: 'Toți cei intrați până acum au aceeași șansă. Ordinea se trage la sorți, nu contează cine apasă mai repede.', pct: '6%' }
+      : q2.phase === 'pos' ? { title: 'Ești pe poziția ' + q2.pos, text: 'Circa ' + (q2.pos > 150 ? 2 : 1) + ' min. Locul tău e păstrat cât timp pagina e deschisă.', pct: Math.round(100 - (q2.pos / 312) * 90) + '%' }
+      : { title: 'E rândul tău', text: 'Îți ținem biletele 10 minute cât completezi.', pct: '100%' }) : {};
+
+    // plan
+    const pev = this.EV[s.eventId]; const pd = Math.min(s.planDay, pev.days.length - 1); const day = pev.days[pd]; const t0 = parseInt(day.t, 10); const typ = s.planMode === 'tipic';
+    const pw = { title: pev.planDays[pd], temp: (typ ? t0 - 1 : t0) + '°', feels: 'Se simte ca ' + (typ ? t0 + 1 : t0 + 3) + '°', feelsVal: (typ ? t0 + 1 : t0 + 3) + '°', cond: day.icon === 'cloud' ? 'Parțial noros' : 'Senin', note: typ ? 'Media 2015–2025 pentru această zi. Prognoza reală apare cu 10 zile înainte.' : 'Prognoză demo, actualizată azi la 08:00.', uv: typ ? Math.max(5, day.uv - 1) : day.uv, wind: typ ? '12 km/h · E' : '14 km/h · NE, rafale 25', sea: typ ? '23°' : '24°', isSun: day.icon !== 'cloud', isCloud: day.icon === 'cloud' };
+    const uvLabel = pw.uv >= 8 ? 'Foarte ridicat' : pw.uv >= 6 ? 'Ridicat' : 'Moderat';
+    const planAlerts = [];
+    if (pw.uv >= 8) planAlerts.push({ isSun: true, isWind: false, isWave: false, title: 'UV ' + pw.uv + ' la ora 15', text: 'Stai la umbră între 13:00 și 16:00 și pune SPF din nou la fiecare 2 ore.' });
+    planAlerts.push({ isSun: false, isWind: true, isWave: false, title: 'Vânt din larg după 22:00', text: 'Se răcește spre 21°. Ia o geacă subțire pentru concertele de noapte.' });
+    planAlerts.push({ isSun: false, isWind: false, isWave: true, title: 'Apa are ' + pw.sea, text: 'Bună de baie dimineața. Steagul salvamarilor are ultimul cuvânt.' });
+    const packedN = this.PACK.filter((_, i) => s.packed[i]).length;
+
+    // passport
+    const stampList = this.STAMPS.map((st, i) => ({ ...st, index: i + 1, earned: s.stamps[i], roman: ['I', 'II', 'III', 'IV', 'V'][i], status: s.stamps[i] ? 'Obținută' : 'De obținut', bs: s.stamps[i] ? 'solid' : 'dashed', ring: s.stamps[i] ? 'var(--text)' : 'var(--line-strong)', fg: s.stamps[i] ? 'var(--text)' : 'var(--text-3)', when: s.stamps[i] ? '1 dec' : '' }));
+    const nextAt = [2, 3, 5][level - 1];
+    const levelNext = level >= 4 ? 'Nivel maxim. Ai toate ștampilele.' : 'Încă ' + (nextAt - nSt) + (nextAt - nSt === 1 ? ' ștampilă' : ' ștampile') + ' până la ' + this.LEVELS[level];
+    const levels = this.LEVELS.map((name, i) => ({ name, range: ['1 ștampilă', '2 ștampile', '3–4 ștampile', '5 ștampile'][i], cur: i + 1 === level, curLabel: i + 1 === level ? 'Ești aici' : (i + 1 < level ? 'Atins' : ''), color: 'var(--lvl-' + (i + 1) + ')', l1: i === 0, l2: i === 1, l3: i === 2, l4: i === 3, bd: i + 1 === level ? '2px solid var(--text)' : '1px solid var(--line)' }));
+
+    // studio
+    const acc = s.studioAccent; const hex = acc.replace('#', ''); const rgb = [0, 2, 4].map((o) => parseInt(hex.substr(o, 2), 16)); const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+    const studioVars = { '--accent': acc, '--on-accent': lum > 0.5 ? '#000' : '#fff', '--accent-tint': 'rgba(' + rgb.join(',') + ',.2)', '--accent-glow': 'rgba(' + rgb.join(',') + ',.45)', '--lvl-2': acc, '--img-1': 'rgba(' + rgb.join(',') + ',.5)', '--img-2': 'rgba(' + rgb.join(',') + ',.22)', '--img-3': 'rgba(255,255,255,.1)' };
+    const studioTitle = (s.studioPrompt.split('\n')[0] || 'Evenimentul tău').replace(/[.,]$/, '');
+    const swatches = ['#B9A6FF', '#FFA0D1', '#00FF00', '#ADE2FF', '#F4C85D', '#FF6A60'].map((c) => ({ c, on: c === acc, onClick: () => this.setState({ studioAccent: c }), ring: c === acc ? '2px solid var(--text)' : '2px solid transparent', label: 'Accent ' + c }));
+    const studioTiers = [
+      { name: 'Abonament 3 zile', price: '449 RON', why: 'Publicul 25–40 vine de obicei pe tot festivalul. E biletul principal.' },
+      { name: 'Bilet de o zi', price: '199 RON', why: 'Pentru localnici și cei care vin doar pentru un concert.' },
+      { name: 'Abonament + camping', price: '599 RON', why: 'Ai 2.000 de locuri și cazare puțină în zonă. Campingul rezolvă asta.' },
+    ];
+
+    const url = { portal: 'nibiru.net', quiz: 'nibiru.net/universul-tau', swipe: 'nibiru.net/universul-tau', universe: 'nibiru.net/universul-tau', event: s.eventId === 'beach' ? 'beach-please.ro/bilete' : 'nibiru.net/galaxia-2027', checkout: 'checkout.eps.ro', ticket: 'eps.ro/bilete', plan: 'eps.ro/plan', passport: 'eps.ro/pasaport', studio: 'studio.eps.ro' }[s.screen];
+    const labels = { portal: '1 · Portal', quiz: '2 · Vibe quiz', swipe: '2 · Vibe swipe', universe: '3 · Universul tău', event: '4 · Pagina evenimentului', checkout: '6 · Checkout', ticket: '7 · Bilet live', plan: '9 · Plan după vreme', passport: '8 · Pașaport', studio: '10 · Organizer Studio' };
+
+    return {
+      // shell
+      isPhone: ph, isLaptop: !ph, vp: s.vp, vw: d.vw, vh: d.vh, frameW: d.fw, frameH: d.fh, scale: s.scale, scaledW: Math.round(d.fw * s.scale), scaledH: Math.round(d.fh * s.scale),
+      shellPad: ph ? '10px' : '0', shellRadius: ph ? '54px' : '12px', appRadius: ph ? '44px' : '0', url,
+      stageRef: this.stageRef, appRef: this.appRef, scrollRef: this.scrollRef, msgRef: this.msgRef, sheetRef: this.sheetRef,
+      theme, a11yAttr: s.a11y ? 'on' : 'off', motionAttr: s.reduced || s.a11y ? 'reduced' : 'full', zoom: s.a11y ? 1.15 : 1, reduced: s.reduced || s.a11y,
+      setPhone: () => this.setState({ vp: 'phone', docked: false }, this.fit), setLaptop: () => this.setState({ vp: 'laptop' }, this.fit),
+      segPhoneBg: ph ? '#ededee' : 'transparent', segPhoneFg: ph ? '#0c0c0d' : '#ededee', segLapBg: !ph ? '#ededee' : 'transparent', segLapFg: !ph ? '#0c0c0d' : '#ededee',
+      jumps: [['', 'Sari la ecran…'], ['portal', '1 · Portal'], ['quiz', '2 · Vibe quiz'], ['swipe', '2 · Vibe swipe'], ['universe', '3 · Universul tău'], ['event-g', '4 · Eveniment · Galaxia (Nibiru)'], ['event-b', '4 · Eveniment · Beach, Please!'], ['nova', '5 · Nova în Brățară'], ['spot-g', '5 · Spotlight · Nibiru'], ['spot-b', '5 · Spotlight · Beach, Please!'], ['co-g', '6 · Checkout · Nibiru'], ['co-b', '6 · Checkout · Beach, Please! (coadă)'], ['co-err', '6 · Checkout · eroare la plată'], ['co-exp', '6 · Checkout · rezervare expirată'], ['tk-g', '7 · Bilet live · Nibiru'], ['tk-b', '7 · Bilet live · Beach, Please!'], ['passport', '8 · Pașaport (Platform)'], ['plan', '9 · Plan după vreme'], ['studio', '10 · Organizer Studio'], ['empty-tk', 'Stare · fără bilete'], ['empty-cart', 'Stare · coș gol']].map(([id, label]) => ({ id, label })),
+      onJump: this.onJump,
+      simToggles: [TOG('Mișcare redusă', s.reduced, () => this.setState({ reduced: !s.reduced })), TOG('Nova offline', s.novaOffline, () => this.setState({ novaOffline: !s.novaOffline, offlineUntil: !s.novaOffline ? Date.now() + 4000 : 0, nova: null })), TOG('Încărcare lentă', s.simSlow, () => this.setState({ simSlow: !s.simSlow })), TOG('Eroare la plată', s.simPayError, () => this.setState({ simPayError: !s.simPayError, errorUsed: false }))],
+      expireNow: this.expireNow, resetAll: this.resetAll,
+      // header
+      headerTop, headerH, headerPad: ph ? 16 : 32, contentTop: headerTop + headerH, contentRight: docked ? 440 : 0,
+      sideOpacity: ph && activity ? 0 : 1, sideVis: ph && activity ? 'hidden' : 'visible',
+      logoShort: logos[theme][1], logoMaxW: ph ? 78 : 220, logoFs: ph ? 8 : 10, homeLabel: logos[theme][0] + ' · Acasă', goPortal: () => this.go('portal'),
+      navItems: [['Evenimente', 'universe'], ['Biletele mele', 'ticket'], ['Pașaport', 'passport']].map(([label, k]) => ({ label, current: s.screen === k ? 'page' : undefined, bg: s.screen === k ? 'var(--surface-3)' : 'transparent', onClick: () => (k === 'universe' ? this.go('universe', { quizSkipped: s.quizSkipped }) : this.go(k)) })),
+      a11yOn: s.a11y, toggleA11y: this.toggleA11y, a11yTrack: s.a11y ? 'var(--accent)' : 'transparent', a11yKnob: s.a11y ? '18px' : '2px', a11yKnobBg: s.a11y ? 'var(--on-accent)' : 'var(--text-2)', a11yState: s.a11y ? 'Pornit' : 'Oprit', a11yFg: s.a11y ? 'var(--on-accent)' : 'var(--text)', a11yBd: s.a11y ? 'var(--accent)' : 'var(--line)',
+      goCart: () => this.go('checkout', cart ? { eventId: cart.eventId } : {}), cartCount: cart ? cart.qty : 0, hasCart: !!cart, cartLabel: 'Coș, ' + (cart ? cart.qty : 0) + ' bilete',
+      // band
+      band, level, levelName: this.LEVELS[level - 1], levelColor: 'var(--lvl-' + level + ')', stampsCount: nSt, novaOffline: s.novaOffline, toggleSheet: this.toggleSheet, avatarKind,
+      lvShape: { l1: level === 1, l2: level === 2, l3: level === 3, l4: level === 4 }, levelNext,
+      // main
+      screenLabel: labels[s.screen], scrollY: s.spot ? 'hidden' : 'auto', sc, loading: s.loading, notLoading: !s.loading,
+      videoLabel: 'VIDEO · aerian de noapte peste Nibiru Arena · ' + (s.videoPlaying && !s.a11y ? 'autoplay' : 'pe pauză'), videoPlaying: s.videoPlaying && !s.a11y, videoPaused: !(s.videoPlaying && !s.a11y), videoBtnLabel: s.videoPlaying && !s.a11y ? 'Pune video pe pauză' : 'Pornește video', toggleVideo: () => this.setState({ videoPlaying: !(s.videoPlaying && !s.a11y) }),
+      startQuiz: () => this.go('quiz', { quizStep: 0 }), seeAll: () => this.go('universe', { quizSkipped: true }),
+      quizNum: s.quizStep + 1, quizBars: [0, 1, 2].map((i) => ({ bg: i <= s.quizStep ? 'var(--accent)' : 'var(--line-strong)' })), q,
+      quizBack: () => (s.quizStep > 0 ? this.setState({ quizStep: s.quizStep - 1 }) : this.go('portal')),
+      quizSkip: () => (s.quizStep < 2 ? this.setState({ quizStep: s.quizStep + 1 }) : this.go('swipe', { swipeIdx: 0, likes: [] })),
+      quizNext: () => this.go('swipe', { swipeIdx: 0, likes: [] }), soundsNote: s.sounds.length ? s.sounds.length + (s.sounds.length === 1 ? ' ales' : ' alese') : 'Poți și să sari peste',
+      deck, swipeCount: Math.min(s.swipeIdx + 1, 6) + ' din 6', swipeBack: () => this.go('quiz', { quizStep: 2 }), finishSwipe: this.finishSwipe, swipeYes: () => this.decide(1), swipeNo: () => this.decide(-1),
+      uni, openGalaxia: () => this.go('event', { eventId: 'galaxia' }), openBeach: () => this.go('event', { eventId: 'beach' }), openOther: () => this.showToast({ title: 'Doar în prototip', text: 'Aici au pagini doar Galaxia și Beach, Please! 2027.', actions: [] }), askNova: () => this.openSheet('nova'),
+      ev, tiers, goPlan: () => this.go('plan', { eventId: s.eventId }), eventBack: () => this.go('universe', { quizSkipped: s.quizSkipped }),
+      gangOpen: s.gangOpen, toggleGang: () => this.setState({ gangOpen: !s.gangOpen }), gangN: s.gangN, gangInc: () => this.setState({ gangN: Math.min(10, s.gangN + 1) }), gangDec: () => this.setState({ gangN: Math.max(2, s.gangN - 1) }),
+      gangCta: 'Rezervă ' + s.gangN + ' × ' + recTier.name.split(' · ')[0] + ' · ' + this.fmt(recTier.price * s.gangN) + ' RON', gangReserve: () => { this.setState({ cart: { eventId: ev.id, tierId: ev.rec, qty: s.gangN }, gangOpen: false }, () => this.go('checkout', { eventId: ev.id })); },
+      cartHere: !!cart && cart.eventId === s.eventId && s.screen === 'event', totalFmt: this.fmt(total), cartShort: cart ? cart.qty + ' × ' + cartTier.name.split(' · ')[0] : '', goCheckout: () => this.go('checkout', { eventId: s.eventId }),
+      // sheet
+      sheetOpen: s.sheet, sheetBackdrop: s.sheet && !docked, backdropBg: ph ? 'rgba(0,0,0,.6)' : 'transparent', sheetModal: !docked, sh, tabs, docked: s.docked, dockLabel: s.docked ? 'Desprinde panoul' : 'Fixează în dreapta', toggleDock: () => this.setState({ docked: !s.docked }), closeSheet: this.closeSheet,
+      tabNova: s.tab === 'nova', tabPass: s.tab === 'pasaport', tabTicket: s.tab === 'bilet',
+      msgs, showSuggest: !s.msgs.length && !s.novaOffline, suggestions, draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }), onSend: (e) => { e.preventDefault(); if (s.draft.trim()) this.novaAsk(s.draft.trim()); }, onMic: this.onMic,
+      inputPh: s.novaOffline ? 'Nova e offline' : 'Scrie sau vorbește cu Nova…', composerOp: s.novaOffline ? 0.4 : 1, novaAvatarState, novaAvatarOp: s.novaOffline ? 0.45 : 1,
+      novaGreeting: s.novaOffline ? 'Nu am semnal acum. Între timp, tot ce ai nevoie e pe pagină.' : (theme === 'beach' ? 'Salut. Sunt Nova. Zi ce cauți. Scurt.' : 'Salut! Sunt Nova. Spune-mi ce vrei să trăiești vara asta și îți arăt unde să aterizezi.'),
+      stampList, goPassport: () => this.go('passport'), hasTicket: !!P, noTicket: !P, tk, qrSmall, qrBig, goTicket: () => this.go('ticket', { eventId: P ? P.eventId : s.eventId }),
+      // spotlight
+      spotOn: !!s.spot, spotReady: !!R, sp, spotText: s.spot ? s.spot.text : '', spotAdd: this.spotAdd, endSpot: this.endSpot, spotVeil: R ? 'transparent' : 'rgba(0,0,0,.7)',
+      // toast
+      toastOn: !!s.toast, toast: s.toast || {}, toastActions: ((s.toast && s.toast.actions) || []).map((a) => ({ ...a, bg: a.primary ? 'var(--accent)' : 'transparent', fg: a.primary ? 'var(--on-accent)' : 'var(--text)', bd: a.primary ? 'var(--accent)' : 'var(--line-strong)' })),
+      toastBottom: (s.screen === 'event' && cart && cart.eventId === s.eventId) ? 96 : 20,
+      // checkout
+      coEmpty: !cart, coQueue: !!cart && !!s.queue, coExpired: !!cart && !s.queue && s.expired, coForm: !!cart && !s.queue && !s.expired,
+      coCopy: coEv.copy, coEvName: coEv.name, cartLine: cart ? cart.qty + ' × ' + cartTier.name + ' · ' + coEv.name : '', payRate: rate, rateLine: 'Azi plătești 10 lei. Restul de ' + this.fmt(rest) + ' RON, în 4 rate lunare de ' + this.fmt2(rest / 4) + ' RON.',
+      holders, holdersTitle: qty >= 2 ? coEv.copy.crew : coEv.copy.holders, holdersSub: qty >= 2 ? 'Câte un nume pe fiecare bilet. Le poți schimba până în ziua evenimentului.' : 'Numele apare pe bilet.',
+      payFull: !rate, setFull: () => this.setState({ pay: 'full' }), setRate: () => this.setState({ pay: 'rate' }), fullBg: !rate ? 'var(--accent)' : 'transparent', fullFg: !rate ? 'var(--on-accent)' : 'var(--text)', rateBg: rate ? 'var(--accent)' : 'transparent', rateFg: rate ? 'var(--on-accent)' : 'var(--text)',
+      methods, methodCard: s.method === 'card', email: s.email, onEmail: (e) => this.setState({ email: e.target.value }), guest: s.guest, toggleGuest: () => this.setState({ guest: !s.guest }), guestMark: s.guest ? 'var(--accent)' : 'transparent', guestBd: s.guest ? 'var(--accent)' : 'var(--text-3)',
+      payError: s.payError, payLabel: s.paying ? 'Se procesează…' : 'Plătește ' + payAmount + methodName, pay: this.pay, paying: s.paying, payOp: s.paying ? 0.7 : 1,
+      retryPay: () => { this.setState({ payError: false }); this.pay(); }, otherMethod: () => this.setState({ payError: false, method: s.method === 'apple' ? 'card' : 'apple' }),
+      queueView, skipQueue: this.queueTurn, restartRes: this.restartRes, backToEvent: () => this.go('event', { eventId: coEv.id }), goUniverse: () => this.go('universe', { quizSkipped: s.quizSkipped }),
+      // ticket
+      count, countColor, holderPrev: () => this.setState({ holderIdx: Math.max(0, s.holderIdx - 1) }), holderNext: () => this.setState({ holderIdx: P ? Math.min(P.qty - 1, s.holderIdx + 1) : 0 }),
+      tkTransfer: s.tkPanel === 'transfer', tkResell: s.tkPanel === 'resell', openTransfer: () => this.setState({ tkPanel: s.tkPanel === 'transfer' ? null : 'transfer' }), openResell: () => this.setState({ tkPanel: s.tkPanel === 'resell' ? null : 'resell' }),
+      confirmTransfer: () => { this.setState({ tkPanel: null }); this.showToast({ title: 'Invitație trimisă', text: 'Biletul trece pe numele noului deținător după ce acceptă.', actions: [] }); },
+      confirmResell: () => { this.setState({ tkPanel: null }); this.showToast({ title: 'Bilet pus la revânzare', text: 'La preț nominal. Primești banii când se vinde; până atunci biletul rămâne al tău.', actions: [] }); },
+      tkPlan: [['16:00', 'Se deschid porțile', '29° · soare puternic'], ['18:30', 'Apus pe plajă', '26° · UV 2'], ['21:30', 'Scena principală', '23° · vânt ușor'], ['01:00', 'After pe Promenadă', '21° · ia geaca']].map(([h, t, w]) => ({ h, t, w })),
+      // plan
+      planDays: pev.days.map((x, i) => ({ label: x.day, on: i === pd, onClick: () => this.setState({ planDay: i }), bg: i === pd ? 'var(--accent)' : 'transparent', fg: i === pd ? 'var(--on-accent)' : 'var(--text)', bd: i === pd ? 'var(--accent)' : 'var(--line-strong)' })),
+      pw, uvLabel, planAlerts, planTypical: typ, planForecast: !typ, setTypical: () => this.setState({ planMode: 'tipic' }), setForecast: () => this.setState({ planMode: 'prognoza' }),
+      tipBg: typ ? 'var(--accent)' : 'transparent', tipFg: typ ? 'var(--on-accent)' : 'var(--text)', foBg: !typ ? 'var(--accent)' : 'transparent', foFg: !typ ? 'var(--on-accent)' : 'var(--text)',
+      packList: this.PACK.map((t, i) => ({ t, on: !!s.packed[i], onChange: () => this.setState((st) => ({ packed: { ...st.packed, [i]: !st.packed[i] } })), deco: s.packed[i] ? 'line-through' : 'none', fg: s.packed[i] ? 'var(--text-2)' : 'var(--text)' })), packedNote: packedN + ' din ' + this.PACK.length + ' bifate', planEvName: pev.short,
+      uvHours: [['10', 4], ['12', 7], ['14', 8], ['15', pw.uv], ['16', 7], ['18', 3]].map(([hh, v]) => ({ hh: hh + ':00', v, hgt: Math.round((v / 11) * 56) + 'px', bg: v >= 8 ? 'var(--alert)' : 'var(--accent)' })),
+      // passport
+      levels, nSt,
+      planBack: () => (P && s.screen === 'plan' && P.eventId === s.eventId ? this.go('ticket', { eventId: s.eventId }) : this.go('event', { eventId: s.eventId })),
+      bands: [['nibiru', 'Galaxia 2026', 3, 'Galaxia Festival · iulie 2026', 'astronaut', 'LOGO NIBIRU'], ['beach', 'Beach, Please! 2026', 2, 'Beach, Please! · iulie 2026', 'orb', 'LOGO BEACH, PLEASE!'], ['nibiru', 'Rock Days 2026', 1, 'Rock Days · august 2026', 'astronaut', 'LOGO NIBIRU']].map(([theme, label, lv, caption, avatar, logo]) => ({ theme, label, level: lv, caption, avatar, logo, aria: 'Brățara ' + caption })),
+      perks: [['Acces la presale cu 24 de ore înainte', 'de la Explorator', 2], ['Fast Lane la o intrare pe sezon', 'de la Pilot', 3], ['Brățară fizică cu numele tău', 'Comandant', 4]].map(([t, req, need]) => ({ t, req: req + (level >= need ? ' · deblocat' : ' · blocat'), ok: level >= need, locked: level < need, bs: level >= need ? 'solid' : 'dashed', fg: level >= need ? 'var(--text)' : 'var(--text-2)' })),
+      // studio
+      studioPrompt: s.studioPrompt, onPrompt: (e) => this.setState({ studioPrompt: e.target.value }), studioVars, studioTitle, swatches, studioAccent: acc, onAccent: (e) => this.setState({ studioAccent: e.target.value.toUpperCase() }),
+      onLogo: (e) => { const f = e.target.files && e.target.files[0]; if (f) this.setState({ studioLogo: URL.createObjectURL(f), studioLogoName: f.name }); }, hasLogo: !!s.studioLogo, noLogo: !s.studioLogo, studioLogoImg: s.studioLogo ? React.createElement('img', { src: s.studioLogo, alt: 'Logo încărcat', style: { height: 30, maxWidth: 72, objectFit: 'contain' } }) : null, studioLogoName: s.studioLogoName || 'Niciun fișier ales',
+      studioGen: s.studioGen && !s.studioWorking, studioWorking: s.studioWorking, studioTiers,
+      generate: () => { this.setState({ studioWorking: true }); this.later(() => this.setState({ studioWorking: false, studioGen: true }), 1400); },
+      publish: () => this.showToast({ title: 'Doar în prototip', text: 'Aici s-ar publica pagina. Brățara, Nova și recomandările sunt deja incluse.', actions: [] }),
+    };
+  }
+
+  toggleA11y = () => {
+    const on = !this.state.a11y;
+    this.setState({ a11y: on }, () => this.announce(on ? 'Mod accesibil pornit: text mai mare, contrast ridicat, fără animații, citire cu voce.' : 'Mod accesibil oprit.'));
+    this.showToast({ title: on ? 'Mod accesibil pornit' : 'Mod accesibil oprit', text: on ? 'Text mai mare, contrast ridicat, fără autoplay și animații, citire cu voce.' : 'Revii la afișarea obișnuită.', actions: [] });
+  };
+  expireNow = () => {
+    const s = this.state;
+    if (s.res) this.setState({ res: { ...s.res, endsAt: Date.now() - 1 } });
+    else this.setState({ cart: s.cart || { eventId: 'galaxia', tierId: 'ga', qty: 4 }, res: null, queue: null, expired: true }, () => this.go('checkout', { eventId: this.state.cart.eventId }));
+  };
+  resetAll = () => { this.T.forEach(clearTimeout); this.T = []; clearInterval(this.qI); clearTimeout(this.rwT); clearTimeout(this.toastT); const vp = this.state.vp, scale = this.state.scale; this.setState({ ...this.init(), vp, scale }, () => { if (this.scrollEl) this.scrollEl.scrollTop = 0; }); };
+  onJump = (e) => {
+    const v = e.target.value; if (!v) return;
+    this.T.forEach(clearTimeout); this.T = []; clearInterval(this.qI);
+    this.setState({ spot: null, spotRect: null, nova: null, queue: null, sheet: false, toast: null, payError: false, paying: false });
+    const G = 'galaxia', B = 'beach'; const cart = (ev) => ({ cart: { eventId: ev, tierId: 'ga', qty: 4 } });
+    const buy = (ev) => ({ purchased: { eventId: ev, tierId: 'ga', qty: 4, names: this.state.names.slice(0, 4) }, stamps: [true, true, true, true, true], cart: null, res: null, expired: false, holderIdx: 0 });
+    const S = (st, fn) => this.setState(st, fn);
+    switch (v) {
+      case 'portal': this.go('portal'); break;
+      case 'quiz': this.go('quiz', { quizStep: 0 }); break;
+      case 'swipe': this.go('swipe', { swipeIdx: 0, likes: [], fly: 0, dragX: 0 }); break;
+      case 'universe': this.go('universe', { quizSkipped: false, sounds: this.state.sounds.length ? this.state.sounds : ['Latino & Reggaeton'], gang: this.state.gang || 'Cu prietenii' }); break;
+      case 'event-g': this.go('event', { eventId: G }); break;
+      case 'event-b': this.go('event', { eventId: B }); break;
+      case 'nova': this.go('event', { eventId: G }); this.later(() => this.openSheet('nova'), 300); break;
+      case 'spot-g': this.startSpot(G); break;
+      case 'spot-b': this.startSpot(B); break;
+      case 'co-g': S({ ...cart(G), res: null, expired: false }, () => this.go('checkout', { eventId: G })); break;
+      case 'co-b': S({ ...cart(B), res: null, expired: false, queuePassed: {} }, () => this.go('checkout', { eventId: B })); break;
+      case 'co-err': S({ ...cart(G), res: null, expired: false, simPayError: true, errorUsed: true }, () => { this.go('checkout', { eventId: G }); this.later(() => this.setState({ payError: true }), 50); }); break;
+      case 'co-exp': S({ ...cart(G), res: null, expired: true }, () => this.go('checkout', { eventId: G })); break;
+      case 'tk-g': S(buy(G), () => this.go('ticket', { eventId: G })); break;
+      case 'tk-b': S(buy(B), () => this.go('ticket', { eventId: B })); break;
+      case 'passport': this.go('passport'); break;
+      case 'plan': this.go('plan', { eventId: G }); break;
+      case 'studio': this.go('studio'); break;
+      case 'empty-tk': S({ purchased: null }, () => this.go('ticket')); break;
+      case 'empty-cart': S({ cart: null, res: null, expired: false }, () => this.go('checkout')); break;
+    }
+  };
+}
+</script>
+</body>
+</html>

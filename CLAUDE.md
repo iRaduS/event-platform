@@ -1,0 +1,181 @@
+# EPS Next: context pentru Claude Code
+
+Prototip pentru proba de 48h, rolul de CTO la EPS (motorul de ticketing din spatele Beach, Please! și Nibiru).
+Termen: miercuri, 2 decembrie 2026, 23:59. Predarea se face ca **arhivă încărcată**, deci proiectul trebuie să
+pornească pe laptopul evaluatorului dintr-o singură comandă.
+
+Planul pas cu pas e în `PLAN.md`. Execută **un singur pas odată** sau **în paralel**, în ordine, și oprește-te după testul lui de
+acceptare. Interfața e în română și engleză (i18n); codul, numele și comentariile sunt în engleză.
+
+## Ce demonstrăm
+
+Un parcurs de la curios la client, pe o platformă white-label:
+
+1. Vibe quiz și vibe swipe, apoi recomandări explicate (serviciu ML în Python).
+2. Nova, ghid agentic: pași vizibili, spotlight pe interfață, adaugă în coș.
+3. Plan după vreme (Open-Meteo, cu rezervă offline).
+4. Rezervare atomică de 10 minute, checkout pe un ecran, bilet viu.
+5. Testul de drop: 5.000 de cereri pentru 100 de bilete, zero vândute în plus.
+6. Pașaport cu 5 ștampile.
+7. Două teme de brand pe același motor (Nibiru, Beach, Please!) și una aleasă în Organizer Studio.
+
+„Brățara” e elementul persistent în care apar toate.
+
+## Reguli care nu se negociază
+
+- `docker compose up --build` dintr-un unzip curat pornește tot, fără pași manuali.
+- Fără cheie de API și fără internet, aplicația rulează în **mod demo**: Nova pe trasee scriptate, vremea din
+  fișierul local, fonturile din pachete npm, video-ul înlocuit cu un poster local.
+- Niciun secret în repo. `.env.example` da, `.env` nu.
+- Doar `data/seed_facts.json` conține fapte reale. Restul e sintetic, generat de `services/ml/dataset/build.py`,
+  și e etichetat „demo” în interfață. Nu inventa artiști în lineup-ul 2027.
+- Fără scraping de rețele sociale. Video doar prin embed oficial YouTube.
+- Fără logouri sau mascote reale: loc etichetat sau numele ca text. Astronautul e un SVG original, doar în tema Nibiru.
+- Fără urgență falsă: numărătorile și stocurile afișate vin din date, nu din interfață.
+- Nova poate pune bilete în coș, dar nu plătește. Plata cere un click al omului și e marcată „plată simulată”.
+- Nu adăuga funcții care nu sunt în `PLAN.md`. Dacă un pas depășește timpul alocat cu 50%, aplică regula lui
+  „Taie” și mergi mai departe.
+- După fiecare pas: testul de acceptare trece, apoi commit cu mesajul `S<n>: <titlu>`.
+- Folosește versiunile stabile curente ale pachetelor. Nu fixa versiuni din memorie fără să le verifici.
+
+## Arhitectură
+
+Trei containere, o singură comandă. Doar `api` e expus în afară.
+
+| Serviciu | Tehnologie | Port | Rol |
+| --- | --- | --- | --- |
+| `db` | PostgreSQL 16 | intern | sursa de adevăr: catalog, inventar, comenzi, profiluri |
+| `ml` | Python, FastAPI, scikit-learn, numpy | intern, 8000 | recomandări: vectori, re-ranker, explicații |
+| `api` | NestJS; servește și build-ul Vite | 3000 | tot ce vede browserul: REST, SSE, fișiere statice |
+
+```
+apps/web              Vite + React + TS, Tailwind, shadcn/ui, Motion, Zustand, TanStack Query
+apps/api              NestJS: catalog, reco (proxy spre ml), agent, weather, inventory, orders, passport, organizer
+services/ml           FastAPI; dataset/ (build.py, validate.py), features.py, train.py, app.py, tests/
+packages/contracts    scheme zod partajate de web și api: rute REST și evenimente SSE
+data/seed_facts.json  fapte reale
+data/generated/       ieșirea pipeline-ului de date (comisă în repo)
+scripts/              drop-test, smoke, zip
+```
+
+## Contracte
+
+REST, toate sub `/api`:
+
+| Rută | Ce face |
+| --- | --- |
+| `GET /health` | starea `db` și `ml` |
+| `GET /events`, `GET /events/:id` | catalog, cu tier-uri, preț total și tema evenimentului |
+| `POST /profile` | salvează răspunsurile din quiz pentru sesiune |
+| `POST /interactions` | like, skip, click, save |
+| `POST /reco` | cere recomandări de la `ml` și întoarce itemi cu scor și motive |
+| `POST /agent/stream` | SSE cu pașii și acțiunile lui Nova |
+| `GET /weather?eventId=` | prognoză sau „tipic pentru perioadă”, plus planul generat din reguli |
+| `POST /holds`, `POST /holds/:id/extend`, `DELETE /holds/:id` | rezervare de 10 minute; o singură prelungire de 5 minute |
+| `POST /orders` | comandă din rezervare, cu antet `Idempotency-Key`; plată simulată |
+| `GET /tickets/:id` | biletul viu |
+| `GET /passport` | ștampile și nivel, calculate pe server din evenimente |
+| `POST /organizer/events` | brief, accent și nume, apoi eveniment nou cu tier-uri |
+| `GET /drops/stats` | contoare pentru Drop Lab |
+
+Serviciul `ml`: `GET /health`, `POST /recommend`, `POST /items` (adaugă sau actualizează un item), `GET /model`
+(fișa modelului: trăsături, ponderi învățate, metrici).
+
+Evenimente SSE ale lui Nova: `step {id, label, status}`, `ui {tool, args}`, `text {delta}`, `done {}`.
+
+- Unelte de date, rulate pe server: `search_events`, `get_prices`, `get_weather`, `recommend`.
+- Unelte de interfață, executate de client: `spotlight(targetId, text)`, `scroll_to(sectionId)`,
+  `open_event(eventId)`, `add_to_cart(tierId, qty)`, `show_weather_plan(eventId)`.
+- Cel mult 5 apeluri pe tur, timeout de 8 secunde, apoi traseul scriptat.
+- Fără `ANTHROPIC_API_KEY` în mediu: mod demo, cu același flux SSE. Modelul vine din `LLM_MODEL`, nu din cod.
+
+## Model de date
+
+```sql
+organizers(id, name, theme jsonb)
+events(id, organizer_id, theme jsonb, name, kind, zone, starts_at, ends_at, tags text[], min_age, description, demo bool)
+ticket_tiers(id, event_id, organizer_id, name, price_cents, fee_cents,
+             capacity, available CHECK (available >= 0), price_rises_at)
+holds(id, tier_id, session_id, qty, status, expires_at, extended bool)
+orders(id, organizer_id, hold_id UNIQUE, idempotency_key UNIQUE, total_cents, status, created_at)
+tickets(id, order_id, holder_name, qr_token)
+posts(id, event_id, kind, caption, tags text[], synthetic bool)
+profiles(session_id, answers jsonb, liked text[], disliked text[], budget_eur)
+passport_events(id, session_id, kind, created_at)
+```
+
+Rezervarea, într-o singură tranzacție:
+
+```sql
+UPDATE ticket_tiers SET available = available - $2
+ WHERE id = $1 AND available >= $2 RETURNING available;   -- niciun rând = 409, fără INSERT
+INSERT INTO holds (tier_id, session_id, qty, status, expires_at)
+VALUES ($1, $3, $2, 'active', now() + interval '10 minutes');
+```
+
+Tema unui ecran: `event.theme`, altfel `organizer.theme`, altfel tema `platform`.
+
+## Teme
+
+Valorile sunt în `data/seed_facts.json`, la cheia `themes` (`nibiru`, `beach-please`, `platform`). Se aplică drept
+variabile CSS pe `[data-theme]`; Tailwind citește variabilele. Nicio culoare de brand scrisă direct în componente.
+
+| Token | Nibiru | Beach, Please! |
+| --- | --- | --- |
+| accent | `#FFA0D1`, text negru pe el | `#00FF00`, text negru pe el |
+| suprafețe | `#111111`, `#0A0A0A` | `#161816`, `#0C0D0C` |
+| font de titlu | Inter Tight 700, majuscule, `-0.02em` | Anton, majuscule, foarte mare |
+| font de corp | Inter Tight | Geist |
+| alertă | `#F4C85D` | `#FF6A60` |
+| ghid | astronaut | punct luminos |
+
+## Brățara
+
+- Trei mărimi: compactă, activitate (un rând viu), extinsă (filele „Nova”, „Pașaport”, „Bilet”).
+- Telefon: sus, centrat, sub safe area; extinsă devine bottom sheet de 85%. Laptop: în header; extinsă devine
+  panou de 440 px; `Ctrl/Cmd+K` o deschide.
+- O singură activitate odată, în ordinea: cronometrul rezervării, sala de așteptare, Nova, alerte, recompense, repaus.
+- Se extinde singură cel mult o dată la 20 de secunde. Nu acoperă niciodată un buton principal. La checkout
+  arată doar cronometrul, calculat din `expiresAt` de pe server.
+- Dunga ia culoarea nivelului din `theme.levels`; închizătoarea poartă numele brandului.
+- `prefers-reduced-motion`: fade în loc de morfare. Pașii lui Nova stau într-o regiune `aria-live="polite"`.
+
+## Convenții
+
+- TypeScript strict. Validare cu zod la marginea API-ului, din `packages/contracts`.
+- SQL brut pentru rezervare și pentru expirarea rezervărilor; restul, cu ORM-ul ales în S1.
+- Teste doar pe căile critice: rezervare și comenzi (api), `/recommend` și metrici (ml). Fără teste de UI.
+- Python: fără torch și fără modele descărcate la rulare. Totul se antrenează în câteva secunde la build.
+- Fiecare etichetă „demo”, „plată simulată” sau „tipic pentru perioadă” e vizibilă pe ecran, nu doar în cod.
+
+## Comenzi
+
+`make up`, `make data`, `make train`, `make seed`, `make test`, `make drop-test`, `make smoke`, `make zip`.
+
+## „Gata” înseamnă
+
+Testul de acceptare al pasului trece, `make smoke` e verde, nu există erori în consola browserului pe fluxul
+curios → client, iar commit-ul e făcut.
+
+## Decizii luate pe parcurs
+
+Luate de autor la S0 (1 decembrie 2026). Au aceeași greutate ca restul fișierului.
+
+- **Moneda.** Prețurile și bugetele se stochează în EUR, în cenți, ca în seed (`public_price.full_eur`,
+  `budget_eur`). Interfața afișează RON, ca în design, la un curs fix definit într-un singur loc și etichetat
+  „curs demo” pe ecran.
+- **Tema `platform`** e varianta deschisă din `design/project/eps-tokens.css` (fundal alb, Geist, accent
+  `#5E5E5E`). În S5 se actualizează `themes.platform` din seed după design, ca valorile să rămână într-un loc.
+- **Designul față de reguli.** `design/` dă aspectul; unde se bate cu acest fișier, câștigă acest fișier: id-ul
+  temei e `beach-please` (designul scrie `beach`), suprafețele Beach sunt `#161816` / `#0C0D0C` (designul le
+  inversează), fonturile vin din pachete npm (designul le ia de pe Google Fonts).
+- `design/project/uploads/` (capturi de pe site-urile reale, cu logouri) rămâne local și nu se comite.
+
+## Unelte pentru agenți
+
+- MCP: `shadcn` în `.mcp.json`.
+- Plugin-uri (`.claude/settings.json`): `frontend-design`, `typescript-lsp`, `pyright-lsp`, `playwright`,
+  `context7` din directorul Anthropic; `nestjs@nestjs` (oficial NestJS).
+- Skill-uri în `.claude/skills/`, fixate în `skills-lock.json`: `shadcn`, `vercel-react-best-practices`,
+  `vercel-composition-patterns`, `web-design-guidelines`, `supabase-postgres-best-practices`, `scikit-learn`
+  (modificat local, vezi secțiunea „Provenance” din skill).

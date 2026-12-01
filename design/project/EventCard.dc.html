@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Anton&amp;family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap"><link rel="stylesheet" href="eps-tokens.css"></helmet>
+<button type="button" data-theme="{{ theme }}" onClick="{{ onOpen }}" aria-label="{{ aria }}" style="all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;width:100%;height:100%;cursor:pointer;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;font-family:var(--font-ui);transition:border-color .2s" style-hover="border-color:var(--accent)">
+  <div style="position:relative;flex:1 1 {{ imgBasis }};min-height:{{ imgMin }}px;background:radial-gradient(circle at 22% 30%,var(--img-1),transparent 55%),radial-gradient(circle at 82% 72%,var(--img-2),transparent 58%),radial-gradient(circle at 62% 12%,var(--img-3),transparent 42%),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px),#050505">
+    <span style="position:absolute;left:14px;top:14px;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;color:#fff;border:1px dashed rgba(255,255,255,.55);border-radius:6px;padding:5px 8px;background:rgba(0,0,0,.35)">{{ logoLabel }}</span>
+    <sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:14px;top:14px;font-size:11px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:6px 10px">{{ badge }}</span></sc-if>
+    <span style="position:absolute;left:14px;bottom:12px;font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,.8)">{{ imageLabel }}</span>
+  </div>
+  <div style="flex:1 1 {{ bodyBasis }};display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:12px;font-weight:var(--eyebrow-weight);letter-spacing:var(--eyebrow-tracking);text-transform:uppercase;color:var(--accent)">{{ eyebrow }}</span>
+      <span style="font-family:var(--font-display);font-weight:var(--display-weight);text-transform:var(--display-case);letter-spacing:var(--display-tracking);line-height:var(--display-lh);font-size:{{ titleSize }};text-wrap:balance">{{ title }}</span>
+      <span style="font-size:14px;color:var(--text-2)">{{ dates }}</span>
+    </div>
+    <div style="margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ price }}</span>
+        <span style="font-size:12px;color:var(--text-2)">{{ priceNote }}</span>
+        <span style="font-size:13px;color:var(--text-2)">{{ installment }}</span>
+      </div>
+      <span aria-hidden="true" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:var(--btn-size);font-weight:var(--btn-weight);letter-spacing:var(--btn-tracking);text-transform:var(--btn-case)">{{ cta }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+    </div>
+  </div>
+</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:340,&quot;height&quot;:460},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;card&quot;,&quot;hero&quot;],&quot;default&quot;:&quot;card&quot;,&quot;tsType&quot;:&quot;'card' | 'hero'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;nibiru&quot;,&quot;beach&quot;,&quot;platform&quot;],&quot;default&quot;:null,&quot;tsType&quot;:&quot;'nibiru' | 'beach' | 'platform'&quot;},&quot;title&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Galaxia Festival 2027&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dates&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;15–18 iulie 2027 · Nibiru, Costinești&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;eyebrow&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Festival&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;price&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;539 RON&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;priceNote&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;total / persoană, taxe incluse&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;installment&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;sau 10 lei acum + rate&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;badge&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;logoLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;LOGO NIBIRU&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;imageLabel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;FOTO · scena de noapte&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;cta&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Vezi&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onOpen&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const hero = p.variant === 'hero';
+    const title = p.title ?? 'Galaxia Festival 2027';
+    const price = p.price ?? '539 RON';
+    return {
+      theme: p.theme, onOpen: p.onOpen,
+      title, dates: p.dates ?? '15–18 iulie 2027 · Nibiru, Costinești',
+      price, priceNote: p.priceNote ?? 'total / persoană, taxe incluse',
+      installment: p.installment ?? 'sau 10 lei acum + rate',
+      eyebrow: p.eyebrow ?? 'Festival',
+      badge: p.badge, hasBadge: !!p.badge,
+      logoLabel: p.logoLabel ?? 'LOGO NIBIRU',
+      imageLabel: p.imageLabel ?? 'FOTO · scena de noapte',
+      cta: p.cta ?? 'Vezi',
+      imgBasis: hero ? '340px' : '100%', bodyBasis: hero ? '300px' : '100%',
+      imgMin: hero ? 240 : 170,
+      titleSize: hero ? 'var(--h2)' : 'calc(var(--h3) + 4px)',
+      aria: title + ', ' + (p.dates ?? '') + ', ' + price + ' total cu taxe incluse',
+    };
+  }
+}
+</script>
+</body>
+</html>

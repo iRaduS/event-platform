@@ -1,0 +1,6 @@
+{
+  "name": "eps-next",
+  "private": true,
+  "description": "EPS Next: white-label ticketing prototype (Nibiru, Beach, Please!)",
+  "packageManager": "pnpm@12.25.1"
+}

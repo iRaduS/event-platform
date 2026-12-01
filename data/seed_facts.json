@@ -1,0 +1,187 @@
+{
+  "_meta": {
+    "as_of": "2026-12-01",
+    "purpose": "Singurul fisier cu fapte reale din proiect. Tot ce nu apare aici (preturi, capacitati, ore, artisti neanuntati, postari, sesiuni) se genereaza sintetic si se eticheteaza demo.",
+    "rules": [
+      "Nu adauga artisti in lineup-ul 2027 in afara celor din announced_artists.",
+      "Cifrele de vizite sunt declarate de organizatori, nu auditate.",
+      "Campurile marcate observed_approx sunt citite de pe site la data as_of si pot fi inexacte."
+    ],
+    "sources": [
+      "https://nibiru.net/en",
+      "https://beach-please.ro/?lang=en",
+      "https://beach-please.ro/rules?lang=ro",
+      "https://ro.wikipedia.org/wiki/Nibiru_(sta%C8%9Biune)",
+      "https://en.wikipedia.org/wiki/Beach,_Please!_Festival",
+      "https://open-meteo.com/"
+    ]
+  },
+  "venue": {
+    "id": "nibiru",
+    "name": "NIBIRU",
+    "kind": "entertainment resort",
+    "town": "Costinesti",
+    "county": "Constanta",
+    "country": "RO",
+    "lat": 43.95,
+    "lon": 28.633,
+    "timezone": "Europe/Bucharest",
+    "outdoor": true,
+    "opened": "2026-07-16",
+    "season_2026": { "start": "2026-07-16", "end": "2026-09-06", "days": 53 },
+    "season_2027": { "start": "2027-06-24", "end": "2027-09-05" },
+    "zones": [
+      { "id": "arena", "name": "NIBIRU Arena", "note": "scena mare, festivaluri si concerte" },
+      { "id": "promenada", "name": "Promenada", "note": "restaurante, show-uri zilnice, Muzeul Planetelor, parc de distractii" },
+      { "id": "beraria", "name": "Beraria NIBIRU", "note": "circa 1.000 de locuri" },
+      { "id": "the-fool", "name": "The Fool", "note": "stand-up in aer liber" },
+      { "id": "hype-play", "name": "Hype Play", "note": "loc de joaca de circa 3.500 mp" }
+    ]
+  },
+  "events_2027": [
+    {
+      "id": "beach-please-2027",
+      "brand": "beach-please",
+      "name": "Beach, Please! 2027",
+      "start": "2027-07-07",
+      "end": "2027-07-11",
+      "zone": "arena",
+      "genres": ["hip-hop", "trap"],
+      "announced_artists": [],
+      "min_age": 14,
+      "ticket_types": ["General Access", "GA Plus", "Golden Circle", "VIP", "Ultra VIP", "Ultra VIP + Golden Circle"],
+      "facts": { "nominal_tickets": true, "max_instalments": 8, "cashless": true }
+    },
+    {
+      "id": "galaxia-2027",
+      "brand": "nibiru",
+      "name": "GALAXIA",
+      "start": "2027-07-15",
+      "end": "2027-07-18",
+      "zone": "arena",
+      "genres": ["latino", "reggaeton", "pop", "dance"],
+      "announced_artists": ["Becky G", "Lucenzo"],
+      "public_price": { "full_eur": 100.75, "now_eur": 1.87, "instalments": 9, "instalment_eur": 12.11, "observed": "2026-11" }
+    },
+    {
+      "id": "nebula-x-2027",
+      "brand": "nibiru",
+      "name": "NEBULA X",
+      "start": "2027-07-22",
+      "end": "2027-07-25",
+      "zone": "arena",
+      "genres": ["electronic", "house", "techno"],
+      "announced_artists": []
+    },
+    {
+      "id": "rock-days-2027",
+      "brand": "nibiru",
+      "name": "ROCK DAYS",
+      "start": "2027-07-31",
+      "end": "2027-08-01",
+      "zone": "arena",
+      "genres": ["rock"],
+      "announced_artists": []
+    },
+    {
+      "id": "k-pop-days-2027",
+      "brand": "nibiru",
+      "name": "K-POP DAYS",
+      "start": "2027-08-06",
+      "end": "2027-08-08",
+      "zone": "arena",
+      "genres": ["k-pop"],
+      "announced_artists": []
+    },
+    {
+      "id": "stardust-2027",
+      "brand": "nibiru",
+      "name": "STARDUST",
+      "start": "2027-08-13",
+      "end": "2027-08-15",
+      "zone": "arena",
+      "genres": ["anii-90", "dance", "pop"],
+      "announced_artists": []
+    },
+    {
+      "id": "retrograde-2027",
+      "brand": "nibiru",
+      "name": "RETROGRADE",
+      "start": "2027-08-27",
+      "end": "2027-08-29",
+      "zone": "arena",
+      "genres": ["retro", "pop", "r-n-b"],
+      "genres_note": "gen dedus din nume si din headliner; de verificat",
+      "announced_artists": ["Robin Thicke"]
+    }
+  ],
+  "lineup_2026_reference": {
+    "note": "Doar ca reper de gen pentru etichete. Nu sunt artisti confirmati pentru 2027.",
+    "galaxia": ["DJ Snake", "Ozuna", "Nicky Jam", "INNA", "Hugel", "Clean Bandit", "Farruko"],
+    "nebula-x": ["Marco Carola", "The Martinez Brothers"],
+    "stardust": ["Haddaway", "Nana", "Corona"],
+    "beach-please": ["Playboi Carti", "Future", "Don Toliver", "Yeat", "Quavo", "Tyla"]
+  },
+  "promenade": {
+    "observed_approx": true,
+    "pick_your_day_lei": 10,
+    "note": "Pretul creste in trepte pe masura ce se apropie sezonul; site-ul afiseaza scara cu eticheta You are here."
+  },
+  "official_videos_youtube": [
+    { "id": "ggvnEXTUdt0", "title": "Beach, Please! Festival 2025, Official Aftermovie", "brand": "beach-please" },
+    { "id": "3k3TsxHw23g", "title": "NIBIRU, explicat in 10 minute", "brand": "nibiru" },
+    { "id": "KVFoUz2j8cQ", "title": "NIBIRU Official Launch Event", "brand": "nibiru" }
+  ],
+  "weather": {
+    "provider": "Open-Meteo",
+    "licence_note": "API-ul gratuit e doar pentru uz necomercial; datele sunt CC BY 4.0. Un produs real cere planul comercial.",
+    "forecast_horizon_days": 16,
+    "typical_summer_modelled": { "max_c": 28, "min_c": 20, "rainy_days_per_month": 4, "sea_c": 24.5, "source": "climate-data.org, date modelate" }
+  },
+  "themes": {
+    "nibiru": {
+      "measured_on": "https://nibiru.net/en",
+      "color": { "bg": "#000000", "surface": "#111111", "surface2": "#0A0A0A", "accent": "#FFA0D1", "onAccent": "#000000", "text": "#FFFFFF", "muted": "rgba(255,255,255,0.66)", "line": "rgba(255,255,255,0.12)", "alert": "#F4C85D", "secondary": ["#ADE2FF", "#F4C85D"] },
+      "levels": ["#FFFFFF", "#ADE2FF", "#FFA0D1", "#F4C85D"],
+      "font": { "site_display": "Helvetica Now Display (comercial)", "display": "Inter Tight", "body": "Inter Tight", "display_weight": 700, "upper": true, "tracking": "-0.02em" },
+      "radius": { "card": 20, "inner": 12, "pill": true },
+      "guide": { "avatar": "astronaut" },
+      "voice": "direct, la persoana a doua, sigur pe sine, cu vocabular cosmic"
+    },
+    "beach-please": {
+      "measured_on": "https://beach-please.ro/?lang=en",
+      "color": { "bg": "#000000", "surface": "#161816", "surface2": "#0C0D0C", "accent": "#00FF00", "onAccent": "#000000", "text": "#FFFFFF", "muted": "rgba(255,255,255,0.66)", "line": "rgba(255,255,255,0.09)", "alert": "#FF6A60", "secondary": ["#191B19"] },
+      "levels": ["#FFFFFF", "rgba(0,255,0,0.45)", "#00FF00", "#FF6A60"],
+      "levels_note": "propunere de design, nu masuratoare",
+      "font": { "site_display": "gravity (licenta neverificata)", "display": "Anton", "body": "Geist", "display_weight": 400, "upper": true, "tracking": "0" },
+      "radius": { "card": 20, "inner": 12, "pill": true },
+      "guide": { "avatar": "orb" },
+      "voice": "indraznet, ironic, propozitii foarte scurte"
+    },
+    "platform": {
+      "measured_on": null,
+      "color": { "bg": "#000000", "surface": "#141414", "surface2": "#0A0A0A", "accent": "#E6E6E6", "onAccent": "#000000", "text": "#FFFFFF", "muted": "rgba(255,255,255,0.66)", "line": "rgba(255,255,255,0.12)", "alert": "#FFB020", "secondary": [] },
+      "levels": ["#FFFFFF", "#BDBDBD", "#E6E6E6", "#FFD166"],
+      "font": { "display": "Inter Tight", "body": "Inter Tight", "display_weight": 700, "upper": false, "tracking": "-0.01em" },
+      "radius": { "card": 20, "inner": 12, "pill": true },
+      "guide": { "avatar": "orb" },
+      "voice": "neutru, clar, scurt"
+    }
+  },
+  "vocabulary": {
+    "energy": ["chill", "dans", "mosh"],
+    "group": ["solo", "cuplu", "prieteni", "familie"],
+    "sound": ["hip-hop", "latino", "electronic", "rock", "k-pop", "anii-90"],
+    "vibe": ["apus", "noapte", "plaja", "mancare", "stand-up", "copii", "vip", "camping", "bere", "foc-de-artificii", "lasere", "relax"]
+  },
+  "personas_seed": [
+    { "id": "curios-tiktok", "label": "Curiosul de pe TikTok, 19 ani", "answers": { "energy": "dans", "group": "prieteni", "sound": ["latino", "hip-hop"] }, "budget_eur": 90 },
+    { "id": "gasca-cluj", "label": "Gasca de 4 din Cluj", "answers": { "energy": "dans", "group": "prieteni", "sound": ["latino", "electronic"] }, "budget_eur": 150 },
+    { "id": "familie-copil", "label": "Familia cu un copil de 6 ani", "answers": { "energy": "chill", "group": "familie", "sound": ["anii-90"] }, "budget_eur": 60 },
+    { "id": "fan-bp", "label": "Fanul Beach, Please! care revine", "answers": { "energy": "mosh", "group": "prieteni", "sound": ["hip-hop"] }, "budget_eur": 250 },
+    { "id": "cuplu-weekend", "label": "Cuplul de weekend", "answers": { "energy": "chill", "group": "cuplu", "sound": ["anii-90", "latino"] }, "budget_eur": 120 },
+    { "id": "raver-nebula", "label": "Raverul de Nebula X", "answers": { "energy": "dans", "group": "solo", "sound": ["electronic"] }, "budget_eur": 180 },
+    { "id": "fana-kpop", "label": "Fana K-pop de 16 ani, cu un parinte", "answers": { "energy": "dans", "group": "familie", "sound": ["k-pop"] }, "budget_eur": 110 },
+    { "id": "rocker", "label": "Rockerul de 35 de ani", "answers": { "energy": "mosh", "group": "prieteni", "sound": ["rock"] }, "budget_eur": 130 }
+  ]
+}
