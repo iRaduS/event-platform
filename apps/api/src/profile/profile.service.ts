@@ -17,10 +17,13 @@ export class ProfileService {
     private readonly passport: PassportEventsService,
   ) {}
 
-  /** The quiz ends by saving the profile, which earns the "universe" stamp. */
+  /** The quiz ends by saving the profile; with at least one answer it earns "universe". */
   async save(sessionId: string, profile: Profile): Promise<Profile> {
     const row = await this.profiles.upsert(sessionId, profile);
-    await this.passport.record(sessionId, 'universe');
+    const { energy, group, sound } = profile.answers;
+    if (energy !== undefined || group !== undefined || sound.length > 0) {
+      await this.passport.record(sessionId, 'universe');
+    }
     return toProfile(row);
   }
 
