@@ -1,3 +1,4 @@
+export * from './agent-demo.js';
 export * from './agent-speech.js';
 export * from './agent-stream.js';
 export * from './agent-targets.js';
