@@ -1,0 +1,332 @@
+{
+  "baselines": {
+    "hand_set": {
+      "budget_fit": 1.0,
+      "energy_gap": -1.0,
+      "group_fit": 1.0,
+      "tag_overlap": 1.0
+    },
+    "popularity": "click rate in training sessions"
+  },
+  "data": {
+    "positive_rate": 0.0947,
+    "sessions": 5000,
+    "test_rows": 12000,
+    "test_share": 0.2,
+    "train_rows": 48000
+  },
+  "metrics": {
+    "auc": {
+      "hand_set": 0.7714,
+      "model": 0.7716,
+      "popularity": 0.6378
+    },
+    "ndcg_at_3": {
+      "hand_set": 0.5074,
+      "model": 0.5081,
+      "popularity": 0.3414
+    }
+  },
+  "model": {
+    "features": {
+      "budget_fit": "1 within budget, falling to 0 at 50 % over it (cheapest total price)",
+      "cos_sim": "cosine between the user vector (chosen sounds, liked items, minus disliked) and the item vector",
+      "energy_gap": "distance from the target energy, over 4; targets: chill 1.5, dans 4, mosh 5",
+      "group_fit": "how well the item suits the chosen group, 0..1",
+      "popularity": "click rate of the item in the training sessions",
+      "tag_overlap": "share of the chosen sounds found in the item's tags"
+    },
+    "intercept": -2.6602,
+    "text_space": {
+      "explained_variance": 0.9207,
+      "svd_dimensions": 64,
+      "tfidf": "words 1-2 + char_wb 3-5, fitted on item texts and posts"
+    },
+    "type": "logistic regression on standardized features; skipped answers imputed with the training mean",
+    "weights": {
+      "budget_fit": {
+        "per_sd": 0.2568,
+        "per_unit": 1.1755
+      },
+      "cos_sim": {
+        "per_sd": 0.0163,
+        "per_unit": 0.2483
+      },
+      "energy_gap": {
+        "per_sd": -0.5626,
+        "per_unit": -2.0539
+      },
+      "group_fit": {
+        "per_sd": 0.4575,
+        "per_unit": 1.7231
+      },
+      "popularity": {
+        "per_sd": 0.1266,
+        "per_unit": 2.7234
+      },
+      "tag_overlap": {
+        "per_sd": 0.316,
+        "per_unit": 1.3348
+      }
+    }
+  },
+  "personas": {
+    "cuplu-weekend": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": false,
+        "popularity": false
+      },
+      "label": "Cuplul de weekend",
+      "ndcg_at_3": {
+        "hand_set": 0.4072,
+        "model": 0.4107,
+        "popularity": 0.1735
+      },
+      "target": "promenada-seara",
+      "target_share": 0.25,
+      "top3": {
+        "hand_set": [
+          "stardust-2027",
+          "apus-pe-promenada",
+          "promenada-seara"
+        ],
+        "model": [
+          "stardust-2027",
+          "apus-pe-promenada",
+          "stand-up-the-fool"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "curios-tiktok": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": true
+      },
+      "label": "Curiosul de pe TikTok, 19 ani",
+      "ndcg_at_3": {
+        "hand_set": 0.3346,
+        "model": 0.3663,
+        "popularity": 0.3592
+      },
+      "target": "galaxia-2027",
+      "target_share": 0.2308,
+      "top3": {
+        "hand_set": [
+          "galaxia-2027",
+          "k-pop-days-2027",
+          "beraria-nibiru"
+        ],
+        "model": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "k-pop-days-2027"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "familie-copil": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": false
+      },
+      "label": "Familia cu un copil de 6 ani",
+      "ndcg_at_3": {
+        "hand_set": 0.5361,
+        "model": 0.5081,
+        "popularity": 0.0343
+      },
+      "target": "hype-play",
+      "target_share": 0.25,
+      "top3": {
+        "hand_set": [
+          "hype-play",
+          "muzeul-planetelor",
+          "promenada-seara"
+        ],
+        "model": [
+          "hype-play",
+          "muzeul-planetelor",
+          "promenada-seara"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "fan-bp": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": false
+      },
+      "label": "Fanul Beach, Please! care revine",
+      "ndcg_at_3": {
+        "hand_set": 0.5377,
+        "model": 0.547,
+        "popularity": 0.3262
+      },
+      "target": "beach-please-2027",
+      "target_share": 0.6,
+      "top3": {
+        "hand_set": [
+          "beach-please-2027",
+          "rock-days-2027",
+          "galaxia-2027"
+        ],
+        "model": [
+          "beach-please-2027",
+          "rock-days-2027",
+          "galaxia-2027"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "fana-kpop": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": false
+      },
+      "label": "Fana K-pop de 16 ani, cu un parinte",
+      "ndcg_at_3": {
+        "hand_set": 0.5215,
+        "model": 0.5149,
+        "popularity": 0.2195
+      },
+      "target": "k-pop-days-2027",
+      "target_share": 0.6364,
+      "top3": {
+        "hand_set": [
+          "k-pop-days-2027",
+          "show-lasere",
+          "hype-play"
+        ],
+        "model": [
+          "k-pop-days-2027",
+          "show-lasere",
+          "galaxia-2027"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "gasca-cluj": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": true
+      },
+      "label": "Gasca de 4 din Cluj",
+      "ndcg_at_3": {
+        "hand_set": 0.4919,
+        "model": 0.4872,
+        "popularity": 0.5048
+      },
+      "target": "galaxia-2027",
+      "target_share": 0.3871,
+      "top3": {
+        "hand_set": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ],
+        "model": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "raver-nebula": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": true
+      },
+      "label": "Raverul de Nebula X",
+      "ndcg_at_3": {
+        "hand_set": 0.6649,
+        "model": 0.6673,
+        "popularity": 0.64
+      },
+      "target": "nebula-x-2027",
+      "target_share": 0.4516,
+      "top3": {
+        "hand_set": [
+          "nebula-x-2027",
+          "galaxia-2027",
+          "show-lasere"
+        ],
+        "model": [
+          "nebula-x-2027",
+          "galaxia-2027",
+          "show-lasere"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    },
+    "rocker": {
+      "hit_at_3": {
+        "hand_set": true,
+        "model": true,
+        "popularity": false
+      },
+      "label": "Rockerul de 35 de ani",
+      "ndcg_at_3": {
+        "hand_set": 0.5305,
+        "model": 0.5257,
+        "popularity": 0.3255
+      },
+      "target": "rock-days-2027",
+      "target_share": 0.5844,
+      "top3": {
+        "hand_set": [
+          "rock-days-2027",
+          "beach-please-2027",
+          "galaxia-2027"
+        ],
+        "model": [
+          "rock-days-2027",
+          "beach-please-2027",
+          "galaxia-2027"
+        ],
+        "popularity": [
+          "galaxia-2027",
+          "nebula-x-2027",
+          "show-lasere"
+        ]
+      }
+    }
+  },
+  "simulated": true
+}

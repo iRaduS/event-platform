@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Build context: the repository root (S4 reads data/ here to train at build time).
+# Build context: the repository root. The build regenerates the synthetic data from the seed, validates it
+# and trains the recommender, so the container downloads and trains nothing at runtime. No torch.
 FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -7,12 +8,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-WORKDIR /app
+# Mirrors the repo layout: dataset/files.py finds data/ two levels above services/ml.
+WORKDIR /app/services/ml
 
 COPY services/ml/requirements.txt ./
 RUN pip install -r requirements.txt
 
-COPY services/ml/app.py ./
+# Same numpy pin as dataset/requirements.txt, so these files match data/generated/ byte for byte.
+COPY data/seed_facts.json /app/data/
+COPY services/ml/dataset ./dataset
+RUN python -m dataset.build && python -m dataset.validate
+
+COPY services/ml/app.py services/ml/features.py services/ml/train.py ./
+COPY services/ml/reco ./reco
+RUN python train.py
 
 RUN useradd --system --uid 10001 --no-create-home ml
 USER ml
