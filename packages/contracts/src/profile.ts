@@ -22,13 +22,16 @@ export const quizAnswersSchema = z.object({
   sound: z.array(soundAnswerSchema).max(soundAnswerSchema.options.length),
 });
 
+/** Longest liked or disliked list a profile keeps. */
+export const PROFILE_LIST_MAX = 100;
+
 export const profileSchema = z.object({
   answers: quizAnswersSchema,
   /** Whole euros per person, as in the seed personas. */
   budgetEur: z.int().min(0).max(10_000).optional(),
   /** Liked and disliked event ids. */
-  liked: z.array(idSchema).max(100),
-  disliked: z.array(idSchema).max(100),
+  liked: z.array(idSchema).max(PROFILE_LIST_MAX),
+  disliked: z.array(idSchema).max(PROFILE_LIST_MAX),
 });
 
 /** POST /profile stores the profile for the session and answers with what it stored. */
