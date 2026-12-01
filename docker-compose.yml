@@ -1,0 +1,68 @@
+# One command, three services: `docker compose up --build`. Only api is published.
+# Every value has a working default, so a clean checkout needs no .env.
+name: eps-next
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: eps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eps}
+      POSTGRES_DB: eps
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eps -d eps"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  ml:
+    build:
+      context: .
+      dockerfile: services/ml/Dockerfile
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://eps:${POSTGRES_PASSWORD:-eps}@db:5432/eps
+      ML_URL: http://ml:8000
+    ports:
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      ml:
+        condition: service_healthy
+    # Healthy only when db and ml are reachable through the API, so `up --wait` means usable.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => r.json()).then((h) => process.exit(h.db === 'ok' && h.ml === 'ok' ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  pgdata:

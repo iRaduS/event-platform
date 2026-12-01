@@ -1,0 +1,11 @@
+# Build contexts are the repo root: send sources only, never host installs or secrets.
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+.git
+.claude
+.vscode
+design
+.env
+.env.*

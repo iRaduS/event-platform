@@ -13,7 +13,8 @@ help: ## List the available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 up: ## Build and start db, ml and api (http://localhost:3000)
-	$(call todo,S1)
+	docker compose up --build --detach --wait --wait-timeout 300
+	@echo "EPS Next is up: http://localhost:$${API_PORT:-3000}"
 
 data: ## Generate the synthetic dataset into data/generated/
 	$(call todo,S2)
@@ -31,7 +32,7 @@ drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
 	$(call todo,S7)
 
 smoke: ## Hit /api/health and the home page
-	$(call todo,S1)
+	bash scripts/smoke.sh
 
 zip: ## Build eps-next.zip from committed files only
 	$(call todo,S16)
