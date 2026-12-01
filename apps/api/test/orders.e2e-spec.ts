@@ -1,0 +1,139 @@
+import { randomUUID } from 'node:crypto';
+import { apiErrorSchema, holdSchema, orderResponseSchema, ticketSchema } from '@eps/contracts';
+import { count, eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { orders } from '../src/database/schema/index.js';
+import { ageHold, available, holdStatus, setStock } from './support/inventory.js';
+import { startTestApp, type TestApp } from './support/test-app.js';
+
+/** Price 15400 + fee 2700 per ticket in data/generated/tiers.json. */
+const TIER = 'galaxia-2027-vip';
+const TICKET_TOTAL_CENTS = 18_100;
+
+describe('POST /api/orders and GET /api/tickets/:id', () => {
+  let t: TestApp;
+  const errorCode = (body: unknown) => apiErrorSchema.parse(body).code;
+  const holdFor = async (session: string, qty: number) => {
+    const response = await t.visitor(session).post('/api/holds').send({ tierId: TIER, qty });
+    return holdSchema.parse(response.body).holdId;
+  };
+  const order = (holdId: string, names: string[]) => ({
+    holdId,
+    holders: names.map((name) => ({ name })),
+    paymentPlan: 'full',
+    paymentMethod: 'card',
+  });
+  const orderCount = async (key: string) => {
+    const [row] = await t.db
+      .select({ n: count() })
+      .from(orders)
+      .where(eq(orders.idempotencyKey, key));
+    return row?.n;
+  };
+
+  beforeAll(async () => {
+    t = await startTestApp();
+    await setStock(t.db, TIER, 50);
+  });
+  afterAll(async () => {
+    await t.close();
+  });
+
+  it('creates one order for a key sent twice, and refuses the key with another body', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 2);
+    const key = randomUUID();
+    const body = order(holdId, ['Ana Pop', 'Dan Pop']);
+    const send = (payload: object) =>
+      t.visitor(session).post('/api/orders').set('Idempotency-Key', key).send(payload);
+
+    const [first, retry] = await Promise.all([send(body), send(body)]);
+    expect([first.status, retry.status]).toEqual([201, 201]);
+    expect(retry.body).toEqual(first.body);
+    const created = orderResponseSchema.parse(first.body);
+    expect(created.totalCents).toBe(2 * TICKET_TOTAL_CENTS);
+    expect(created.tickets.map((ticket) => ticket.holderName).sort()).toEqual([
+      'Ana Pop',
+      'Dan Pop',
+    ]);
+    expect(await orderCount(key)).toBe(1);
+    expect(await holdStatus(t.db, holdId)).toBe('converted');
+
+    const changed = await send(order(holdId, ['Ana Pop', 'Ion Pop'])).expect(409);
+    expect(errorCode(changed.body)).toBe('already_used');
+    const stranger = await t.visitor().post('/api/orders').set('Idempotency-Key', key).send(body);
+    expect([stranger.status, errorCode(stranger.body)]).toEqual([409, 'already_used']);
+  });
+
+  it('refuses a second order on the same hold under a new key', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const place = () =>
+      t
+        .visitor(session)
+        .post('/api/orders')
+        .set('Idempotency-Key', randomUUID())
+        .send(order(holdId, ['Ana Pop']));
+    await place().expect(201);
+    const again = await place().expect(409);
+    expect(errorCode(again.body)).toBe('already_used');
+  });
+
+  it('fails the payment for a holder named FAIL and keeps the hold active', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const stockBefore = await available(t.db, TIER);
+    const response = await t
+      .visitor(session)
+      .post('/api/orders')
+      .set('Idempotency-Key', randomUUID())
+      .send(order(holdId, ['FAIL']))
+      .expect(402);
+    expect(errorCode(response.body)).toBe('payment_failed');
+    expect(await holdStatus(t.db, holdId)).toBe('active');
+    expect(await available(t.db, TIER)).toBe(stockBefore);
+  });
+
+  it('requires the Idempotency-Key header, one holder per ticket and an unexpired hold', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 2);
+    const visitor = t.visitor(session);
+    const noKey = await visitor
+      .post('/api/orders')
+      .send(order(holdId, ['A', 'B']))
+      .expect(400);
+    expect(errorCode(noKey.body)).toBe('validation_failed');
+    const withKey = () => visitor.post('/api/orders').set('Idempotency-Key', randomUUID());
+    const oneName = await withKey()
+      .send(order(holdId, ['Ana Pop']))
+      .expect(400);
+    expect(errorCode(oneName.body)).toBe('validation_failed');
+    await ageHold(t.db, holdId, 11 * 60);
+    const expired = await withKey()
+      .send(order(holdId, ['A', 'B']))
+      .expect(410);
+    expect(errorCode(expired.body)).toBe('hold_expired');
+  });
+
+  it('serves the live ticket with its event and the organizer theme', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const placed = await t
+      .visitor(session)
+      .post('/api/orders')
+      .set('Idempotency-Key', randomUUID())
+      .send(order(holdId, ['Ana Pop']))
+      .expect(201);
+    const [created] = orderResponseSchema.parse(placed.body).tickets;
+    if (!created) throw new Error('The order has no ticket');
+    const response = await t.visitor().get(`/api/tickets/${created.id}`).expect(200);
+    const ticket = ticketSchema.parse(response.body);
+    expect(ticket).toMatchObject({ holderName: 'Ana Pop', tierName: 'VIP · 4 zile' });
+    expect(ticket.event).toMatchObject({
+      id: 'galaxia-2027',
+      startsAt: '2027-07-15T17:00:00+03:00',
+    });
+    expect(ticket.theme.id).toBe('nibiru');
+    expect(ticket.qrToken.length).toBeGreaterThanOrEqual(32);
+  });
+});

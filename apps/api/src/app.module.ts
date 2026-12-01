@@ -1,17 +1,22 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { HoldsModule } from './holds/holds.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { RecoModule } from './reco/reco.module.js';
 import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
+import { TicketsModule } from './tickets/tickets.module.js';
 import { WebAppModule } from './web/web-app.module.js';
 
 @Module({
   imports: [
     AppConfigModule,
+    ScheduleModule.forRoot(),
     DatabaseModule,
     SeedModule,
     SessionModule,
@@ -19,6 +24,9 @@ import { WebAppModule } from './web/web-app.module.js';
     CatalogModule,
     ProfileModule,
     RecoModule,
+    HoldsModule,
+    OrdersModule,
+    TicketsModule,
     WebAppModule,
   ],
 })

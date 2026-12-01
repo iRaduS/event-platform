@@ -3,7 +3,7 @@
 # so a placeholder can never pass for a green check.
 
 .DEFAULT_GOAL := help
-.PHONY: help up data train seed test drop-test smoke zip
+.PHONY: help up data train seed test test-api drop-test smoke zip
 
 todo = @echo "make $@: not implemented yet (arrives in $(1), see PLAN.md)" >&2; exit 1
 
@@ -34,8 +34,12 @@ train: ## Train the recommender and write services/ml/artifacts/
 seed: ## Load data/generated/ into Postgres
 	docker compose exec -T api node dist/seed/seed.cli.js
 
-test: ## Run the critical-path tests (api holds and orders, ml /recommend)
-	$(call todo,S4)
+test: test-api test-ml ## Run the critical-path tests (api holds and orders, ml /recommend)
+
+# Needs Docker: each test file starts its own throwaway Postgres (Testcontainers).
+test-api: ## Run the api tests: holds, orders, idempotency, expiry
+	pnpm --filter @eps/contracts build
+	pnpm --filter @eps/api test
 
 drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
 	$(call todo,S7)
