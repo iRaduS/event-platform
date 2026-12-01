@@ -10,6 +10,7 @@ export * from './errors.js';
 export * from './health.js';
 export * from './holds.js';
 export * from './interactions.js';
+export * from './money.js';
 export * from './orders.js';
 export * from './organizer.js';
 export * from './passport.js';
