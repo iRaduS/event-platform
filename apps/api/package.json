@@ -5,12 +5,14 @@
   "description": "EPS Next API: REST, SSE and the built web app",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "drizzle"
   ],
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch --preserveWatchOutput",
     "start": "node dist/main.js",
+    "db:generate": "drizzle-kit generate --config drizzle.config.js",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -34,6 +36,7 @@
     "@types/express": "5.0.6",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
     "typescript": "6.0.3"
   }
 }

@@ -1,22 +1,20 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { envSchema } from './config/env.schema.js';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
 import { WebAppModule } from './web/web-app.module.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      // In dev the API runs from apps/api; the optional .env lives at the repo root.
-      envFilePath: ['.env', '../../.env'],
-      validationSchema: envSchema,
-    }),
+    AppConfigModule,
     DatabaseModule,
+    SeedModule,
     SessionModule,
     HealthModule,
+    CatalogModule,
     WebAppModule,
   ],
 })

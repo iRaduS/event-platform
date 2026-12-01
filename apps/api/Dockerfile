@@ -29,9 +29,13 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 FROM node:26-alpine AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
-    WEB_DIST_DIR=/app/public
+    WEB_DIST_DIR=/app/public \
+    DATA_DIR=/app/data
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
+# The seed and the platform theme read these; sessions.jsonl is for training only.
+COPY --chown=node:node data/seed_facts.json ./data/
+COPY --chown=node:node data/generated/*.json ./data/generated/
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

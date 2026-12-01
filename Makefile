@@ -29,8 +29,10 @@ services/ml/.venv/.dataset-deps: services/ml/dataset/requirements.txt
 train: ## Train the recommender and write services/ml/artifacts/
 	$(call todo,S4)
 
+# The db is not published, so the seed runs inside the api container (which also seeds an
+# empty database on startup). Idempotent: rows are upserted, live inventory is left alone.
 seed: ## Load data/generated/ into Postgres
-	$(call todo,S3)
+	docker compose exec -T api node dist/seed/seed.cli.js
 
 test: ## Run the critical-path tests (api holds and orders, ml /recommend)
 	$(call todo,S4)

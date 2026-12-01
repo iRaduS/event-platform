@@ -16,6 +16,8 @@ export const envSchema = z.object({
   ML_URL: z.url().default('http://ml:8000'),
   /** Built web app; served only when its index.html exists (in dev, Vite serves it). */
   WEB_DIST_DIR: z.string().min(1).default(resolve('../web/dist')),
+  /** Holds seed_facts.json and generated/: the seed and the platform theme read it. */
+  DATA_DIR: z.string().min(1).default(resolve('../../data')),
   LLM_PROVIDER: z.preprocess(emptyAsUnset, z.enum(['anthropic', 'openai']).default('anthropic')),
   LLM_MODEL: optionalString,
   LLM_BASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),
