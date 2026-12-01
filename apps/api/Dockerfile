@@ -16,6 +16,10 @@ COPY apps/web/package.json apps/web/
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
     pnpm install --frozen-lockfile --store-dir /pnpm-store
 COPY tsconfig.base.json ./
+# The web bundles the seed facts and demo data; the api ships them for the seed and the
+# platform theme. sessions.jsonl is for training only.
+COPY data/seed_facts.json data/
+COPY data/generated/*.json data/generated/
 COPY packages/contracts packages/contracts
 COPY apps/web apps/web
 COPY apps/api apps/api
@@ -29,9 +33,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
 FROM node:26-alpine AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
-    WEB_DIST_DIR=/app/public
+    WEB_DIST_DIR=/app/public \
+    DATA_DIR=/app/data
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
+COPY --from=build --chown=node:node /repo/data ./data
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

@@ -1,3 +1,4 @@
+export * from './agent-demo.js';
 export * from './agent-speech.js';
 export * from './agent-stream.js';
 export * from './agent-targets.js';
@@ -9,6 +10,7 @@ export * from './errors.js';
 export * from './health.js';
 export * from './holds.js';
 export * from './interactions.js';
+export * from './money.js';
 export * from './orders.js';
 export * from './organizer.js';
 export * from './passport.js';

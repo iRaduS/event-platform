@@ -3,6 +3,17 @@ import { dateTimeSchema, idSchema } from './common.js';
 
 const countSchema = z.int().nonnegative();
 
+/** A drop token admits one session to POST /holds on one drop tier for this long. */
+export const DROP_TOKEN_TTL_SECONDS = 120;
+
+export const dropTokenParamsSchema = z.object({ tierId: idSchema });
+
+/** 200 from POST /drops/:tierId/token; send `token` as `dropToken` in POST /holds. */
+export const dropTokenResponseSchema = z.object({
+  token: z.string().min(1),
+  expiresAt: dateTimeSchema,
+});
+
 /** Counts read from the database; oversold must stay 0. */
 export const dropTierStatsSchema = z.object({
   tierId: idSchema,
@@ -31,6 +42,8 @@ export const dropStatsResponseSchema = z.object({
   updatedAt: dateTimeSchema,
 });
 
+export type DropTokenParams = z.infer<typeof dropTokenParamsSchema>;
+export type DropTokenResponse = z.infer<typeof dropTokenResponseSchema>;
 export type DropTierStats = z.infer<typeof dropTierStatsSchema>;
 export type DropResponses = z.infer<typeof dropResponsesSchema>;
 export type DropStatsResponse = z.infer<typeof dropStatsResponseSchema>;

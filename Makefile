@@ -3,7 +3,7 @@
 # so a placeholder can never pass for a green check.
 
 .DEFAULT_GOAL := help
-.PHONY: help up data train test-ml seed test drop-test smoke zip
+.PHONY: help up data train test-ml seed test test-api drop-test smoke zip
 
 todo = @echo "make $@: not implemented yet (arrives in $(1), see PLAN.md)" >&2; exit 1
 
@@ -38,14 +38,21 @@ services/ml/.venv/.ml-deps: services/ml/requirements.txt services/ml/requirement
 	services/ml/.venv/bin/pip install --quiet --disable-pip-version-check -r services/ml/requirements-dev.txt
 	touch $@
 
+# The db is not published, so the seed runs inside the api container (which also seeds an
+# empty database on startup). Idempotent: rows are upserted, live inventory is left alone.
 seed: ## Load data/generated/ into Postgres
-	$(call todo,S3)
+	docker compose exec -T api node dist/seed/seed.cli.js
 
-test: ## Run the critical-path tests (api holds and orders, ml /recommend)
-	$(call todo,S4)
+test: test-api test-ml ## Run the critical-path tests (api holds and orders, ml /recommend)
 
+# Needs Docker: each test file starts its own throwaway Postgres (Testcontainers).
+test-api: ## Run the api tests: holds, orders, idempotency, expiry
+	pnpm --filter @eps/contracts build
+	pnpm --filter @eps/api test
+
+# Against the running stack (`make up`); plain Node runs the TypeScript (types are stripped).
 drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
-	$(call todo,S7)
+	node scripts/drop-test.ts
 
 smoke: ## Hit /api/health and the home page
 	bash scripts/smoke.sh

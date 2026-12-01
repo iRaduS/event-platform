@@ -1,22 +1,36 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { envSchema } from './config/env.schema.js';
+import { ScheduleModule } from '@nestjs/schedule';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { DropsModule } from './drops/drops.module.js';
 import { HealthModule } from './health/health.module.js';
+import { HoldsModule } from './holds/holds.module.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { ProfileModule } from './profile/profile.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
+import { RecoModule } from './reco/reco.module.js';
+import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
+import { TicketsModule } from './tickets/tickets.module.js';
 import { WebAppModule } from './web/web-app.module.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      // In dev the API runs from apps/api; the optional .env lives at the repo root.
-      envFilePath: ['.env', '../../.env'],
-      validationSchema: envSchema,
-    }),
+    AppConfigModule,
+    ScheduleModule.forRoot(),
+    RateLimitModule,
     DatabaseModule,
+    SeedModule,
     SessionModule,
     HealthModule,
+    CatalogModule,
+    ProfileModule,
+    RecoModule,
+    HoldsModule,
+    OrdersModule,
+    TicketsModule,
+    DropsModule,
     WebAppModule,
   ],
 })

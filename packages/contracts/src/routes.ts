@@ -2,7 +2,11 @@ import type { ZodType } from 'zod';
 import { agentSpeechRequestSchema } from './agent-speech.js';
 import { agentStreamEventSchema, agentStreamRequestSchema } from './agent-stream.js';
 import { eventListResponseSchema, eventParamsSchema, eventSchema } from './catalog.js';
-import { dropStatsResponseSchema } from './drops.js';
+import {
+  dropStatsResponseSchema,
+  dropTokenParamsSchema,
+  dropTokenResponseSchema,
+} from './drops.js';
 import { healthResponseSchema } from './health.js';
 import { holdCreateRequestSchema, holdParamsSchema, holdSchema } from './holds.js';
 import { interactionRequestSchema } from './interactions.js';
@@ -141,6 +145,13 @@ export const apiRoutes = {
     path: '/api/drops/stats',
     status: 200,
     response: dropStatsResponseSchema,
+  },
+  issueDropToken: {
+    method: 'POST',
+    path: '/api/drops/:tierId/token',
+    status: 200,
+    params: dropTokenParamsSchema,
+    response: dropTokenResponseSchema,
   },
 } as const satisfies Record<string, RouteContract>;
 
