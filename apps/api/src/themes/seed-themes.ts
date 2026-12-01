@@ -9,16 +9,10 @@ import {
 import { z } from 'zod';
 import { readDataFile } from '../data-files/read-data-file.js';
 
-/** Clasp names for themes whose seed entry has no `name`. */
-const BRAND_NAMES: Record<BuiltinThemeId, string> = {
-  nibiru: 'NIBIRU',
-  'beach-please': 'Beach, Please!',
-  platform: 'EPS Next',
-};
-
 /** One entry of seed_facts.json → themes, in the seed's own snake_case. */
 const seedThemeSchema = z.object({
-  name: z.string().min(1).optional(),
+  /** The brand name on the Brățara clasp. */
+  name: z.string().min(1),
   color: themeColorsSchema,
   levels: themeSchema.shape.levels,
   font: z.object({
@@ -45,10 +39,9 @@ type SeedTheme = z.infer<typeof seedThemeSchema>;
 
 export type BuiltinThemes = Record<BuiltinThemeId, Theme>;
 
-function toTheme(id: BuiltinThemeId, { name, font, ...tokens }: SeedTheme): Theme {
+function toTheme(id: BuiltinThemeId, { font, ...tokens }: SeedTheme): Theme {
   return themeSchema.parse({
     id,
-    name: name ?? BRAND_NAMES[id],
     ...tokens,
     font: {
       display: font.display,
