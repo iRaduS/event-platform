@@ -1,5 +1,6 @@
 export * from './agent-speech.js';
 export * from './agent-stream.js';
+export * from './agent-targets.js';
 export * from './agent-tools.js';
 export * from './catalog.js';
 export * from './common.js';
