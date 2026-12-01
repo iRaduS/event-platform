@@ -1,0 +1,30 @@
+import { resolve } from 'node:path';
+import { z } from 'zod';
+
+/** `.env.example` ships empty values; treat them as unset. */
+const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value);
+
+const optionalString = z.preprocess(emptyAsUnset, z.string().optional());
+
+/**
+ * Every value has a default that works inside docker compose, so a clean checkout
+ * starts without a `.env`. Without a key for the chosen provider the app runs in demo mode.
+ */
+export const envSchema = z.object({
+  PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.string().min(1).default('postgres://eps:eps@db:5432/eps'),
+  ML_URL: z.url().default('http://ml:8000'),
+  /** Built web app; served only when its index.html exists (in dev, Vite serves it). */
+  WEB_DIST_DIR: z.string().min(1).default(resolve('../web/dist')),
+  LLM_PROVIDER: z.preprocess(emptyAsUnset, z.enum(['anthropic', 'openai']).default('anthropic')),
+  LLM_MODEL: optionalString,
+  LLM_BASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),
+  ANTHROPIC_API_KEY: optionalString,
+  OPENAI_API_KEY: optionalString,
+  ELEVENLABS_API_KEY: optionalString,
+  ELEVENLABS_VOICE_ID: optionalString,
+  ELEVENLABS_MODEL: optionalString,
+  TURNSTILE_SECRET: optionalString,
+});
+
+export type Env = z.infer<typeof envSchema>;

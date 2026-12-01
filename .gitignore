@@ -14,6 +14,8 @@ __pycache__/
 # OS and local tool state
 .DS_Store
 .claude/settings.local.json
+.claude/worktrees/
+.playwright-mcp/
 
 # Screenshots of the real sites (real logos): kept local, never committed or zipped
 design/project/uploads/
