@@ -1,15 +1,14 @@
-import { type ApiError, apiRoutes } from '@eps/contracts';
+import { apiRoutes } from '@eps/contracts';
 import { HttpResponse, http } from 'msw';
-import { MOCK_EVENTS } from '../fixtures/catalog';
+import { eventsWithStock } from '../commerce/inventory';
 import { passport } from '../session';
+import { apiError } from './http';
 
 export const catalogHandlers = [
-  http.get(apiRoutes.listEvents.path, () => HttpResponse.json({ items: MOCK_EVENTS })),
+  http.get(apiRoutes.listEvents.path, () => HttpResponse.json({ items: eventsWithStock() })),
   http.get(apiRoutes.getEvent.path, ({ params }) => {
-    const event = MOCK_EVENTS.find((e) => e.id === params.id);
-    if (event) return HttpResponse.json(event);
-    const error: ApiError = { code: 'not_found', message: 'Event not found' };
-    return HttpResponse.json(error, { status: 404 });
+    const event = eventsWithStock().find((e) => e.id === params.id);
+    return event ? HttpResponse.json(event) : apiError('not_found', 'Event not found');
   }),
   http.get(apiRoutes.getPassport.path, () => HttpResponse.json(passport())),
 ];

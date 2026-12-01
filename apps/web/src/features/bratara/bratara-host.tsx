@@ -3,6 +3,8 @@ import { useMessages } from '@/features/i18n/use-messages';
 import { passportMessages } from '@/features/passport/messages';
 import { earnedCount, usePassport } from '@/features/passport/use-passport';
 import { useActiveTheme } from '@/features/theme/active-theme';
+import { ticketMessages } from '@/features/ticket/messages';
+import { useLatestPurchase } from '@/features/ticket/purchase-store';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { BrataraBand } from './bratara-band';
 import { BrataraPanel } from './bratara-panel';
@@ -23,6 +25,9 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
   const { data: passport } = usePassport();
   const setMode = useBrataraStore((s) => s.setMode);
   const toggle = useBrataraStore((s) => s.toggle);
+  const open = useBrataraStore((s) => s.open);
+  const t = useMessages(ticketMessages);
+  const purchase = useLatestPurchase();
   const cart = useBrataraStore((s) => s.cartCount);
   const activity = useBrataraStore(selectCurrentActivity);
   const { content, announcement } = useBandContent(activity);
@@ -37,6 +42,10 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
   const level = passport?.level ?? 1;
   const stamps = earnedCount(passport);
   const levelName = p.levelName(level);
+  const ticket = purchase && {
+    eyebrow: t.band.eyebrow,
+    line: t.band.line(purchase.eventName, purchase.tickets.length),
+  };
 
   return (
     <>
@@ -50,8 +59,12 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
         stamps={stamps}
         cart={cart}
         brand={theme.name}
-        openLabel={m.openLabel(levelName, stamps, cart, content?.line1 ?? '')}
-        onOpen={toggle}
+        ticket={ticket}
+        openLabel={m.openLabel(levelName, stamps, cart, content?.line1 ?? ticket?.line ?? '')}
+        onOpen={() => {
+          if (ticket && !content && !useBrataraStore.getState().expanded) open('ticket');
+          else toggle();
+        }}
       />
       {viewport === 'laptop' ? <BrataraPanel /> : <BrataraSheet />}
       <p role="status" aria-live="polite" className="sr-only">

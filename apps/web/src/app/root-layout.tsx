@@ -1,5 +1,8 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { Toaster } from '@/components/ui/sonner';
+import { useCartCountSync } from '@/features/cart/cart-store';
+import { useHoldBand } from '@/features/checkout/use-hold-band';
 import { useLocale } from '@/features/i18n/locale-store';
 import { ThemeProvider } from '@/features/theme/theme-provider';
 import { AppHeader } from './app-header';
@@ -9,6 +12,8 @@ import { useRouteHandle } from './route-handle';
 export function RootLayout() {
   const handle = useRouteHandle();
   const locale = useLocale();
+  useCartCountSync();
+  useHoldBand();
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -22,6 +27,7 @@ export function RootLayout() {
           <Outlet />
         </main>
       </div>
+      <Toaster position="bottom-center" />
     </ThemeProvider>
   );
 }

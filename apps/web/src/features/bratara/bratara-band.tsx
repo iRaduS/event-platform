@@ -6,6 +6,7 @@ import { BandActivity } from './band-activity';
 import { BandAvatarSlot } from './band-avatar-slot';
 import { BandClasp } from './band-clasp';
 import { BandCompact } from './band-compact';
+import { BandTicket, type BandTicketLabel } from './band-ticket';
 import type { BandContent } from './band-content';
 import { BandWeave } from './band-weave';
 import { MORPH_TRANSITION, type Viewport } from './layout';
@@ -44,6 +45,8 @@ export interface BrataraBandProps {
   stamps: number;
   cart: number;
   brand: string;
+  /** After a purchase the resting band shows the ticket instead of stamps and cart. */
+  ticket?: BandTicketLabel;
   openLabel: string;
   onOpen?: () => void;
   /** Only the live band gets one, so it can morph into the laptop panel. */
@@ -63,7 +66,7 @@ export function BrataraBand(props: BrataraBandProps) {
       layout
       layoutId={layoutId}
       transition={{ layout: MORPH_TRANSITION }}
-      data-bratara={content?.kind ?? 'idle'}
+      data-bratara={content?.kind ?? (props.ticket ? 'ticket' : 'idle')}
       className={bandVariants({ size, viewport })}
     >
       <BandWeave stripe={levelColor(level)} />
@@ -88,6 +91,8 @@ export function BrataraBand(props: BrataraBandProps) {
           <BandAvatarSlot content={content} level={level} />
           {content ? (
             <BandActivity viewport={viewport} content={content} />
+          ) : props.ticket ? (
+            <BandTicket {...props.ticket} />
           ) : (
             <BandCompact
               viewport={viewport}

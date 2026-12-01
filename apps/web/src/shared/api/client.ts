@@ -18,20 +18,23 @@ export class ApiRequestError extends Error {
   }
 }
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
 }
 
-async function request(path: string, { method = 'GET', body, signal }: RequestOptions) {
+async function request(path: string, { method = 'GET', body, headers, signal }: RequestOptions) {
   const hasBody = body !== undefined;
   const response = await fetch(path, {
     method,
     signal,
-    headers: hasBody
-      ? { Accept: 'application/json', 'Content-Type': 'application/json' }
-      : { Accept: 'application/json' },
+    headers: {
+      Accept: 'application/json',
+      ...(hasBody && { 'Content-Type': 'application/json' }),
+      ...headers,
+    },
     body: hasBody ? JSON.stringify(body) : undefined,
   });
   const data: unknown = await response.json().catch(() => undefined);
@@ -58,9 +61,27 @@ export async function postJson<T>(
   return schema.parse(await request(path, { method: 'POST', body, signal }));
 }
 
+/** Any method, with extra headers such as `Idempotency-Key`. */
+export async function sendJson<T>(
+  path: string,
+  options: RequestOptions,
+  schema: ResponseSchema<T>,
+): Promise<T> {
+  return schema.parse(await request(path, options));
+}
+
 /** For routes that answer 204. */
 export async function postNoContent(path: string, body: unknown): Promise<void> {
   await request(path, { method: 'POST', body });
+}
+
+export async function deleteNoContent(path: string): Promise<void> {
+  await request(path, { method: 'DELETE' });
+}
+
+/** The shared error code of a failed request, if the API sent one. */
+export function errorCodeOf(error: unknown): ApiError['code'] | undefined {
+  return error instanceof ApiRequestError ? error.body?.code : undefined;
 }
 
 /** Fills the `:param` segments of a contracts path. */
