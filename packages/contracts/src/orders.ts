@@ -30,6 +30,8 @@ export const orderCreateRequestSchema = z.object({
   holders: z.array(orderHolderSchema).min(1).max(HOLD_MAX_QTY),
   paymentPlan: paymentPlanSchema,
   paymentMethod: paymentMethodSchema,
+  /** Demo switch shown on the checkout screen: the simulated payment answers payment_failed. */
+  simulateFailure: z.boolean().optional(),
 });
 
 export const orderStatusSchema = z.enum(['paid']);
