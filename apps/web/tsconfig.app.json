@@ -14,7 +14,8 @@
     "noUnusedParameters": true,
     "noEmit": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@data/*": ["../../data/*"]
     }
   },
   "include": ["src"]
