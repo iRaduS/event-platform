@@ -3,7 +3,7 @@
 # so a placeholder can never pass for a green check.
 
 .DEFAULT_GOAL := help
-.PHONY: help up data train seed test drop-test smoke zip
+.PHONY: help up data train test-ml seed test drop-test smoke zip
 
 todo = @echo "make $@: not implemented yet (arrives in $(1), see PLAN.md)" >&2; exit 1
 
@@ -26,8 +26,17 @@ services/ml/.venv/.dataset-deps: services/ml/dataset/requirements.txt
 	services/ml/.venv/bin/pip install --quiet --disable-pip-version-check -r $<
 	touch $@
 
-train: ## Train the recommender and write services/ml/artifacts/
-	$(call todo,S4)
+train: services/ml/.venv/.ml-deps ## Train the recommender and write services/ml/artifacts/
+	cd services/ml && .venv/bin/python train.py
+
+test-ml: services/ml/.venv/.ml-deps ## Run the ml tests (held-out metrics, /recommend, /items)
+	cd services/ml && .venv/bin/python -m pytest
+
+# The same venv, plus the service's packages and the test tools.
+services/ml/.venv/.ml-deps: services/ml/requirements.txt services/ml/requirements-dev.txt
+	python3 -m venv services/ml/.venv
+	services/ml/.venv/bin/pip install --quiet --disable-pip-version-check -r services/ml/requirements-dev.txt
+	touch $@
 
 seed: ## Load data/generated/ into Postgres
 	$(call todo,S3)
