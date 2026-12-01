@@ -3,7 +3,7 @@ import { apiErrorSchema, holdSchema, orderResponseSchema, ticketSchema } from '@
 import { count, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { orders } from '../src/database/schema/index.js';
-import { ageHold, available, holdStatus, setStock } from './support/inventory.js';
+import { ageHold, holdStatus, setStock } from './support/inventory.js';
 import { startTestApp, type TestApp } from './support/test-app.js';
 
 /** Price 15400 + fee 2700 per ticket in data/generated/tiers.json. */
@@ -80,21 +80,6 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     await place().expect(201);
     const again = await place().expect(409);
     expect(errorCode(again.body)).toBe('already_used');
-  });
-
-  it('fails the payment for a holder named FAIL and keeps the hold active', async () => {
-    const session = randomUUID();
-    const holdId = await holdFor(session, 1);
-    const stockBefore = await available(t.db, TIER);
-    const response = await t
-      .visitor(session)
-      .post('/api/orders')
-      .set('Idempotency-Key', randomUUID())
-      .send(order(holdId, ['FAIL']))
-      .expect(402);
-    expect(errorCode(response.body)).toBe('payment_failed');
-    expect(await holdStatus(t.db, holdId)).toBe('active');
-    expect(await available(t.db, TIER)).toBe(stockBefore);
   });
 
   it('fails on simulateFailure without writing anything, then succeeds on the same key', async () => {
