@@ -17,9 +17,6 @@ export const shellMessages = defineMessages(
       body: 'Ecranul acesta vine într-un pas următor.',
       back: 'Înapoi la început',
       titles: {
-        portal: 'Care e universul tău?',
-        quiz: 'Vibe quiz',
-        universe: 'Universul tău',
         checkout: 'Checkout',
         ticket: 'Biletul tău',
         passport: 'Pașaportul tău',
@@ -41,9 +38,6 @@ export const shellMessages = defineMessages(
       body: 'This screen comes in a later step.',
       back: 'Back to the start',
       titles: {
-        portal: "What's your universe?",
-        quiz: 'Vibe quiz',
-        universe: 'Your universe',
         checkout: 'Checkout',
         ticket: 'Your ticket',
         passport: 'Your Passport',

@@ -54,10 +54,13 @@ export function BrataraTabs({ viewport }: { viewport: Viewport }) {
       <TabsContent value="nova" className="flex min-h-0 flex-col">
         <NovaTab />
       </TabsContent>
-      <TabsContent value="passport" className="min-h-0 overflow-y-auto p-[18px]">
+      <TabsContent value="passport" className="min-h-0 overflow-y-auto overscroll-contain p-[18px]">
         <PassportTab passport={passport} />
       </TabsContent>
-      <TabsContent value="ticket" className="flex min-h-0 flex-col overflow-y-auto p-[18px]">
+      <TabsContent
+        value="ticket"
+        className="flex min-h-0 flex-col overflow-y-auto overscroll-contain p-[18px]"
+      >
         <TicketTab />
       </TabsContent>
       {viewport === 'laptop' && <p className="px-3.5 pb-2.5 text-xs text-fg-3">{m.hotkeyHint}</p>}

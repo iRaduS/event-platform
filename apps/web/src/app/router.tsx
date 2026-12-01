@@ -2,6 +2,9 @@ import { createBrowserRouter } from 'react-router';
 import { DISCOVERY_THEME_ID } from '@/features/theme/builtin-themes';
 import { EventPage } from '@/features/catalog/event-page';
 import { BrataraLabPage } from '@/features/lab/bratara-lab-page';
+import { PortalPage } from '@/features/portal/portal-page';
+import { QuizPage } from '@/features/quiz/quiz-page';
+import { UniversePage } from '@/features/universe/universe-page';
 import { PlaceholderPage } from './placeholder-page';
 import { RootLayout } from './root-layout';
 import type { RouteHandle } from './route-handle';
@@ -14,9 +17,9 @@ export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      { path: '/', element: <PlaceholderPage screen="portal" />, handle: discovery },
-      { path: '/quiz', element: <PlaceholderPage screen="quiz" />, handle: discovery },
-      { path: '/universe', element: <PlaceholderPage screen="universe" />, handle: discovery },
+      { path: '/', element: <PortalPage />, handle: discovery },
+      { path: '/quiz', element: <QuizPage />, handle: discovery },
+      { path: '/universe', element: <UniversePage />, handle: discovery },
       { path: '/e/:id', element: <EventPage />, handle: fromScreen },
       {
         path: '/checkout',

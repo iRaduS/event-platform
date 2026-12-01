@@ -17,7 +17,7 @@ export function NovaTab() {
       role="log"
       aria-live="polite"
       aria-label={m.nova.status(m.nova.states[state])}
-      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
+      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4"
     >
       <div className="flex items-end gap-2.5">
         <GuideAvatar

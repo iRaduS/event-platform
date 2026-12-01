@@ -36,7 +36,9 @@ export function AppHeader({ brataraMode }: { brataraMode: BrataraMode }) {
           >
             <span className="flex max-w-[78px] flex-col gap-px rounded-md border border-dashed border-line-strong px-2 py-[5px] font-mono text-[9px] leading-[1.15] tracking-[0.1em] text-fg-2 md:max-w-[220px] md:text-[10.5px]">
               <span>{m.logo}</span>
-              <span className="truncate text-fg uppercase">{theme.name}</span>
+              <span translate="no" className="truncate text-fg uppercase">
+                {theme.name}
+              </span>
             </span>
           </Link>
           {laptop && <MainNav />}

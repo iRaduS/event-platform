@@ -2,6 +2,7 @@ import type { Theme } from '@eps/contracts';
 import { themeDeclarations } from './theme-declarations';
 
 const rules = new Map<string, CSSStyleRule>();
+const written = new Map<string, string>();
 let sheet: CSSStyleSheet | null = null;
 
 function themeSheet(): CSSStyleSheet {
@@ -31,8 +32,13 @@ function ruleFor(themeId: string): CSSStyleRule {
  * not string concatenation, so a Studio accent cannot inject CSS.
  */
 export function registerTheme(theme: Theme): void {
+  const declarations = Object.entries(themeDeclarations(theme));
+  const signature = JSON.stringify(declarations);
+  // Every card of the same brand registers the same theme; rewriting it would restyle the page.
+  if (written.get(theme.id) === signature) return;
+  written.set(theme.id, signature);
   const rule = ruleFor(theme.id);
-  for (const [property, value] of Object.entries(themeDeclarations(theme))) {
+  for (const [property, value] of declarations) {
     rule.style.setProperty(property, value);
   }
 }
