@@ -180,6 +180,20 @@ Luate de autor la S0 (1 decembrie 2026). Au aceeași greutate ca restul fișieru
   Speech acolo unde există. Opțională, pornită de om, fără autoplay.
 - **Calitatea codului:** module mici, pe funcționalități; fișiere scurte (țintă sub 150 de rânduri, niciunul peste
   250); comentarii doar pentru un „de ce” neevident; fără cod mort.
+- **Numele brandului** stă în seed, la `themes.<id>.name` (`NIBIRU`, `Beach, Please!`, `EPS`). Web și api îl
+  citesc de acolo; nimeni nu-l scrie în cod.
+- **Ștampilele** (decizie la S8), după designul pașaportului. Serverul scrie câte un rând în `passport_events` per
+  sesiune și tip, o singură dată; clientul doar citește `GET /passport`.
+
+  | Ștampilă | Id | Când o scrie serverul |
+  | --- | --- | --- |
+  | Aterizare | `landing` | primul `POST /reco` |
+  | Universul tău | `universe` | `POST /profile` cu cel puțin un răspuns |
+  | Plan de zbor | `flight_plan` | `GET /weather?eventId=` (planul de pe pagina evenimentului) |
+  | Echipaj | `crew` | `POST /holds` reușit, cu `qty >= 2` |
+  | Îmbarcare | `boarding` | `POST /orders` reușit (biletul e emis) |
+
+  Nivelul: 5 ștampile → 4, cel puțin 3 → 3, cel puțin 2 → 2, altfel 1.
 
 ## Unelte pentru agenți
 
