@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dateSchema, idSchema } from './common.js';
+import { dateSchema, idSchema, localeSchema } from './common.js';
 import { profileSchema } from './profile.js';
 
 /** One code per model feature (plus the weather rule), so the UI can pick an icon or translate. */
@@ -27,6 +27,8 @@ export const recoContextSchema = z.object({
 export const recoRequestSchema = profileSchema.extend({
   context: recoContextSchema,
   k: z.int().min(1).max(20),
+  /** Language of the reason labels. */
+  locale: localeSchema.default('ro'),
 });
 
 export const recoItemSchema = z.object({
