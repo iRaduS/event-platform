@@ -5,21 +5,34 @@ import {
   type HoldParams,
   holdParamsSchema,
 } from '@eps/contracts';
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Ip,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { SessionId } from '../session/session-id.decorator.js';
 import { HoldsService } from './holds.service.js';
 
-/** Ten-minute holds, owned by the session that made them. */
+/** Ten-minute holds, owned by the session that made them. Rate-limited per session and IP. */
 @Controller('holds')
+@UseGuards(ThrottlerGuard)
 export class HoldsController {
   constructor(private readonly holds: HoldsService) {}
 
   @Post()
   create(
     @SessionId() sessionId: string,
+    @Ip() clientIp: string | undefined,
     @Body({ schema: holdCreateRequestSchema }) request: HoldCreateRequest,
   ): Promise<Hold> {
-    return this.holds.create(sessionId, request);
+    return this.holds.create(sessionId, clientIp, request);
   }
 
   @Post(':id/extend')

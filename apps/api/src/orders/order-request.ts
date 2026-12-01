@@ -1,6 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { OrderCreateRequest, OrderResponse, OrderTicket } from '@eps/contracts';
 
+/** Filling in holder names takes a person longer than this; a script does not. */
+export const MIN_CHECKOUT_SECONDS = 3;
+
 /** What makes two order requests "the same" for an Idempotency-Key retry. */
 export function hashOrderRequest(request: OrderCreateRequest): string {
   const canonical = JSON.stringify([

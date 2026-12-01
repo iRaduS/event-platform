@@ -11,12 +11,13 @@
     "dev": "pnpm --filter @eps/contracts build && pnpm --parallel --filter \"./apps/*\" --filter @eps/contracts run dev",
     "build": "pnpm --recursive run build",
     "lint": "eslint .",
-    "typecheck": "pnpm --filter @eps/contracts build && pnpm --recursive run typecheck",
+    "typecheck": "pnpm --filter @eps/contracts build && pnpm --recursive run typecheck && tsc -p scripts/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-react-hooks": "7.1.1",

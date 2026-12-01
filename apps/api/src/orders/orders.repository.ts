@@ -4,10 +4,14 @@ import { and, eq, gt, sql } from 'drizzle-orm';
 import type { Database } from '../database/database.types.js';
 import { holds, orders, ticketTiers, tickets } from '../database/schema/index.js';
 import type { HoldState } from '../holds/hold-state.js';
-import { newQrToken, type OrderRecord } from './order-request.js';
+import { MIN_CHECKOUT_SECONDS, newQrToken, type OrderRecord } from './order-request.js';
+
+const minCheckoutTime = sql`make_interval(secs => ${MIN_CHECKOUT_SECONDS})`;
 
 export interface CheckoutHold extends HoldState {
   qty: number;
+  /** Made less than MIN_CHECKOUT_SECONDS ago, by the database clock. */
+  tooFast: boolean;
 }
 
 export interface StoredOrder extends OrderRecord {
@@ -34,6 +38,7 @@ export class OrdersRepository {
         status: holds.status,
         extended: holds.extended,
         expired: sql<boolean>`${holds.expiresAt} <= now()`,
+        tooFast: sql<boolean>`${holds.createdAt} > now() - ${minCheckoutTime}`,
       })
       .from(holds)
       .where(and(eq(holds.id, holdId), eq(holds.sessionId, sessionId)));

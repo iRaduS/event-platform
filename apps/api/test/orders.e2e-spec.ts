@@ -13,9 +13,12 @@ const TICKET_TOTAL_CENTS = 18_100;
 describe('POST /api/orders and GET /api/tickets/:id', () => {
   let t: TestApp;
   const errorCode = (body: unknown) => apiErrorSchema.parse(body).code;
+  /** A hold made long enough ago to pass the minimum time before checkout. */
   const holdFor = async (session: string, qty: number) => {
     const response = await t.visitor(session).post('/api/holds').send({ tierId: TIER, qty });
-    return holdSchema.parse(response.body).holdId;
+    const { holdId } = holdSchema.parse(response.body);
+    await ageHold(t.db, holdId, 5);
+    return holdId;
   };
   const order = (holdId: string, names: string[]) => ({
     holdId,
@@ -92,6 +95,20 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     expect(errorCode(response.body)).toBe('payment_failed');
     expect(await holdStatus(t.db, holdId)).toBe('active');
     expect(await available(t.db, TIER)).toBe(stockBefore);
+  });
+
+  it('refuses a checkout faster than a person can fill it in', async () => {
+    const session = randomUUID();
+    const response = await t.visitor(session).post('/api/holds').send({ tierId: TIER, qty: 1 });
+    const { holdId } = holdSchema.parse(response.body);
+    const rushed = await t
+      .visitor(session)
+      .post('/api/orders')
+      .set('Idempotency-Key', randomUUID())
+      .send(order(holdId, ['Ana Pop']))
+      .expect(429);
+    expect(errorCode(rushed.body)).toBe('rate_limited');
+    expect(await holdStatus(t.db, holdId)).toBe('active');
   });
 
   it('requires the Idempotency-Key header, one holder per ticket and an unexpired hold', async () => {

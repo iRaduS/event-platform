@@ -3,10 +3,12 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { DropsModule } from './drops/drops.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HoldsModule } from './holds/holds.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { ProfileModule } from './profile/profile.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RecoModule } from './reco/reco.module.js';
 import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
@@ -17,6 +19,7 @@ import { WebAppModule } from './web/web-app.module.js';
   imports: [
     AppConfigModule,
     ScheduleModule.forRoot(),
+    RateLimitModule,
     DatabaseModule,
     SeedModule,
     SessionModule,
@@ -27,6 +30,7 @@ import { WebAppModule } from './web/web-app.module.js';
     HoldsModule,
     OrdersModule,
     TicketsModule,
+    DropsModule,
     WebAppModule,
   ],
 })

@@ -29,6 +29,9 @@ export class OrdersService {
 
     const hold = await this.orders.findCheckoutHold(request.holdId, sessionId);
     if (!hold || !isUsable(hold)) throw unusableHold(hold);
+    if (hold.tooFast) {
+      throw new ApiException('rate_limited', 'Checkout came too fast after the hold');
+    }
     if (request.holders.length !== hold.qty) {
       const message = `This hold has ${hold.qty} tickets: give one holder name per ticket`;
       throw new ApiException('validation_failed', message, [{ path: 'holders', message }]);

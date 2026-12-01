@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { apiErrorSchema, holdSchema } from '@eps/contracts';
+import { apiErrorSchema, dropTokenResponseSchema, holdSchema } from '@eps/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HoldExpiryJob } from '../src/holds/hold-expiry.job.js';
 import {
@@ -12,6 +12,7 @@ import {
 import { startTestApp, type TestApp } from './support/test-app.js';
 
 const TIER = 'rock-days-2027-vip';
+const DROP_TIER = 'nebula-x-2027-ultra-vip';
 const HOLD_SECONDS = 10 * 60;
 
 describe('POST /api/holds and the hold lifecycle', () => {
@@ -118,5 +119,29 @@ describe('POST /api/holds and the hold lifecycle', () => {
     for (const { holdId } of overdue) expect(await holdStatus(t.db, holdId)).toBe('expired');
     const late = await t.visitor(session).post(`/api/holds/${fresh.holdId}/extend`).expect(200);
     expect(holdSchema.parse(late.body).extended).toBe(true);
+  });
+
+  it('admits a drop tier only with this session’s fresh drop token, and blocks the honeypot', async () => {
+    await setStock(t.db, DROP_TIER, 5);
+    const session = randomUUID();
+    const tokenOf = async (owner: string) => {
+      const issued = await t.visitor(owner).post(`/api/drops/${DROP_TIER}/token`).expect(200);
+      return dropTokenResponseSchema.parse(issued.body).token;
+    };
+    const attempt = (dropToken?: string, website?: string) =>
+      t.visitor(session).post('/api/holds').send({ tierId: DROP_TIER, qty: 1, dropToken, website });
+
+    const blocked = [
+      await attempt(),
+      await attempt(await tokenOf(randomUUID())),
+      await attempt(`${Math.floor(Date.now() / 1000) + 60}.forged`),
+      await attempt(await tokenOf(session), 'https://bot.example'),
+    ];
+    expect(blocked.map((r) => [r.status, errorCode(r.body)])).toEqual(
+      Array(4).fill([403, 'forbidden']),
+    );
+    await attempt(await tokenOf(session)).expect(201);
+    await t.visitor(session).post(`/api/drops/${TIER}/token`).expect(404);
+    expect(await available(t.db, DROP_TIER)).toBe(4);
   });
 });

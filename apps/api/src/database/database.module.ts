@@ -7,8 +7,12 @@ import type { Env } from '../config/env.schema.js';
 import { runMigrations } from './migrate.js';
 import * as schema from './schema/index.js';
 
-/** Fail fast when Postgres is unreachable instead of queueing requests. */
-const CONNECTION_TIMEOUT_MS = 2_000;
+/**
+ * pg-pool uses this for connecting and for waiting on a free connection alike. A drop queues
+ * hundreds of requests behind the pool for a few seconds, which must not turn into 500s; past
+ * this, Postgres counts as unavailable. Health checks keep their own 1.5 s limit.
+ */
+const CONNECTION_TIMEOUT_MS = 10_000;
 
 /** Enough for a drop burst on one instance, well under Postgres' default 100 connections. */
 const POOL_SIZE = 20;

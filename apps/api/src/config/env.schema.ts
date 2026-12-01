@@ -18,6 +18,15 @@ export const envSchema = z.object({
   WEB_DIST_DIR: z.string().min(1).default(resolve('../web/dist')),
   /** Holds seed_facts.json and generated/: the seed and the platform theme read it. */
   DATA_DIR: z.string().min(1).default(resolve('../../data')),
+  /**
+   * Express `trust proxy`: unset means X-Forwarded-For is ignored and the socket address is the
+   * client IP. Set it only behind a known proxy: a hop count (`1`) or addresses (`loopback, 10.0.0.0/8`).
+   */
+  TRUST_PROXY: optionalString.transform((value) =>
+    value !== undefined && /^\d+$/.test(value) ? Number(value) : value,
+  ),
+  /** Signs drop tokens. Unset: a random key per process, so tokens die with a restart. */
+  DROP_TOKEN_SECRET: z.preprocess(emptyAsUnset, z.string().min(32).optional()),
   LLM_PROVIDER: z.preprocess(emptyAsUnset, z.enum(['anthropic', 'openai']).default('anthropic')),
   LLM_MODEL: optionalString,
   LLM_BASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),

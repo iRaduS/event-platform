@@ -41,8 +41,9 @@ test-api: ## Run the api tests: holds, orders, idempotency, expiry
 	pnpm --filter @eps/contracts build
 	pnpm --filter @eps/api test
 
+# Against the running stack (`make up`); plain Node runs the TypeScript (types are stripped).
 drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
-	$(call todo,S7)
+	node scripts/drop-test.ts
 
 smoke: ## Hit /api/health and the home page
 	bash scripts/smoke.sh
