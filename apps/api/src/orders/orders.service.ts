@@ -36,8 +36,9 @@ export class OrdersService {
       const message = `This hold has ${hold.qty} tickets: give one holder name per ticket`;
       throw new ApiException('validation_failed', message, [{ path: 'holders', message }]);
     }
-    // Outside any transaction: a declined payment leaves the hold active for another try.
-    await this.payments.charge(request.holders);
+    // Before anything is written: a declined payment leaves the hold active, stores no order
+    // and so leaves the Idempotency-Key free for the retry.
+    await this.payments.charge(request);
 
     const holderNames = request.holders.map((holder) => holder.name);
     const order = { holdId: request.holdId, sessionId, idempotencyKey, requestHash, holderNames };

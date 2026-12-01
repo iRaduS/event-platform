@@ -4,7 +4,10 @@ import type { OrderCreateRequest, OrderResponse, OrderTicket } from '@eps/contra
 /** Filling in holder names takes a person longer than this; a script does not. */
 export const MIN_CHECKOUT_SECONDS = 3;
 
-/** What makes two order requests "the same" for an Idempotency-Key retry. */
+/**
+ * What makes two order requests "the same" for an Idempotency-Key retry: the order itself, not
+ * the `simulateFailure` demo switch.
+ */
 export function hashOrderRequest(request: OrderCreateRequest): string {
   const canonical = JSON.stringify([
     request.holdId,

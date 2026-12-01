@@ -1,19 +1,20 @@
 import { setTimeout } from 'node:timers/promises';
-import type { OrderHolder } from '@eps/contracts';
+import type { OrderCreateRequest } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import { ApiException } from '../errors/api.exception.js';
 
 const PAYMENT_MS = 1_500;
 
-/** For the demo: a holder named FAIL makes the payment fail. */
+/** For the demo, like `simulateFailure`: a holder named FAIL makes the payment fail. */
 const DECLINED_HOLDER = 'FAIL';
 
 /** Simulated payment ("plată simulată"): no provider, no card data, only the wait. */
 @Injectable()
 export class PaymentSimulator {
-  async charge(holders: readonly OrderHolder[]): Promise<void> {
+  async charge({ holders, simulateFailure }: OrderCreateRequest): Promise<void> {
     await setTimeout(PAYMENT_MS);
-    if (holders.some((holder) => holder.name.toUpperCase() === DECLINED_HOLDER)) {
+    const declined = holders.some((holder) => holder.name.toUpperCase() === DECLINED_HOLDER);
+    if (simulateFailure === true || declined) {
       throw new ApiException('payment_failed', 'The simulated payment was declined');
     }
   }

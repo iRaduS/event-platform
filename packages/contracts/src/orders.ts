@@ -30,6 +30,11 @@ export const orderCreateRequestSchema = z.object({
   holders: z.array(orderHolderSchema).min(1).max(HOLD_MAX_QTY),
   paymentPlan: paymentPlanSchema,
   paymentMethod: paymentMethodSchema,
+  /**
+   * Demo toggle for the "payment failed" state: the server answers 402 payment_failed and
+   * changes nothing, so a retry with the same Idempotency-Key and no toggle goes through.
+   */
+  simulateFailure: z.boolean().optional(),
 });
 
 export const orderStatusSchema = z.enum(['paid']);

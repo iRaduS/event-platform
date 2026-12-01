@@ -97,6 +97,25 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     expect(await available(t.db, TIER)).toBe(stockBefore);
   });
 
+  it('fails on simulateFailure without writing anything, then succeeds on the same key', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const key = randomUUID();
+    const send = (simulateFailure: boolean) =>
+      t
+        .visitor(session)
+        .post('/api/orders')
+        .set('Idempotency-Key', key)
+        .send({ ...order(holdId, ['Ana Pop']), simulateFailure });
+    const failed = await send(true).expect(402);
+    expect(errorCode(failed.body)).toBe('payment_failed');
+    expect(await holdStatus(t.db, holdId)).toBe('active');
+    expect(await orderCount(key)).toBe(0);
+    await send(false).expect(201);
+    expect(await orderCount(key)).toBe(1);
+    expect(await holdStatus(t.db, holdId)).toBe('converted');
+  });
+
   it('refuses a checkout faster than a person can fill it in', async () => {
     const session = randomUUID();
     const response = await t.visitor(session).post('/api/holds').send({ tierId: TIER, qty: 1 });
