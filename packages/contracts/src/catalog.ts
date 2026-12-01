@@ -20,8 +20,11 @@ export const tierSchema = z.object({
   /** Ticket price before fees from priceRisesAt on, on the same basis as priceCents. */
   nextPriceCents: centsSchema.nullable(),
   demo: z.boolean(),
-  /** A drop tier: POST /holds needs a fresh token from POST /drops/:tierId/token. */
-  drop: z.boolean(),
+  /**
+   * A drop tier: POST /holds needs a fresh token from POST /drops/:tierId/token. The API always
+   * sends it; optional only so tiers built before the field (fixtures) stay valid.
+   */
+  drop: z.boolean().optional(),
 });
 
 export const eventSchema = z.object({

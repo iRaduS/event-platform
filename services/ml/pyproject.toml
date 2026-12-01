@@ -1,0 +1,11 @@
+# Tool settings only: dependencies live in requirements.txt (image) and requirements-dev.txt (host).
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["error"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+exclude = [".venv", "artifacts"]

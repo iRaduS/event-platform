@@ -1,0 +1,4 @@
+# train.py output: rebuilt by `make train` and at image build. Only the readable reports are committed.
+artifacts/*
+!artifacts/metrics.json
+!artifacts/MODEL_CARD.md

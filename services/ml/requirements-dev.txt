@@ -1,0 +1,5 @@
+# Host-only tools for `make train` and `make test-ml`; the image installs requirements.txt alone.
+-r requirements.txt
+pytest==9.2.0
+# Starlette's TestClient runs on httpx2 (plain httpx is deprecated there).
+httpx2==2.17.0
