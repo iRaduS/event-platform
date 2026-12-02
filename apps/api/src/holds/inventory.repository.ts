@@ -34,6 +34,12 @@ function toRecord(row: HoldRow): HoldRecord {
   };
 }
 
+/** A hold the reserve made or gave back, and the tier's stock after it when it moved stock. */
+export interface Reserved {
+  hold: HoldRecord;
+  left: number | null;
+}
+
 /** Raw SQL for every statement that moves tickets: reserve, release, expire. */
 @Injectable()
 export class InventoryRepository {
@@ -48,7 +54,7 @@ export class InventoryRepository {
    * `qty`, else a new one that replaces it (keeping its deadline). Null when the tier has fewer
    * than `qty` left once that hold is back; then nothing is written and the old hold stays.
    */
-  async reserve(tierId: string, qty: number, sessionId: string): Promise<HoldRecord | null> {
+  async reserve(tierId: string, qty: number, sessionId: string): Promise<Reserved | null> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -57,11 +63,12 @@ export class InventoryRepository {
       const [current] = live.rows;
       if (current?.qty === qty) {
         await client.query('COMMIT');
-        return toRecord(current);
+        return { hold: toRecord(current), left: null };
       }
       await client.query(RELEASE_SESSION_TIER_HOLDS, [tierId, sessionId]);
-      const reserved = await client.query(RESERVE_TICKETS, [tierId, qty]);
-      if (reserved.rowCount === 0) {
+      const reserved = await client.query<{ available: number }>(RESERVE_TICKETS, [tierId, qty]);
+      const [stock] = reserved.rows;
+      if (!stock) {
         await client.query('ROLLBACK');
         return null;
       }
@@ -70,7 +77,7 @@ export class InventoryRepository {
       await client.query('COMMIT');
       const [row] = inserted.rows;
       if (!row) throw new Error('INSERT ... RETURNING returned no row');
-      return toRecord(row);
+      return { hold: toRecord(row), left: stock.available };
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
       throw error;
@@ -79,10 +86,10 @@ export class InventoryRepository {
     }
   }
 
-  /** True when this session's active hold was released and its tickets returned. */
-  async release(holdId: string, sessionId: string): Promise<boolean> {
-    const { rowCount } = await this.pool.query(RELEASE_HOLD, [holdId, sessionId]);
-    return rowCount === 1;
+  /** The hold's tier when this session's active hold was released and its tickets returned. */
+  async release(holdId: string, sessionId: string): Promise<string | null> {
+    const { rows } = await this.pool.query<{ id: string }>(RELEASE_HOLD, [holdId, sessionId]);
+    return rows[0]?.id ?? null;
   }
 
   /** Expires every overdue hold (of one tier, if given); answers how many tickets went back. */
