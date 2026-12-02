@@ -47,9 +47,13 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
   line: null,
   failure: undefined,
   ensure: async (line, drop) => {
-    const { status, hold } = get();
-    if (status !== 'idle' && sameLine(get().line, line)) return;
-    if (status === 'active' && hold) void releaseHold(hold.holdId).catch(() => undefined);
+    const { status, hold, line: heldLine } = get();
+    if (status !== 'idle' && sameLine(heldLine, line)) return;
+    // A new quantity on the same tier is replaced by the server, which keeps the deadline;
+    // releasing the hold first would hand out a fresh ten minutes.
+    const replaced = status === 'active' ? hold : null;
+    const sameTier = heldLine?.tierId === line.tierId;
+    if (replaced && !sameTier) void releaseHold(replaced.holdId).catch(() => undefined);
     set({ status: 'holding', hold: null, line });
     try {
       const created = await createHold(line.tierId, line.qty, drop);
@@ -61,6 +65,8 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
         clockOffsetMs: clockOffsetOf(created),
       });
     } catch (error) {
+      // A refused quantity leaves the old hold standing on the server: give its seats back.
+      if (replaced && sameTier) void releaseHold(replaced.holdId).catch(() => undefined);
       if (!sameLine(get().line, line)) return;
       const failure = errorCodeOf(error);
       set({ status: failure === 'sold_out' ? 'sold_out' : 'error', failure });
