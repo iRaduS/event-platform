@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { apiErrorSchema, holdSchema, orderResponseSchema, ticketSchema } from '@eps/contracts';
 import { count, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { orders } from '../src/database/schema/index.js';
+import { PaymentSimulator } from '../src/orders/payment-simulator.js';
 import { ageHold, holdStatus, setStock } from './support/inventory.js';
 import { startTestApp, type TestApp } from './support/test-app.js';
 
@@ -38,9 +39,24 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     t = await startTestApp();
     await setStock(t.db, TIER, 50);
   });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   afterAll(async () => {
     await t.close();
   });
+
+  /** Runs `meanwhile` after the payment is authorized and before the hold is claimed. */
+  const duringPayment = (meanwhile: () => Promise<unknown>) => {
+    const payments = t.app.get(PaymentSimulator);
+    const authorize = payments.authorize.bind(payments);
+    vi.spyOn(payments, 'authorize').mockImplementationOnce(async (request) => {
+      const authorization = await authorize(request);
+      await meanwhile();
+      return authorization;
+    });
+    return { capture: vi.spyOn(payments, 'capture'), voided: vi.spyOn(payments, 'void') };
+  };
 
   it('creates one order for a key sent twice, and refuses the key with another body', async () => {
     const session = randomUUID();
@@ -96,6 +112,42 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     await send(false).expect(201);
     expect(await orderCount(key)).toBe(1);
     expect(await holdStatus(t.db, holdId)).toBe('converted');
+  });
+
+  it('voids the payment when the hold expires during it, and answers the hold error', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const { capture, voided } = duringPayment(() => ageHold(t.db, holdId, 11 * 60));
+    const key = randomUUID();
+    const expired = await t
+      .visitor(session)
+      .post('/api/orders')
+      .set('Idempotency-Key', key)
+      .send(order(holdId, ['Ana Pop']))
+      .expect(410);
+    expect(errorCode(expired.body)).toBe('hold_expired');
+    expect(voided).toHaveBeenCalledTimes(1);
+    expect(capture).not.toHaveBeenCalled();
+    expect(await orderCount(key)).toBe(0);
+  });
+
+  it('voids the payment when a concurrent order takes the hold during it', async () => {
+    const session = randomUUID();
+    const holdId = await holdFor(session, 1);
+    const place = (key: string) =>
+      t
+        .visitor(session)
+        .post('/api/orders')
+        .set('Idempotency-Key', key)
+        .send(order(holdId, ['Ana Pop']));
+    const rivalKey = randomUUID();
+    const { capture, voided } = duringPayment(() => place(rivalKey).expect(201));
+    const key = randomUUID();
+    const lost = await place(key).expect(409);
+    expect(errorCode(lost.body)).toBe('already_used');
+    expect(voided).toHaveBeenCalledTimes(1);
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect([await orderCount(key), await orderCount(rivalKey)]).toEqual([0, 1]);
   });
 
   it('refuses a checkout faster than a person can fill it in', async () => {

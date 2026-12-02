@@ -4,13 +4,14 @@ import { isUniqueViolation } from '../database/pg-errors.js';
 import { ApiException } from '../errors/api.exception.js';
 import { isUsable, unusableHold } from '../holds/hold-state.js';
 import { PassportEventsService } from '../passport-events/passport-events.service.js';
-import { hashOrderRequest, toOrderResponse } from './order-request.js';
-import { OrdersRepository } from './orders.repository.js';
-import { PaymentSimulator } from './payment-simulator.js';
+import { hashOrderRequest, type OrderRecord, toOrderResponse } from './order-request.js';
+import { type NewOrder, OrdersRepository } from './orders.repository.js';
+import { type PaymentAuthorization, PaymentSimulator } from './payment-simulator.js';
 
 /**
  * Checkout from an active hold. An Idempotency-Key replays its order to the same session and
- * the same request; with a different request, or from another session, it is refused.
+ * the same request; with a different request, or from another session, it is refused. The payment
+ * is authorized first, then the hold is claimed, and only an order that exists is captured.
  */
 @Injectable()
 export class OrdersService {
@@ -52,19 +53,36 @@ export class OrdersService {
     }
     // Before anything is written: a declined payment leaves the hold active, stores no order
     // and so leaves the Idempotency-Key free for the retry.
-    await this.payments.charge(request);
+    const authorization = await this.payments.authorize(request);
 
     const order = { holdId: request.holdId, sessionId, idempotencyKey, requestHash, holderNames };
-    try {
-      const placed = await this.orders.place(order);
-      if (placed) return toOrderResponse(placed, holderNames);
-    } catch (error) {
-      if (!isUniqueViolation(error)) throw error;
-    }
+    const placed = await this.claim(order, authorization);
+    if (placed) return toOrderResponse(placed, holderNames);
     // Lost a race: a concurrent retry with this key may have placed the order meanwhile.
     const raced = await this.replay(sessionId, idempotencyKey, requestHash, holderNames);
     if (raced) return raced;
     throw unusableHold(await this.orders.findCheckoutHold(request.holdId, sessionId));
+  }
+
+  /**
+   * The hold may have expired, or gone to a concurrent order, during the payment wait: the money
+   * is taken only once the order is written, and released whenever it is not.
+   */
+  private async claim(
+    order: NewOrder,
+    authorization: PaymentAuthorization,
+  ): Promise<OrderRecord | undefined> {
+    let placed: OrderRecord | undefined;
+    try {
+      placed = await this.orders.place(order);
+    } catch (error) {
+      this.payments.void(authorization);
+      if (isUniqueViolation(error)) return undefined;
+      throw error;
+    }
+    if (placed) this.payments.capture(authorization);
+    else this.payments.void(authorization);
+    return placed;
   }
 
   private async replay(
