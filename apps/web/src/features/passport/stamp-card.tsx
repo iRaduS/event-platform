@@ -53,7 +53,10 @@ export function StampCard({ stamp, index }: StampCardProps) {
           )}
         >
           <span
-            className={cn('font-mono text-[10px] tracking-[0.14em]', earned ? 'text-fg-2' : 'text-fg-3')}
+            className={cn(
+              'font-mono text-[10px] tracking-[0.14em]',
+              earned ? 'text-fg-2' : 'text-fg-3',
+            )}
           >
             {ROMAN[index]}
           </span>

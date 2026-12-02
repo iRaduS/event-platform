@@ -6,8 +6,7 @@ export const passportPageMessages = defineMessages(
     title: 'Pașaportul tău',
     intro:
       'Unul singur, pentru toate evenimentele de pe platformă. Ștampilele și nivelul te urmează de la un festival la altul.',
-    summary: (level: number, stamps: number) =>
-      `Nivelul ${level} din 4 · ${stamps} din 5 ștampile`,
+    summary: (level: number, stamps: number) => `Nivelul ${level} din 4 · ${stamps} din 5 ștampile`,
     stripe: 'Dunga Brățării, în culoarea nivelului',
     levels: 'Niveluri',
     ranges: ['0–1 ștampile', '2 ștampile', '3–4 ștampile', '5 ștampile'],

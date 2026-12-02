@@ -46,7 +46,12 @@ function tiersFor(eventId: string, facts: BriefFacts, locale: Locale) {
   const multiDay = facts.days > 1;
   const tiers = [
     tier(`${eventId}-pass`, copy.pass.name(facts.days), pass, main ?? 0),
-    tier(`${eventId}-day`, multiDay ? copy.day.name : copy.early.name, multiDay ? 40 : pass * 0.8, second ?? 0),
+    tier(
+      `${eventId}-day`,
+      multiDay ? copy.day.name : copy.early.name,
+      multiDay ? 40 : pass * 0.8,
+      second ?? 0,
+    ),
     facts.camping
       ? tier(`${eventId}-camping`, copy.camping.name, pass + 30, third ?? 0)
       : tier(`${eventId}-vip`, copy.vip.name, pass * 1.8, third ?? 0),

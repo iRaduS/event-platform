@@ -44,9 +44,7 @@ export function PerksList({ level }: { level: PassportLevel }) {
                   <Lock className="size-[13px]" strokeWidth={2.2} />
                 )}
               </span>
-              <span
-                className={cn('flex-1 text-[15px] font-semibold', !unlocked && 'text-fg-2')}
-              >
+              <span className={cn('flex-1 text-[15px] font-semibold', !unlocked && 'text-fg-2')}>
                 {perk.text}
               </span>
               <span className="text-right text-[13px] text-fg-2">

@@ -12,7 +12,11 @@ export interface BriefFacts {
 const GENRES: readonly { words: readonly string[]; tags: readonly string[]; energy: number }[] = [
   { words: ['rock', 'metal', 'punk'], tags: ['rock', 'mosh'], energy: 4 },
   { words: ['hip-hop', 'hip hop', 'rap', 'trap'], tags: ['hip-hop', 'trap'], energy: 5 },
-  { words: ['techno', 'house', 'electronic', 'electronica', 'edm'], tags: ['electronic', 'techno', 'dance'], energy: 4 },
+  {
+    words: ['techno', 'house', 'electronic', 'electronica', 'edm'],
+    tags: ['electronic', 'techno', 'dance'],
+    energy: 4,
+  },
   { words: ['latino', 'reggaeton', 'salsa'], tags: ['latino', 'dans'], energy: 4 },
   { words: ['jazz', 'blues', 'acustic', 'acoustic'], tags: ['chill', 'relax'], energy: 2 },
   { words: ['anii 90', '90s', 'retro'], tags: ['anii-90', 'retro'], energy: 3 },
@@ -43,7 +47,9 @@ export function readBrief(brief: string): BriefFacts {
   const genre = GENRES.find((g) => has(text, g.words));
   const extras = EXTRAS.filter((e) => has(text, e.words)).map((e) => e.tag);
   const days = Number(/(\d+)\s*(?:zile|days)/.exec(text)?.[1] ?? 1);
-  const places = /(\d{1,3}(?:[.,\s]\d{3})*|\d+)\s*(?:de\s+)?(?:locuri|places|people|oameni)/.exec(text);
+  const places = /(\d{1,3}(?:[.,\s]\d{3})*|\d+)\s*(?:de\s+)?(?:locuri|places|people|oameni)/.exec(
+    text,
+  );
   const capacity = places?.[1] ? Number(places[1].replace(/[.,\s]/g, '')) : 1500;
   return {
     tags: [...(genre?.tags ?? ['pop']), ...extras],

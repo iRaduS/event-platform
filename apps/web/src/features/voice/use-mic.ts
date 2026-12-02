@@ -42,7 +42,10 @@ export function useMic({ onInterim, onFinal }: MicOptions) {
     let heard = false;
     r.onresult = (event) => {
       const results = Array.from(event.results);
-      const text = results.map((result) => result[0]?.transcript ?? '').join('').trim();
+      const text = results
+        .map((result) => result[0]?.transcript ?? '')
+        .join('')
+        .trim();
       if (results.at(-1)?.isFinal && text) {
         heard = true;
         onFinal(text);
