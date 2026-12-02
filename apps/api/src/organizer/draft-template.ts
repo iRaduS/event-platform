@@ -1,6 +1,7 @@
 import type { Locale, OrganizerEventCreateRequest, SoundAnswer } from '@eps/contracts';
 import { formatRon } from '../common/display-format.js';
 import { normalizeText } from '../common/normalize-text.js';
+import { briefTiming } from './brief-timing.js';
 import { type CheckedDraft, draftTier } from './organizer-draft.js';
 
 /** Word prefixes in the brief → the quiz's sound tags, so the ranker can match them. */
@@ -59,7 +60,7 @@ const RATIONALES: Record<Locale, (total: string) => [string, string, string]> = 
   ],
 };
 
-const DAYS = 2;
+const DEFAULT_DAYS = 2;
 
 function has(brief: string, words: readonly string[]): boolean {
   return words.some((word) => brief.includes(word));
@@ -73,15 +74,16 @@ export function templateDraft(request: OrganizerEventCreateRequest, locale: Loca
   const mood = ENERGIES.find(({ words }) => has(brief, words));
   const energy = mood?.energy ?? 4;
   const family = has(brief, ['famil', 'copii', 'kids', 'children']);
+  const days = briefTiming(request.brief).days ?? DEFAULT_DAYS;
   const copy = COPY[locale];
-  const base = 25 + 15 * DAYS;
+  const base = 25 + 15 * days;
   const ladder: [number, number][] = [
     [base, 5000],
     [Math.round(base * 1.25), 1200],
     [Math.round(base * 1.8), 300],
   ];
   const tiers = ladder.map(([price, capacity], i) =>
-    draftTier(`${copy.tiers[i] ?? 'VIP'} · ${String(DAYS)} ${copy.days}`, price, capacity, ''),
+    draftTier(`${copy.tiers[i] ?? 'VIP'} · ${String(days)} ${copy.days}`, price, capacity, ''),
   );
   const [entry] = tiers;
   const rationales = RATIONALES[locale](
@@ -104,7 +106,7 @@ export function templateDraft(request: OrganizerEventCreateRequest, locale: Loca
       familie: family ? 0.9 : energy >= 5 ? 0.2 : 0.4,
     },
     voice: copy.voice[energy <= 2 ? 0 : energy >= 5 ? 2 : 1] ?? '',
-    days: DAYS,
+    days,
     tiers: tiers.map((tier, i) => ({ ...tier, rationale: rationales[i] ?? '' })),
   };
 }

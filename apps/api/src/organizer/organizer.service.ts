@@ -18,6 +18,7 @@ import { LLM_PROVIDER, type LlmProvider } from '../llm/llm-provider.js';
 import { MlItemsSync } from '../ml/ml-items.sync.js';
 import { loadBuiltinThemes } from '../themes/seed-themes.js';
 import { llmDraft } from './draft-llm.js';
+import { briefTiming } from './brief-timing.js';
 import { templateDraft } from './draft-template.js';
 import { checkDraft } from './organizer-draft.js';
 import { organizerRows, tierIds, toMlItem } from './organizer-rows.js';
@@ -56,7 +57,8 @@ export class OrganizerService implements OnModuleInit {
   async create(request: OrganizerEventCreateRequest): Promise<OrganizerEventCreateResponse> {
     if (!this.season || !this.platform) throw new Error('OrganizerService used before init');
     const { draft, mode } = await this.draft(request, request.locale ?? 'ro');
-    const slot = freeArenaSlot(this.season, (await this.catalog.list()).items, draft.days);
+    const events = (await this.catalog.list()).items;
+    const slot = freeArenaSlot(this.season, events, draft.days, briefTiming(request.brief));
     const slug = slugify(request.name, 30) || 'eveniment';
     const suffix = randomBytes(2).toString('hex');
     const organizerId = `${slug}-${suffix}`;

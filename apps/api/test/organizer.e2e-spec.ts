@@ -82,6 +82,17 @@ describe('POST /api/organizer/events', () => {
     );
   });
 
+  it('places the event where the brief asks: 3 days on the last free August weekend, as Retrograde holds 27–29', async () => {
+    stubMlItems();
+    const brief = { ...BRIEF, brief: 'Festival de jazz pe plajă, 3 zile la final de august.' };
+    const response = await t.visitor().post('/api/organizer/events').send(brief).expect(201);
+    const { event } = organizerEventCreateResponseSchema.parse(response.body);
+    expect([event.startsAt.slice(0, 10), event.endsAt.slice(0, 10)]).toEqual([
+      '2027-08-20',
+      '2027-08-22',
+    ]);
+  });
+
   it('refuses an accent that is not a hex color', async () => {
     const response = await t
       .visitor()
