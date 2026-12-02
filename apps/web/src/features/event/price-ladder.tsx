@@ -49,7 +49,7 @@ export function PriceLadder({ event }: { event: CatalogEvent }) {
     <section
       id={AGENT_STATIC_TARGETS.priceLadder}
       {...novaTarget(AGENT_STATIC_TARGETS.priceLadder)}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-surface-2 p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface-2 p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">

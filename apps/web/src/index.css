@@ -6,6 +6,7 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import './features/theme/themes.css';
+@import './features/a11y/a11y.css';
 
 /*
  * Every theme sets all of its tokens, light or dark, so shadcn's `dark:` tweaks would only
@@ -52,7 +53,7 @@
   --color-destructive: var(--danger);
   --color-border: var(--line);
   --color-input: var(--line-strong);
-  --color-ring: var(--accent);
+  --color-ring: var(--focus-ring);
 
   --font-sans: var(--face-ui);
   --font-heading: var(--face-display);
@@ -116,12 +117,30 @@
   body {
     @apply min-h-dvh bg-bg font-sans text-fg;
   }
+  html {
+    /* Focus and scroll targets clear the sticky header and the event page's cart bar. */
+    scroll-padding-top: calc(env(safe-area-inset-top) + 64px);
+    scroll-padding-bottom: 104px;
+    @media (min-width: 768px) {
+      scroll-padding-top: 88px;
+    }
+  }
   button,
   a {
     touch-action: manipulation;
   }
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
+}
+
+/*
+ * Unlayered, so it outranks utilities such as the primitives' `outline-none`: every focusable
+ * element shows the same ring, in the accent where it contrasts, else in the text colour.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The skip link's target: a ring around the whole page would point at nothing. */
+main:focus-visible {
+  outline: none;
 }

@@ -1,6 +1,6 @@
 import type { PassportLevel } from '@eps/contracts';
 import { cva } from 'class-variance-authority';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotionConfig } from 'motion/react';
 import { levelColor } from '@/features/passport/level';
 import { BandActivity } from './band-activity';
 import { BandAvatarSlot } from './band-avatar-slot';
@@ -58,7 +58,8 @@ export interface BrataraBandProps {
 /** The Brățara: woven band, level stripe, Nova, one live activity and the brand clasp. */
 export function BrataraBand(props: BrataraBandProps) {
   const { viewport, content, level, layoutId } = props;
-  const reduced = useReducedMotion() ?? false;
+  // Follows MotionConfig, so "Mod accesibil" fades the band as the OS setting does.
+  const reduced = useReducedMotionConfig() ?? false;
   const size = content ? 'activity' : 'compact';
   const contentKey = content ? `${content.kind}:${size}` : size;
 

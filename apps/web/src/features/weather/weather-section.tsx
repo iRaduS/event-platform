@@ -39,7 +39,7 @@ export function WeatherSection({ eventId }: { eventId: string }) {
       id={SECTION_ID}
       {...novaTarget(SECTION_ID)}
       aria-busy={isPending}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-surface-2 p-4 md:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface-2 p-4 md:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <h2 className="type-display type-h3">{m.title}</h2>

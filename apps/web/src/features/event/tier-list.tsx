@@ -27,7 +27,7 @@ export function TierList({ event }: { event: CatalogEvent }) {
     <section
       id={AGENT_STATIC_TARGETS.tiers}
       {...novaTarget(AGENT_STATIC_TARGETS.tiers)}
-      className="flex scroll-mt-24 flex-col gap-3 rounded-card"
+      className="flex flex-col gap-3 rounded-card"
     >
       <div className="flex flex-col gap-1">
         <h2 className="type-display type-h2">{m.title}</h2>

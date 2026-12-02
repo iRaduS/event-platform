@@ -14,6 +14,8 @@ export function BrataraSheet() {
 
   return (
     <Drawer
+      // Vaul leaves focus behind the modal sheet by default, out of reach of the keyboard.
+      autoFocus
       open={expanded}
       onOpenChange={(next) => {
         if (next) open();
