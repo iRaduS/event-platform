@@ -95,25 +95,26 @@ first takes its drop token, as it would from the waiting room. The script then r
 passes only with exactly 100 created and 4,900 sold-out answers, 100 active holds, `available = 0`,
 no 5xx and nothing oversold.
 
-Runs on 2 December 2026, MacBook with 8 GB RAM, Docker Desktop. Runs 1 to 3 were three in a row on a
-freshly built stack with other builds running; run 4 is the latest, on `main`:
+Runs on 2 December 2026, MacBook with 8 GB RAM, Docker Desktop, on a stack started from a clean
+unzip of `eps-next.zip` at the final commit. Run 1 came straight after the image build, with the
+host still busy; runs 2 to 4 followed on a quiet host:
 
-| Run | Time      | 201 created | 409 sold out | 5xx | Hold p50 | Hold p95 | Result                    |
-| --- | --------- | ----------- | ------------ | --- | -------- | -------- | ------------------------- |
-| 1   | 25.5 s    | 100         | 4,900        | 0   | 1,716 ms | 3,993 ms | `OK 100/5000, oversold 0` |
-| 2   | 25.2 s    | 100         | 4,900        | 0   | 2,117 ms | 4,391 ms | `OK 100/5000, oversold 0` |
-| 3   | 22.3 s    | 100         | 4,900        | 0   | 1,367 ms | 4,029 ms | `OK 100/5000, oversold 0` |
-| 4   | not noted | 100         | 4,900        | 0   | 2,008 ms | 3,039 ms | `OK 100/5000, oversold 0` |
+| Run | Time   | 201 created | 409 sold out | 5xx | Hold p50 | Hold p95 | Result                    |
+| --- | ------ | ----------- | ------------ | --- | -------- | -------- | ------------------------- |
+| 1   | 30.5 s | 100         | 4,900        | 0   | 2,049 ms | 7,733 ms | `OK 100/5000, oversold 0` |
+| 2   | 15.3 s | 100         | 4,900        | 0   | 1,395 ms | 1,534 ms | `OK 100/5000, oversold 0` |
+| 3   | 16.5 s | 100         | 4,900        | 0   | 1,429 ms | 1,805 ms | `OK 100/5000, oversold 0` |
+| 4   | 21.5 s | 100         | 4,900        | 0   | 1,890 ms | 2,187 ms | `OK 100/5000, oversold 0` |
 
-Run 3 in full:
+Run 4 in full:
 
 ```text
 drop-test: nebula-x-2027-ultra-vip reset to 100 tickets
-drop-test: 5000 visitors, 500 at a time, against http://localhost:3101
-drop-test: 5000 requests in 22.3 s
+drop-test: 5000 visitors, 500 at a time, against http://localhost:3000
+drop-test: 5000 requests in 21.5 s
 drop-test: statuses {"201":100,"409":4900}
 drop-test: 201 created 100, 409 sold out 4900
-drop-test: hold latency p50 1367 ms, p95 4029 ms
+drop-test: hold latency p50 1890 ms, p95 2187 ms
 drop-test: database: active holds 100, available 0, 5xx 0
 OK 100/5000, oversold 0
 ```
