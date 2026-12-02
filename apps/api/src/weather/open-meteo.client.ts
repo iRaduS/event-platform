@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { ForecastCache } from './forecast-cache.js';
 import { datesBetween } from './venue-dates.js';
 import type { MetricDay, WeatherData } from './weather-data.js';
 
@@ -16,7 +17,6 @@ const DAILY = [
 
 /** Open-Meteo's own horizon: today plus 15 days. */
 export const FORECAST_HORIZON_DAYS = 16;
-const CACHE_MS = 30 * 60_000;
 /** Short, so a slow or absent network falls back to the typical days quickly. */
 const FETCH_TIMEOUT_MS = 2_500;
 
@@ -60,18 +60,10 @@ function seaByDate(marine: z.infer<typeof marineSchema> | undefined): Map<string
 /** Daily forecast at the venue, cached 30 minutes per date range. Marine data is optional. */
 @Injectable()
 export class OpenMeteoClient {
-  private readonly cache = new Map<string, { expires: number; days: Promise<MetricDay[]> }>();
+  constructor(private readonly cache: ForecastCache) {}
 
   daily(venue: Venue, first: string, last: string): Promise<MetricDay[]> {
-    const key = `${first}/${last}`;
-    const now = Date.now();
-    const cached = this.cache.get(key);
-    if (cached && cached.expires > now) return cached.days;
-    for (const [stale, entry] of this.cache) if (entry.expires <= now) this.cache.delete(stale);
-    const days = this.fetchDays(venue, first, last);
-    this.cache.set(key, { expires: now + CACHE_MS, days });
-    days.catch(() => this.cache.delete(key));
-    return days;
+    return this.cache.through(`${first}/${last}`, () => this.fetchDays(venue, first, last));
   }
 
   private async fetchDays(venue: Venue, first: string, last: string): Promise<MetricDay[]> {
