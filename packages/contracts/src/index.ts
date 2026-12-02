@@ -1,3 +1,5 @@
+import './eval-free.js';
+
 export * from './accent-theme.js';
 export * from './agent-demo.js';
 export * from './agent-speech.js';
