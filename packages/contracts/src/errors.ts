@@ -3,6 +3,7 @@ import { z } from 'zod';
 /** Stable codes the UI translates; `message` is a developer-facing fallback. */
 export const errorCodeSchema = z.enum([
   'validation_failed',
+  'unauthorized',
   'forbidden',
   'not_found',
   'sold_out',
@@ -10,6 +11,7 @@ export const errorCodeSchema = z.enum([
   'already_extended',
   'already_used',
   'payment_failed',
+  'limit_reached',
   'rate_limited',
   'internal_error',
   'service_unavailable',

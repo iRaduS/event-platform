@@ -14,6 +14,7 @@ import { orderCreateRequestSchema, orderHeadersSchema, orderResponseSchema } fro
 import {
   organizerEventCreateRequestSchema,
   organizerEventCreateResponseSchema,
+  organizerHeadersSchema,
 } from './organizer.js';
 import { passportResponseSchema } from './passport.js';
 import { profileRequestSchema, profileResponseSchema } from './profile.js';
@@ -137,6 +138,7 @@ export const apiRoutes = {
     method: 'POST',
     path: '/api/organizer/events',
     status: 201,
+    headers: organizerHeadersSchema,
     body: organizerEventCreateRequestSchema,
     response: organizerEventCreateResponseSchema,
   },

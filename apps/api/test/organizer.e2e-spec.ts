@@ -117,6 +117,20 @@ describe('POST /api/organizer/events', () => {
     expect(() => eventListResponseSchema.parse(catalog.body)).not.toThrow();
   });
 
+  it('refuses control characters in the name and the brief, but keeps line breaks in the brief', async () => {
+    stubMlItems();
+    const send = (body: object) => t.visitor().post('/api/organizer/events').send(body);
+    for (const body of [
+      { ...BRIEF, name: 'Rock\npe Plajă' },
+      { ...BRIEF, name: 'Rock \u202Eapa' },
+      { ...BRIEF, brief: `${BRIEF.brief}\u0000` },
+    ]) {
+      const refused = await send(body).expect(400);
+      expect(apiErrorSchema.parse(refused.body).code).toBe('validation_failed');
+    }
+    await send({ ...BRIEF, brief: `${BRIEF.brief}\nCu bere rece.` }).expect(201);
+  });
+
   it('refuses an accent that is not a hex color', async () => {
     const response = await t
       .visitor()

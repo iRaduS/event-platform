@@ -42,6 +42,8 @@ export const envSchema = z.object({
   ELEVENLABS_VOICE_ID: optionalString,
   ELEVENLABS_MODEL: optionalString,
   TURNSTILE_SECRET: optionalString,
+  /** Locks Organizer Studio on a public deployment. Unset: Studio is open, as a local run needs. */
+  ORGANIZER_KEY: z.preprocess(emptyAsUnset, z.string().min(16).optional()),
 });
 
 export type Env = z.infer<typeof envSchema>;

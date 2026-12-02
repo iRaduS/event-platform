@@ -14,6 +14,7 @@ import { CatalogService } from '../catalog/catalog.service.js';
 import { slugify } from '../common/slug.js';
 import type { Env } from '../config/env.schema.js';
 import { readDataFile } from '../data-files/read-data-file.js';
+import { ApiException } from '../errors/api.exception.js';
 import { LLM_PROVIDER, type LlmProvider } from '../llm/llm-provider.js';
 import { MlItemsSync } from '../ml/ml-items.sync.js';
 import { loadBuiltinThemes } from '../themes/seed-themes.js';
@@ -27,6 +28,16 @@ import { freeArenaSlot, type Season } from './season-slot.js';
 
 /** Not Nova's 8 s turn: a person waits on a form here, and the template is the fallback. */
 const LLM_TIMEOUT_MS = 20_000;
+
+/**
+ * Studio events are public and permanent, and every one adds a line to Nova's prompt on each turn
+ * (the catalog goes in whole) and an item to ml. 50 leaves room for a demo day of organizers next to
+ * the dataset's own events while keeping both bounded; seeded events do not count.
+ */
+const MAX_STUDIO_EVENTS = 50;
+
+const studioFull = () =>
+  new ApiException('limit_reached', `Organizer Studio holds at most ${MAX_STUDIO_EVENTS} events`);
 
 const seasonSchema = z.object({
   venue: z.object({ season_2027: z.object({ start: dateSchema, end: dateSchema }) }),
@@ -56,6 +67,8 @@ export class OrganizerService implements OnModuleInit {
   /** The new event goes to ml right away, so it shows up in recommendations. */
   async create(request: OrganizerEventCreateRequest): Promise<OrganizerEventCreateResponse> {
     if (!this.season || !this.platform) throw new Error('OrganizerService used before init');
+    // Checked again when inserting; this early check spares a draft that could not be stored.
+    if ((await this.repository.countStudioEvents()) >= MAX_STUDIO_EVENTS) throw studioFull();
     const { draft, mode } = await this.draft(request, request.locale ?? 'ro');
     const events = (await this.catalog.list()).items;
     const slot = freeArenaSlot(this.season, events, draft.days, briefTiming(request.brief));
@@ -75,7 +88,7 @@ export class OrganizerService implements OnModuleInit {
 
     const rows = organizerRows(plan, ids);
     servableEvent(rows);
-    await this.repository.insert(rows);
+    if (!(await this.repository.insertWithinCap(rows, MAX_STUDIO_EVENTS))) throw studioFull();
     const event = await this.catalog.get(eventId);
     await this.mlItems.push(toMlItem(event, draft.groupFit));
     return {

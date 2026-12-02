@@ -9,10 +9,25 @@ export const organizerSchema = z.object({
   theme: themeSchema,
 });
 
+/** Sent by Organizer Studio when the deployment sets ORGANIZER_KEY; refused with `unauthorized`. */
+export const ORGANIZER_KEY_HEADER = 'X-Organizer-Key';
+
+/** Request headers of POST /organizer/events: the key, only where the deployment sets one. */
+export const organizerHeadersSchema = z.object({
+  [ORGANIZER_KEY_HEADER]: z.string().min(1).optional(),
+});
+
+/**
+ * Control characters and bidirectional overrides: nobody types them into a form, and in a name or a
+ * brief that later reaches Nova's prompt they can only disguise text. The brief keeps line breaks.
+ */
+const SINGLE_LINE = /^[^\p{Cc}\u202A-\u202E\u2066-\u2069]*$/u;
+const MULTI_LINE = /^(?:[\t\n\r]|[^\p{Cc}\u202A-\u202E\u2066-\u2069])*$/u;
+
 export const organizerEventCreateRequestSchema = z.object({
-  brief: z.string().trim().min(10).max(1000),
+  brief: z.string().trim().min(10).max(1000).regex(MULTI_LINE),
   accent: hexColorSchema,
-  name: z.string().trim().min(2).max(60),
+  name: z.string().trim().min(2).max(60).regex(SINGLE_LINE),
   /** Language of the generated copy (description, tier names, rationales); `ro` when absent. */
   locale: localeSchema.optional(),
 });

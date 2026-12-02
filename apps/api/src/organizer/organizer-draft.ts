@@ -56,9 +56,13 @@ export interface CheckedDraft {
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, Number.isFinite(value) ? value : low));
 
+/** Control characters and bidi overrides, as the request contract refuses them in the brief. */
+const UNPRINTABLE = /[\p{Cc}\u202A-\u202E\u2066-\u2069]+/gu;
+
+/** Generated text is shown on public pages and later read back into Nova's prompt. */
 const text = (value: string, max: number, fallback: string) => {
-  const trimmed = value.trim();
-  return trimmed.length > 0 && trimmed.length <= max ? trimmed : fallback;
+  const cleaned = value.replace(UNPRINTABLE, ' ').trim();
+  return cleaned.length > 0 && cleaned.length <= max ? cleaned : fallback;
 };
 
 export function draftTier(name: string, priceEur: number, capacity: number, rationale: string) {
@@ -77,11 +81,15 @@ export function checkDraft(draft: OrganizerDraft, fallback: CheckedDraft): Check
   const isTag = (tag: string) => mlTagSchema.safeParse(tag).success;
   const tags = [...new Set(draft.tags.map((tag) => slugify(tag)).filter(isTag))];
   const tiers = draft.tiers
-    .filter((tier) => tier.name.trim() !== '' && tier.rationale.trim() !== '')
     .map((tier) =>
-      draftTier(text(tier.name, 60, ''), tier.priceEur, tier.capacity, tier.rationale.trim()),
+      draftTier(
+        text(tier.name, 60, ''),
+        tier.priceEur,
+        tier.capacity,
+        text(tier.rationale, 300, ''),
+      ),
     )
-    .filter((tier) => tier.name !== '')
+    .filter((tier) => tier.name !== '' && tier.rationale !== '')
     .sort((a, b) => a.priceCents - b.priceCents);
   const fit = draft.groupFit;
   return {

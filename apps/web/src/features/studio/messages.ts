@@ -32,6 +32,12 @@ export const studioMessages = defineMessages(
     submit: 'Generează evenimentul',
     working: 'Se generează evenimentul…',
     failed: 'N-am putut genera evenimentul. Verifică textul și încearcă din nou.',
+    full: 'Studio a ajuns la numărul maxim de evenimente demo. Încearcă mai târziu.',
+    key: {
+      label: 'Cheia de organizator',
+      hint: 'Pe acest server, Studio cere o cheie. O păstrăm doar cât e deschisă fila.',
+      wrong: 'Cheia nu e bună. Verific-o și încearcă din nou.',
+    },
     preview: {
       eyebrow: 'Previzualizare live',
       note: 'Pagina și Brățara se schimbă pe loc',
@@ -83,6 +89,12 @@ export const studioMessages = defineMessages(
     submit: 'Generate the event',
     working: 'Generating the event…',
     failed: 'The event could not be generated. Check the text and try again.',
+    full: 'Studio has reached its limit of demo events. Try again later.',
+    key: {
+      label: 'Organizer key',
+      hint: 'On this server, Studio asks for a key. It is kept only while this tab is open.',
+      wrong: 'That key is not right. Check it and try again.',
+    },
     preview: {
       eyebrow: 'Live preview',
       note: 'The page and the Brățara change at once',

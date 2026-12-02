@@ -3,16 +3,18 @@ import {
   organizerEventCreateRequestSchema,
   type OrganizerEventCreateResponse,
 } from '@eps/contracts';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
+import { OrganizerKeyGuard } from './organizer-key.guard.js';
 import { OrganizerService } from './organizer.service.js';
 
 /**
- * No accounts in this prototype: anyone with a session can create an organizer, so the route is
- * rate-limited per session and IP, and everything it creates is labelled demo.
+ * No accounts in this prototype: the route is rate-limited per session and IP, locked by
+ * ORGANIZER_KEY when the deployment sets one, and everything it creates is labelled demo.
  */
 @Controller('organizer')
 @StrictRateLimit()
+@UseGuards(OrganizerKeyGuard)
 export class OrganizerController {
   constructor(private readonly organizer: OrganizerService) {}
 

@@ -1,5 +1,5 @@
 import { organizerEventCreateRequestSchema } from '@eps/contracts';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -8,20 +8,21 @@ import { useMessages } from '@/features/i18n/use-messages';
 import { cn } from '@/lib/utils';
 import { AccentPicker } from './accent-picker';
 import { studioMessages } from './messages';
+import { STUDIO_CARD as CARD, STUDIO_CONTROL as CONTROL } from './studio-styles';
 import type { StudioDraft } from './use-studio-draft';
-
-const CARD = 'flex flex-col gap-4 rounded-card border border-line bg-surface-2 p-5';
-const CONTROL = 'border-line-strong bg-bg text-[15.5px] leading-normal text-fg md:text-[15.5px]';
 
 interface StudioFormProps {
   draft: StudioDraft;
   pending: boolean;
-  failed: boolean;
+  /** Why the last request failed, when it did. */
+  failure: string | undefined;
   onSubmit: () => void;
+  /** Extra fields above the submit button, such as the organizer key. */
+  children?: ReactNode;
 }
 
 /** Brief, theme and name. The request is checked against the API contract before it is sent. */
-export function StudioForm({ draft, pending, failed, onSubmit }: StudioFormProps) {
+export function StudioForm({ draft, pending, failure, onSubmit, children }: StudioFormProps) {
   const m = useMessages(studioMessages);
   const ids = { brief: useId(), name: useId() };
   const [tried, setTried] = useState(false);
@@ -96,9 +97,10 @@ export function StudioForm({ draft, pending, failed, onSubmit }: StudioFormProps
           )}
         </Field>
       </FieldGroup>
-      {failed && (
+      {children}
+      {failure !== undefined && (
         <p role="alert" className="text-sm font-semibold text-danger">
-          {m.failed}
+          {failure}
         </p>
       )}
       <Button type="submit" size="md" className="self-start" disabled={pending}>
