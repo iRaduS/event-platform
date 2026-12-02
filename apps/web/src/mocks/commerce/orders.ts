@@ -2,9 +2,6 @@ import type { OrderCreateRequest, OrderResponse, Ticket } from '@eps/contracts';
 import { recordStamp } from '../session';
 import { activeHold, findTier, markOrdered } from './inventory';
 
-/** S6: a holder named "FAIL" makes the simulated payment fail, like the demo switch. */
-const FAIL_NAME = 'FAIL';
-
 /** The API's bot guard: an order sooner than this after its hold answers rate_limited. */
 const MIN_CHECKOUT_MS = 3000;
 
@@ -40,10 +37,7 @@ export function placeOrder(key: string, request: OrderCreateRequest): OrderResul
   if (request.holders.length !== hold.qty) return { error: 'validation_failed' };
   const found = findTier(hold.tierId);
   if (!found) return { error: 'not_found' };
-  const failed =
-    request.simulateFailure === true ||
-    request.holders.some((h) => h.name.trim().toUpperCase() === FAIL_NAME);
-  if (failed) return { error: 'payment_failed' };
+  if (request.simulateFailure === true) return { error: 'payment_failed' };
 
   const { event, tier } = found;
   const orderId = crypto.randomUUID();
