@@ -5,8 +5,10 @@ import type { Database } from '../database/database.types.js';
 import type { HoldRecord } from './hold.mapper.js';
 import {
   INSERT_HOLD,
+  LOCK_SESSION_TIER,
   RELEASE_EXPIRED_HOLDS,
   RELEASE_HOLD,
+  RELEASE_SESSION_TIER_HOLDS,
   RESERVE_TICKETS,
 } from './inventory.sql.js';
 
@@ -27,11 +29,16 @@ export class InventoryRepository {
     this.pool = db.$client;
   }
 
-  /** The hold, or null when the tier has fewer than `qty` left; then nothing is written. */
+  /**
+   * The hold, replacing this session's active hold on the tier, or null when the tier has fewer
+   * than `qty` left once that hold is back; then nothing is written and the old hold stays.
+   */
   async reserve(tierId: string, qty: number, sessionId: string): Promise<HoldRecord | null> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query(LOCK_SESSION_TIER, [tierId, sessionId]);
+      await client.query(RELEASE_SESSION_TIER_HOLDS, [tierId, sessionId]);
       const reserved = await client.query(RESERVE_TICKETS, [tierId, qty]);
       if (reserved.rowCount === 0) {
         await client.query('ROLLBACK');

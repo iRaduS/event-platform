@@ -4,14 +4,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HoldExpiryJob } from '../src/holds/hold-expiry.job.js';
 import {
   activeHeldTickets,
+  activeHolds,
   ageHold,
   available,
   holdStatus,
   setStock,
 } from './support/inventory.js';
-import { startTestApp, type TestApp } from './support/test-app.js';
+import { startTestApp, type TestApp, type Visitor } from './support/test-app.js';
 
 const TIER = 'rock-days-2027-vip';
+const OTHER_TIER = 'rock-days-2027-acces-general';
 const DROP_TIER = 'nebula-x-2027-ultra-vip';
 const HOLD_SECONDS = 10 * 60;
 
@@ -104,8 +106,8 @@ describe('POST /api/holds and the hold lifecycle', () => {
 
   it('expires overdue holds and returns their tickets exactly once', async () => {
     await setStock(t.db, TIER, 6);
+    const overdue = [await hold(randomUUID(), TIER, 2), await hold(randomUUID(), TIER, 1)];
     const session = randomUUID();
-    const overdue = [await hold(session, TIER, 2), await hold(session, TIER, 1)];
     const fresh = await hold(session, TIER, 1);
     for (const { holdId } of overdue) await ageHold(t.db, holdId, HOLD_SECONDS + 1);
     expect(await available(t.db, TIER)).toBe(2);
@@ -119,6 +121,54 @@ describe('POST /api/holds and the hold lifecycle', () => {
     for (const { holdId } of overdue) expect(await holdStatus(t.db, holdId)).toBe('expired');
     const late = await t.visitor(session).post(`/api/holds/${fresh.holdId}/extend`).expect(200);
     expect(holdSchema.parse(late.body).extended).toBe(true);
+  });
+
+  it('replaces a session’s hold on the same tier, returning its tickets before taking new ones', async () => {
+    await setStock(t.db, TIER, 5);
+    const session = randomUUID();
+    const first = await hold(session, TIER, 2);
+    expect(await available(t.db, TIER)).toBe(3);
+    const second = await hold(session, TIER, 4);
+    expect(await holdStatus(t.db, first.holdId)).toBe('released');
+    expect(await available(t.db, TIER)).toBe(1);
+    expect(await activeHolds(t.db, session, TIER)).toBe(1);
+
+    // Too many even with its own tickets back: refused, and the hold it has stays.
+    await hold(randomUUID(), TIER, 1);
+    const refused = await t.visitor(session).post('/api/holds').send({ tierId: TIER, qty: 5 });
+    expect([refused.status, errorCode(refused.body)]).toEqual([409, 'sold_out']);
+    expect(await holdStatus(t.db, second.holdId)).toBe('active');
+    expect(await available(t.db, TIER)).toBe(0);
+  });
+
+  it('lets one session hold different tiers at once', async () => {
+    await setStock(t.db, TIER, 5);
+    await setStock(t.db, OTHER_TIER, 5);
+    const session = randomUUID();
+    const vip = await hold(session, TIER, 2);
+    const general = await hold(session, OTHER_TIER, 3);
+    expect(await holdStatus(t.db, vip.holdId)).toBe('active');
+    expect(await holdStatus(t.db, general.holdId)).toBe('active');
+    expect([await available(t.db, TIER), await available(t.db, OTHER_TIER)]).toEqual([3, 2]);
+  });
+
+  it('keeps one active hold per session under a burst of parallel holds, never overselling', async () => {
+    await setStock(t.db, TIER, 6);
+    const session = randomUUID();
+    const send = (visitor: Visitor, qty: number) =>
+      visitor.post('/api/holds').send({ tierId: TIER, qty });
+    const responses = await Promise.all([
+      ...Array.from({ length: 8 }, () => send(t.visitor(session), 2)),
+      ...Array.from({ length: 4 }, () => send(t.visitor(), 1)),
+    ]);
+    // Each of the session's holds replaced the one before it; the others fit beside the last.
+    expect(responses.map((r) => r.status)).toEqual(Array(12).fill(201));
+    const holds = responses.map((r) => holdSchema.parse(r.body));
+    const statuses = await Promise.all(holds.map(({ holdId }) => holdStatus(t.db, holdId)));
+    const stillHeld = holds.filter((_, i) => statuses[i] === 'active');
+    expect(stillHeld.reduce((sum, { qty }) => sum + qty, 0)).toBe(6);
+    expect(await activeHolds(t.db, session, TIER)).toBe(1);
+    expect(await available(t.db, TIER)).toBe(0);
   });
 
   it('admits a drop tier only with this session’s fresh drop token, and blocks the honeypot', async () => {
