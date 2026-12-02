@@ -323,3 +323,42 @@ Faci:
 - Verifici mărimea arhivei față de limita paginii de submit. Dacă video-ul nu încape, pui un link în README.
 
 Gata când: arhiva pornește dintr-un folder curat, fără `.env`, în mod demo.
+
+## S17 · Întărire după review · 2 h
+
+Adăugat pe 2 decembrie, după review-ul final.
+
+Faci:
+- Rezervarea la reîncărcare: același tier și aceeași cantitate întorc rezervarea activă, cu termenul ei.
+- Antete de securitate și CSP; cheia `ORGANIZER_KEY` și plafonul de evenimente pentru Studio.
+- Plata simulată: autorizare, revendicarea rezervării, apoi încasare; altfel anulare.
+- `API_BIND` pentru portul publicat; imagini de bază fixate prin digest.
+
+Gata când: o reîncărcare la checkout păstrează cronometrul, iar fluxul principal n-are erori în consolă cu CSP activ.
+
+Taie: digesturile, apoi `read_only` pe containere.
+
+## S18 · Redis și bugetul lui Nova · 3 h
+
+Faci:
+- Containerul `redis` și un port de stocare cu două implementări: Redis și memorie (fără `REDIS_URL`).
+- Pe el: contoarele de rate limit, bugetul lui Nova (pe IP și zilnic), steagul „epuizat” de 2 secunde și
+  marcajul rezervării, cache scurt pentru catalog și vreme, contoarele din Drop Lab, secretul tokenurilor de drop.
+- `GET /health` raportează și `redis`.
+
+Gata când: `make drop-test` dă tot `OK 100/5000, oversold 0`; cu Redis oprit, catalogul și rezervările merg, iar
+Nova răspunde scriptat.
+
+Taie: cache-ul de vreme în Redis, apoi contoarele din Drop Lab.
+
+## S19 · Scalare, test de încărcare, deploy · 2 h
+
+Faci:
+- `docker-compose.scale.yml`: proxy în față, trei instanțe `api`, același Redis și același Postgres.
+- `make load-test`: 10.000 de vizitatori simultan, navigare și un drop, cu rezultatul real în README.
+- `DEPLOY.md`: pașii pentru un VM cu HTTPS, cu aceeași topologie.
+
+Gata când: testul de încărcare trece fără bilete vândute în plus și fără 5xx, iar documentația spune ce a măsurat
+și ce nu. După S19 se repetă S16.
+
+Taie: HTTPS automat (rămâne HTTP în spatele unui proxy descris în `DEPLOY.md`).

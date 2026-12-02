@@ -41,11 +41,12 @@ Un parcurs de la curios la client, pe o platformă white-label:
 
 ## Arhitectură
 
-Trei containere, o singură comandă. Doar `api` e expus în afară.
+Patru containere, o singură comandă. Doar `api` e expus în afară.
 
 | Serviciu | Tehnologie | Port | Rol |
 | --- | --- | --- | --- |
 | `db` | PostgreSQL 16 | intern | sursa de adevăr: catalog, inventar, comenzi, profiluri |
+| `redis` | Redis | intern, 6379 | stare comună între instanțele `api`: contoare, bugete, cache, steagul „epuizat” |
 | `ml` | Python, FastAPI, scikit-learn, numpy | intern, 8000 | recomandări: vectori, re-ranker, explicații |
 | `api` | NestJS; servește și build-ul Vite | 3000 | tot ce vede browserul: REST, SSE, fișiere statice |
 
@@ -65,7 +66,7 @@ REST, toate sub `/api`:
 
 | Rută | Ce face |
 | --- | --- |
-| `GET /health` | starea `db` și `ml` |
+| `GET /health` | starea `db`, `ml` și `redis` |
 | `GET /events`, `GET /events/:id` | catalog, cu tier-uri, preț total și tema evenimentului |
 | `POST /profile` | salvează răspunsurile din quiz pentru sesiune |
 | `POST /interactions` | like, skip, click, save |
@@ -73,7 +74,7 @@ REST, toate sub `/api`:
 | `POST /agent/stream` | SSE cu pașii și acțiunile lui Nova |
 | `POST /agent/speech` | vocea lui Nova: proxy spre ElevenLabs, audio în flux; 204 fără cheie |
 | `GET /weather?eventId=` | prognoză sau „tipic pentru perioadă”, plus planul generat din reguli |
-| `POST /holds`, `POST /holds/:id/extend`, `DELETE /holds/:id` | rezervare de 10 minute; o singură prelungire de 5 minute |
+| `POST /holds`, `POST /holds/:id/extend`, `DELETE /holds/:id` | rezervare de 10 minute; o singură prelungire de 5 minute; același tier și aceeași cantitate întorc rezervarea activă |
 | `POST /orders` | comandă din rezervare, cu antet `Idempotency-Key`; plată simulată |
 | `GET /tickets/:id` | biletul viu |
 | `GET /passport` | ștampile și nivel, calculate pe server din evenimente |
@@ -196,6 +197,29 @@ Luate de autor la S0 (1 decembrie 2026). Au aceeași greutate ca restul fișieru
   | Îmbarcare | `boarding` | `POST /orders` reușit (biletul e emis) |
 
   Nivelul: 5 ștampile → 4, cel puțin 3 → 3, cel puțin 2 → 2, altfel 1.
+
+Luate de autor pe 2 decembrie 2026, după review-ul final (pașii S17–S19 din `PLAN.md`):
+
+- **Redis, al patrulea container.** Ține starea care altfel ar sta în memoria unei singure instanțe `api`:
+  contoarele de rate limit, bugetul lui Nova, contoarele din Drop Lab, secretul tokenurilor de drop, un cache scurt
+  pentru catalog și vreme și steagul „epuizat” pe tier (2 secunde), ca cererile pierdute dintr-un drop să
+  primească 409 fără să atingă Postgres. Postgres rămâne singurul loc în care se vând bilete. Fără `REDIS_URL`
+  (teste, `pnpm dev`) aceleași porturi au implementări în memorie. Dacă Redis cade, cache-ul și steagul lasă
+  cererea să treacă spre Postgres, iar Nova trece pe traseele scriptate.
+- **Rezervarea la reîncărcare.** `POST /holds` pentru același tier și aceeași cantitate întoarce rezervarea activă
+  a sesiunii, cu termenul ei. Cu altă cantitate o înlocuiește, dar moștenește termenul și prelungirea. O
+  reîncărcare nu dă timp în plus.
+- **Bugetul lui Nova.** Cu chei: 10 mesaje pe minut pe sesiune, 30 pe minut pe IP și un plafon zilnic global
+  (`NOVA_DAILY_TURNS`, implicit 300; `NOVA_DAILY_VOICE_CLIPS`, implicit 100). Peste plafonul pe IP sau cel zilnic,
+  Nova răspunde din traseele scriptate (`done {mode:'demo'}`), vocea trece pe `speechSynthesis`, iar Studio pe
+  șablon.
+- **Scalare și deploy.** `docker-compose.scale.yml` adaugă peste fișierul de bază un proxy (singurul expus) și
+  trei instanțe `api`. E aceeași topologie pentru `make load-test` (10.000 de vizitatori simultan) și pentru
+  demo-ul public pe un VM, unde proxy-ul face și HTTPS. `docker compose up --build` rămâne comanda evaluatorului.
+- **Securitate.** Antete de securitate și CSP pe toate răspunsurile. `ORGANIZER_KEY` (opțional) închide Studio pe
+  un deploy public, iar numărul de evenimente create e plafonat. Plata simulată se autorizează, rezervarea se
+  revendică, abia apoi plata se încasează; altfel se anulează. `API_BIND` alege interfața pe care e publicat
+  portul. Imaginile de bază sunt fixate prin digest.
 
 ## Unelte pentru agenți
 
