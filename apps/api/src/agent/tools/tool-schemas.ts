@@ -24,7 +24,7 @@ export const dataToolSchemas = {
       .number()
       .positive()
       .optional()
-      .describe('Budget per person in lei, fees included'),
+      .describe('Budget per person in RON, fees included'),
   }),
   get_prices: z.object({
     eventId: idSchema,
@@ -67,7 +67,7 @@ export const uiToolSchemas = {
 export const TOOL_DESCRIPTIONS: Record<DataToolName | UiToolName, string> = {
   search_events: 'Search the catalog. Answers events with dates, tags and the entry price.',
   get_prices:
-    'Ticket tiers of one event with live availability; totals include fees, in lei at the demo rate.',
+    'Ticket tiers of one event with live availability; totals include fees, in RON at the demo rate.',
   get_weather:
     'Weather for an event: a forecast when it is close, otherwise typical for the period (say so), plus what to bring, when to arrive and alerts.',
   recommend: "Events ranked for this person's quiz profile, with the reasons.",

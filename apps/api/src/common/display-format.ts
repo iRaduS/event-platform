@@ -3,9 +3,18 @@ import { VENUE_TIME_ZONE } from './venue-time.js';
 
 const LOCALE_TAG: Record<Locale, string> = { ro: 'ro-RO', en: 'en-GB' };
 
-/** Whole lei at the demo rate, e.g. `2015 lei`; every price Nova says goes through here. */
+/** Whole RON at the demo rate, e.g. `504 RON`, as the interface shows prices. */
 export function formatRon(cents: number, locale: Locale): string {
-  return `${new Intl.NumberFormat(LOCALE_TAG[locale]).format(centsToRon(cents))} lei`;
+  return formatWholeRon(centsToRon(cents), locale);
+}
+
+/** A group total as the screen computes it: the rounded unit price times the quantity. */
+export function formatRonTimes(unitCents: number, qty: number, locale: Locale): string {
+  return formatWholeRon(centsToRon(unitCents) * qty, locale);
+}
+
+function formatWholeRon(ron: number, locale: Locale): string {
+  return `${new Intl.NumberFormat(LOCALE_TAG[locale]).format(ron)} RON`;
 }
 
 /** An event's days in venue time, e.g. `15 – 18 iulie 2027`. */

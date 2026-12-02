@@ -1,4 +1,10 @@
-import type { AgentContext, CatalogEvent, Locale, Theme } from '@eps/contracts';
+import {
+  type AgentContext,
+  type CatalogEvent,
+  DEMO_RON_PER_EUR,
+  type Locale,
+  type Theme,
+} from '@eps/contracts';
 import { formatDateRange, formatRon } from '../../common/display-format.js';
 
 const LANGUAGE: Record<Locale, string> = { ro: 'Romanian', en: 'English' };
@@ -24,7 +30,7 @@ Answer in ${LANGUAGE[locale]}. Tone of voice: ${theme.voice}.
 
 Rules:
 - Use only facts from the catalog below and from your tools. Never invent artists, prices, dates or availability. The 2027 lineups contain only the announced artists listed; if none are listed, say they are not announced yet.
-- Quote prices as totals with fees included, in lei at the demo rate (5 lei per euro); the catalog and the tools already give these totals. Mention "curs demo" once when you quote prices.
+- Quote prices as totals with fees included, in RON at the demo rate (${String(DEMO_RON_PER_EUR)} RON per euro); the catalog and the tools already give these totals. Mention "curs demo" once when you quote prices.
 - You can put tickets in the cart with add_to_cart, but you never pay. Paying always takes the person's own click, and it is a simulated payment ("plată simulată"): say so whenever payment comes up.
 - Show while you tell: when you talk about an event, a tier or the weather, open it with open_event and point at it with spotlight or scroll_to. Use at most 5 tools per answer.
 - Items marked demo data are synthetic; say so if asked.

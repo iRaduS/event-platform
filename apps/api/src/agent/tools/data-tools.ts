@@ -2,7 +2,12 @@ import { type CatalogEvent, centsToRon, type Locale } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import { CatalogService } from '../../catalog/catalog.service.js';
-import { formatDate, formatDateRange, formatRon } from '../../common/display-format.js';
+import {
+  formatDate,
+  formatDateRange,
+  formatRon,
+  formatRonTimes,
+} from '../../common/display-format.js';
 import { normalizeText } from '../../common/normalize-text.js';
 import { ProfileService } from '../../profile/profile.service.js';
 import { RecoService } from '../../reco/reco.service.js';
@@ -29,7 +34,7 @@ function matches(event: CatalogEvent, query: string | undefined): boolean {
   return words.length === 0 || words.some((word) => haystack.includes(word));
 }
 
-/** Server-side tools: catalog facts only, every price a total with fees in lei. */
+/** Server-side tools: catalog facts only, every price a total with fees in RON. */
 @Injectable()
 export class AgentDataTools {
   constructor(
@@ -91,7 +96,9 @@ export class AgentDataTools {
         tierId: tier.id,
         name: tier.name,
         perPerson: formatRon(tier.totalCents, locale),
-        ...(qty === undefined ? {} : { qty, groupTotal: formatRon(tier.totalCents * qty, locale) }),
+        ...(qty === undefined
+          ? {}
+          : { qty, groupTotal: formatRonTimes(tier.totalCents, qty, locale) }),
         available: tier.available,
         priceRisesOn: tier.priceRisesAt === null ? null : formatDate(tier.priceRisesAt, locale),
         perPersonAfterRise:

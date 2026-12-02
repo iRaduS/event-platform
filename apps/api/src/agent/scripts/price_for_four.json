@@ -34,6 +34,18 @@
       "type": "ui",
       "tool": "spotlight",
       "args": {
+        "targetId": "tier:{tierId}",
+        "text": {
+          "ro": "{tierName}: {perPerson} de persoană, {groupTotal} pentru {qty}",
+          "en": "{tierName}: {perPerson} per person, {groupTotal} for {qty}"
+        }
+      },
+      "when": ["has_tier_on_sale"]
+    },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
         "targetId": "price-ladder",
         "text": {
           "ro": "După {riseDate}, {riseTier} trece la {risePerPerson} de persoană",

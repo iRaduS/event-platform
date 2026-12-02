@@ -1,7 +1,13 @@
 import type { CatalogEvent, Locale } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import { CatalogService } from '../../catalog/catalog.service.js';
-import { formatDate, formatDateRange, formatList, formatRon } from '../../common/display-format.js';
+import {
+  formatDate,
+  formatDateRange,
+  formatList,
+  formatRon,
+  formatRonTimes,
+} from '../../common/display-format.js';
 import { ProfileService } from '../../profile/profile.service.js';
 import { RecoService } from '../../reco/reco.service.js';
 import { WeatherService } from '../../weather/weather.service.js';
@@ -72,7 +78,7 @@ export class DemoFactsBuilder {
       tierName: tier.name,
       groupSize: String(size),
       perPerson: formatRon(tier.totalCents, locale),
-      groupTotal: formatRon(tier.totalCents * size, locale),
+      groupTotal: formatRonTimes(tier.totalCents, size, locale),
       ...(budget === undefined ? {} : { budgetPerPerson: formatRon(budget, locale) }),
     });
     facts.conditions.add(budget === undefined ? 'no_budget' : 'has_budget');
@@ -88,11 +94,21 @@ export class DemoFactsBuilder {
     const line = (name: string, total: number) =>
       fillTemplate(script.fragments.tierLine?.[locale] ?? '', {
         tierName: name,
-        groupTotal: formatRon(total * qty, locale),
+        groupTotal: formatRonTimes(total, qty, locale),
         perPerson: formatRon(total, locale),
       });
     facts.vars.qty = String(qty);
     facts.vars.tierLines = event.tiers.map((tier) => line(tier.name, tier.totalCents)).join('; ');
+    const onSale = event.tiers.find((tier) => tier.available > 0);
+    if (onSale) {
+      facts.conditions.add('has_tier_on_sale');
+      Object.assign(facts.vars, {
+        tierId: onSale.id,
+        tierName: onSale.name,
+        perPerson: formatRon(onSale.totalCents, locale),
+        groupTotal: formatRonTimes(onSale.totalCents, qty, locale),
+      });
+    }
     const now = Date.now();
     const rising = event.tiers
       .filter((tier) => tier.priceRisesAt !== null && Date.parse(tier.priceRisesAt) > now)
