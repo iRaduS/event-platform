@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type { Request } from 'express';
+import { SharedStore } from '../shared-state/shared-store.js';
+import { SharedThrottlerStorage } from './shared-throttler.storage.js';
 
 const WINDOW_MS = 60_000;
 
@@ -30,19 +32,24 @@ export const StrictRateLimit = () =>
  * capacity fairly between visitors (a script that drops its cookie gets a new session, so it is
  * no bot defence), the IP one stops a single machine from flooding. The IP is the socket address
  * unless TRUST_PROXY names the proxy in front, so a spoofed X-Forwarded-For buys nothing.
+ * The counts live on the shared store, so all api instances count each visitor together.
  */
 @Module({
   imports: [
-    ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          name: 'session',
-          ttl: WINDOW_MS,
-          limit: PER_SESSION,
-          getTracker: (req: Partial<Request>) => req.sessionId ?? req.ip ?? 'unknown',
-        },
-        { name: 'ip', ttl: WINDOW_MS, limit: STRICT_PER_SESSION * FANS_PER_ADDRESS },
-      ],
+    ThrottlerModule.forRootAsync({
+      inject: [SharedStore],
+      useFactory: (store: SharedStore) => ({
+        storage: new SharedThrottlerStorage(store),
+        throttlers: [
+          {
+            name: 'session',
+            ttl: WINDOW_MS,
+            limit: PER_SESSION,
+            getTracker: (req: Partial<Request>) => req.sessionId ?? req.ip ?? 'unknown',
+          },
+          { name: 'ip', ttl: WINDOW_MS, limit: STRICT_PER_SESSION * FANS_PER_ADDRESS },
+        ],
+      }),
     }),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -48,6 +48,7 @@ export class DropsService {
       ...row,
       oversold: Math.max(0, row.heldTickets + row.soldTickets - row.capacity),
     }));
-    return { tiers, responses: this.responses.snapshot(), updatedAt: new Date().toISOString() };
+    const responses = await this.responses.snapshot();
+    return { tiers, responses, updatedAt: new Date().toISOString() };
   }
 }

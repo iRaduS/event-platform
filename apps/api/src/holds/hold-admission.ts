@@ -25,7 +25,7 @@ export class HoldAdmission {
   async admit({ sessionId, clientIp, tier, request }: HoldAttempt): Promise<void> {
     const admitted =
       !request.website &&
-      (!tier.drop || this.dropTokens.verify(request.dropToken, sessionId, tier.id)) &&
+      (!tier.drop || (await this.dropTokens.verify(request.dropToken, sessionId, tier.id))) &&
       (await this.turnstile.verify(request.turnstileToken, clientIp));
     if (!admitted) throw new ApiException('forbidden', 'This request was blocked');
   }

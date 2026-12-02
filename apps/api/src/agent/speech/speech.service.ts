@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { ElevenLabsClient, ElevenLabsError } from '@elevenlabs/elevenlabs-js';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NovaBudget } from '../../budget/nova-budget.js';
 import type { Env } from '../../config/env.schema.js';
 import { ApiException } from '../../errors/api.exception.js';
 import { SpeechCache } from './speech-cache.js';
@@ -30,7 +31,10 @@ export class SpeechService {
   private readonly voice: Voice | null;
   private readonly cache = new SpeechCache();
 
-  constructor(config: ConfigService<Env, true>) {
+  constructor(
+    config: ConfigService<Env, true>,
+    private readonly budget: NovaBudget,
+  ) {
     const apiKey = config.get('ELEVENLABS_API_KEY', { infer: true });
     const voiceId = config.get('ELEVENLABS_VOICE_ID', { infer: true });
     const model = config.get('ELEVENLABS_MODEL', { infer: true });
@@ -49,7 +53,10 @@ export class SpeechService {
     this.logger.log("Nova's voice uses ElevenLabs");
   }
 
-  /** Null when no voice is configured. Rejects with service_unavailable, never the upstream body. */
+  /**
+   * Null when no voice is configured or the day's clips are spent. Rejects with
+   * service_unavailable, never the upstream body.
+   */
   async speak(text: string, signal: AbortSignal): Promise<SpeechAudio | null> {
     if (!this.voice) return null;
     const { client, voiceId, model } = this.voice;
@@ -58,6 +65,7 @@ export class SpeechService {
       .digest('hex');
     const cached = this.cache.get(key);
     if (cached) return { kind: 'cached', audio: cached };
+    if (!(await this.budget.allowVoiceClip())) return null;
     try {
       const stream = await client.textToSpeech.stream(
         voiceId,

@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import type { Database } from '../database/database.types.js';
-import { holds } from '../database/schema/index.js';
+import { holds, ticketTiers } from '../database/schema/index.js';
 import type { HoldRecord } from './hold.mapper.js';
 import type { HoldState } from './hold-state.js';
 
@@ -53,5 +53,13 @@ export class HoldsRepository {
       .from(holds)
       .where(and(eq(holds.id, holdId), eq(holds.sessionId, sessionId)));
     return hold;
+  }
+
+  async available(tierId: string): Promise<number | undefined> {
+    const [tier] = await this.db
+      .select({ available: ticketTiers.available })
+      .from(ticketTiers)
+      .where(eq(ticketTiers.id, tierId));
+    return tier?.available;
   }
 }

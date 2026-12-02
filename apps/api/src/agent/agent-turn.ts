@@ -3,6 +3,8 @@ import type { AgentStreamEvent, AgentStreamRequest, UiToolCall } from '@eps/cont
 /** One question to Nova and the stream its answer goes to. */
 export interface AgentTurn {
   sessionId: string;
+  /** Nova's per-IP budget counts on it. */
+  clientIp: string | undefined;
   request: AgentStreamRequest;
   /** Aborts when the client disconnects. */
   signal: AbortSignal;

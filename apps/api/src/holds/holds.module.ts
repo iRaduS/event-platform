@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DropsModule } from '../drops/drops.module.js';
 import { PassportEventsModule } from '../passport-events/passport-events.module.js';
+import { DropGate } from './drop-gate.js';
 import { HoldAdmission } from './hold-admission.js';
 import { HoldExpiryJob } from './hold-expiry.job.js';
 import { HoldsController } from './holds.controller.js';
@@ -17,6 +18,7 @@ import { TurnstileVerifier } from './turnstile.verifier.js';
     InventoryRepository,
     TurnstileVerifier,
     HoldAdmission,
+    DropGate,
     HoldsService,
     HoldExpiryJob,
   ],

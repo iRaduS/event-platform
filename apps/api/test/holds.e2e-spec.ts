@@ -184,17 +184,69 @@ describe('POST /api/holds and the hold lifecycle', () => {
     const send = (visitor: Visitor, qty: number) =>
       visitor.post('/api/holds').send({ tierId: TIER, qty });
     const responses = await Promise.all([
-      ...Array.from({ length: 8 }, () => send(t.visitor(session), 2)),
+      ...Array.from({ length: 8 }, (_, i) => send(t.visitor(session), 1 + (i % 2))),
       ...Array.from({ length: 4 }, () => send(t.visitor(), 1)),
     ]);
-    // Each of the session's holds replaced the one before it; the others fit beside the last.
+    // The session's holds ran one at a time, each reusing or replacing the one before it; the
+    // others fit beside the last.
     expect(responses.map((r) => r.status)).toEqual(Array(12).fill(201));
     const created = responses.map((r) => holdSchema.parse(r.body));
-    const statuses = await Promise.all(created.map(({ holdId }) => holdStatus(t.db, holdId)));
-    const stillHeld = created.filter((_, i) => statuses[i] === 'active');
-    expect(stillHeld.reduce((sum, { qty }) => sum + qty, 0)).toBe(6);
+    const unique = [...new Map(created.map((h) => [h.holdId, h])).values()];
+    const statuses = await Promise.all(unique.map(({ holdId }) => holdStatus(t.db, holdId)));
+    const stillHeld = unique.filter((_, i) => statuses[i] === 'active');
+    expect(stillHeld).toHaveLength(5);
     expect(await activeHolds(t.db, session, TIER)).toBe(1);
-    expect(await available(t.db, TIER)).toBe(0);
+    const heldTickets = stillHeld.reduce((sum, { qty }) => sum + qty, 0);
+    expect(heldTickets + (await available(t.db, TIER))).toBe(6);
+  });
+
+  it('gives a repeated hold back unchanged, deadline included, moving no stock', async () => {
+    await setStock(t.db, TIER, 5);
+    const session = randomUUID();
+    const first = await hold(session, TIER, 2);
+    const again = await hold(session, TIER, 2);
+    expect(again).toMatchObject({
+      holdId: first.holdId,
+      expiresAt: first.expiresAt,
+      extended: false,
+      qty: 2,
+    });
+    expect(Date.parse(again.serverNow ?? '')).toBeGreaterThanOrEqual(
+      Date.parse(first.serverNow ?? ''),
+    );
+    expect(await available(t.db, TIER)).toBe(3);
+    expect(await activeHolds(t.db, session, TIER)).toBe(1);
+  });
+
+  it('keeps the deadline and the extension when the quantity changes', async () => {
+    await setStock(t.db, TIER, 6);
+    const session = randomUUID();
+    const first = await hold(session, TIER, 2);
+    const extendedAt = await t.visitor(session).post(`/api/holds/${first.holdId}/extend`);
+    const { expiresAt } = holdSchema.parse(extendedAt.body);
+    const more = await hold(session, TIER, 3);
+    expect(more.holdId).not.toBe(first.holdId);
+    expect(more).toMatchObject({ expiresAt, extended: true, qty: 3 });
+    expect(await holdStatus(t.db, first.holdId)).toBe('released');
+    const fewer = await hold(session, TIER, 1);
+    expect(fewer).toMatchObject({ expiresAt, extended: true, qty: 1 });
+    expect(await available(t.db, TIER)).toBe(5);
+    await t.visitor(session).post(`/api/holds/${fewer.holdId}/extend`).expect(409);
+  });
+
+  it('starts a fresh ten minutes when the session’s hold is overdue but not yet swept', async () => {
+    await setStock(t.db, TIER, 5);
+    const session = randomUUID();
+    const first = await hold(session, TIER, 2);
+    await ageHold(t.db, first.holdId, HOLD_SECONDS + 1);
+    const fresh = await hold(session, TIER, 2);
+    expect(fresh.holdId).not.toBe(first.holdId);
+    expect(fresh.extended).toBe(false);
+    expect(Date.parse(fresh.expiresAt) - Date.parse(fresh.serverNow ?? '')).toBe(
+      HOLD_SECONDS * 1000,
+    );
+    expect(await holdStatus(t.db, first.holdId)).toBe('released');
+    expect(await available(t.db, TIER)).toBe(3);
   });
 
   it('admits a drop tier only with this session’s fresh drop token, and blocks the honeypot', async () => {

@@ -10,6 +10,7 @@ import {
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { z } from 'zod';
+import { NovaBudget } from '../budget/nova-budget.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { slugify } from '../common/slug.js';
 import type { Env } from '../config/env.schema.js';
@@ -56,6 +57,7 @@ export class OrganizerService implements OnModuleInit {
     private readonly catalog: CatalogService,
     private readonly repository: OrganizerRepository,
     private readonly mlItems: MlItemsSync,
+    private readonly budget: NovaBudget,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -105,7 +107,9 @@ export class OrganizerService implements OnModuleInit {
   /** Through the LLM port when configured; the template when not, or when it fails. */
   private async draft(request: OrganizerEventCreateRequest, locale: Locale) {
     const template = templateDraft(request, locale);
-    if (!this.llm) return { draft: template, mode: 'demo' as const };
+    if (!this.llm || !(await this.budget.allowStudioDraft())) {
+      return { draft: template, mode: 'demo' as const };
+    }
     try {
       const signal = AbortSignal.timeout(LLM_TIMEOUT_MS);
       const generated = await llmDraft(this.llm, request, locale, signal);
