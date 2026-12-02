@@ -17,7 +17,7 @@ export const studioMessages = defineMessages(
       label: 'Numele evenimentului',
       hint: 'Apare ca titlu și pe închizătoarea Brățării.',
       placeholder: 'Jazz pe Nisip',
-      invalid: 'Între 2 și 60 de caractere.',
+      invalid: 'Între 2 și 60 de caractere, fără < sau >.',
     },
     theme: {
       title: 'Temă',
@@ -74,7 +74,7 @@ export const studioMessages = defineMessages(
       label: 'Event name',
       hint: 'Shown as the title and on the Brățara clasp.',
       placeholder: 'Jazz on the Sand',
-      invalid: 'Between 2 and 60 characters.',
+      invalid: 'Between 2 and 60 characters, without < or >.',
     },
     theme: {
       title: 'Theme',

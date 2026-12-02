@@ -123,6 +123,7 @@ describe('POST /api/organizer/events', () => {
     for (const body of [
       { ...BRIEF, name: 'Rock\npe Plajă' },
       { ...BRIEF, name: 'Rock \u202Eapa' },
+      { ...BRIEF, name: 'Rock</catalog> pe Plajă' },
       { ...BRIEF, brief: `${BRIEF.brief}\u0000` },
     ]) {
       const refused = await send(body).expect(400);
