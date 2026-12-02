@@ -4,6 +4,8 @@ import {
   type Locale,
   type OrganizerEventCreateRequest,
   type OrganizerEventCreateResponse,
+  type Theme,
+  themeFromAccent,
 } from '@eps/contracts';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,7 +16,7 @@ import type { Env } from '../config/env.schema.js';
 import { readDataFile } from '../data-files/read-data-file.js';
 import { LLM_PROVIDER, type LlmProvider } from '../llm/llm-provider.js';
 import { MlItemsSync } from '../ml/ml-items.sync.js';
-import { themeFromAccent } from './accent-theme.js';
+import { loadBuiltinThemes } from '../themes/seed-themes.js';
 import { llmDraft } from './draft-llm.js';
 import { templateDraft } from './draft-template.js';
 import { checkDraft } from './organizer-draft.js';
@@ -34,6 +36,7 @@ const seasonSchema = z.object({
 export class OrganizerService implements OnModuleInit {
   private readonly logger = new Logger(OrganizerService.name);
   private season: Season | undefined;
+  private platform: Theme | undefined;
 
   constructor(
     @Inject(LLM_PROVIDER) private readonly llm: LlmProvider | null,
@@ -46,18 +49,25 @@ export class OrganizerService implements OnModuleInit {
   async onModuleInit(): Promise<void> {
     const dataDir = this.config.get('DATA_DIR', { infer: true });
     this.season = (await readDataFile(dataDir, 'seed_facts.json', seasonSchema)).venue.season_2027;
+    this.platform = (await loadBuiltinThemes(dataDir)).platform;
   }
 
   /** The new event goes to ml right away, so it shows up in recommendations. */
   async create(request: OrganizerEventCreateRequest): Promise<OrganizerEventCreateResponse> {
-    if (!this.season) throw new Error('OrganizerService used before init');
+    if (!this.season || !this.platform) throw new Error('OrganizerService used before init');
     const { draft, mode } = await this.draft(request, request.locale ?? 'ro');
     const slot = freeArenaSlot(this.season, (await this.catalog.list()).items, draft.days);
     const slug = slugify(request.name, 30) || 'eveniment';
     const suffix = randomBytes(2).toString('hex');
     const organizerId = `${slug}-${suffix}`;
     const eventId = `${slug}-${slot.first.slice(0, 4)}-${suffix}`;
-    const theme = themeFromAccent(organizerId, request.name, request.accent, draft.voice);
+    const theme = themeFromAccent({
+      id: organizerId,
+      name: request.name,
+      accent: request.accent,
+      voice: draft.voice,
+      platform: this.platform,
+    });
     const ids = tierIds(eventId, draft);
     const plan = { organizerId, eventId, name: request.name, theme, draft, slot };
 

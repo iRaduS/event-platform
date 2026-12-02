@@ -14,11 +14,7 @@ export function useCreateEvent() {
 
   return useMutation({
     mutationFn: (body: OrganizerEventCreateRequest) =>
-      sendJson(
-        path,
-        { method: 'POST', body, headers: { 'Accept-Language': locale } },
-        response,
-      ),
+      sendJson(path, { method: 'POST', body, headers: { 'Accept-Language': locale } }, response),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['events'] });
       void queryClient.invalidateQueries({ queryKey: ['reco'] });

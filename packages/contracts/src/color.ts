@@ -21,16 +21,15 @@ export function luminance(color: string): number {
 
 /** WCAG contrast ratio between two #rrggbb colours, from 1 to 21. */
 export function contrastRatio(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+  const [light = 0, dark = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
 }
-
-const BLACK = '#000000';
-const WHITE = '#FFFFFF';
 
 /** Black or white, whichever reads better on `background`, with its contrast ratio. */
 export function readableOn(background: string): { color: string; ratio: number } {
-  const onBlack = contrastRatio(background, BLACK);
-  const onWhite = contrastRatio(background, WHITE);
-  return onBlack >= onWhite ? { color: BLACK, ratio: onBlack } : { color: WHITE, ratio: onWhite };
+  const onBlack = contrastRatio(background, '#000000');
+  const onWhite = contrastRatio(background, '#FFFFFF');
+  return onBlack >= onWhite
+    ? { color: '#000000', ratio: onBlack }
+    : { color: '#FFFFFF', ratio: onWhite };
 }

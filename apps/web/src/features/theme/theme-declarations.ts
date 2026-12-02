@@ -1,5 +1,4 @@
-import type { Theme } from '@eps/contracts';
-import { luminance } from './contrast';
+import { luminance, type Theme } from '@eps/contracts';
 
 const UI_FALLBACK = 'system-ui, sans-serif';
 const DISPLAY_FALLBACK = 'Impact, system-ui, sans-serif';

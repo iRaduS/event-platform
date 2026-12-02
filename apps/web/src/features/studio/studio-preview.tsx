@@ -38,7 +38,10 @@ export function StudioPreview({ name }: { name: string }) {
               openLabel=""
             />
           </div>
-          <div className="relative h-[170px] overflow-hidden rounded-card" style={{ background: IMAGE }}>
+          <div
+            className="relative h-[170px] overflow-hidden rounded-card"
+            style={{ background: IMAGE }}
+          >
             <span className="absolute bottom-2.5 left-3 font-mono text-[10px] text-fg-2">
               {m.image}
             </span>
