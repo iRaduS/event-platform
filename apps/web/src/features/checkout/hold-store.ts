@@ -65,10 +65,14 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
         clockOffsetMs: clockOffsetOf(created),
       });
     } catch (error) {
-      // A refused quantity leaves the old hold standing on the server: give its seats back.
-      if (replaced && sameTier) void releaseHold(replaced.holdId).catch(() => undefined);
-      if (!sameLine(get().line, line)) return;
       const failure = errorCodeOf(error);
+      // A sold-out quantity leaves the old hold standing for a quantity the buyer no longer wants:
+      // give its seats back. After any other failure (a 429, the network) the seats stay the
+      // buyer's, and "Rezervă din nou" replaces that hold on the server, keeping its deadline.
+      if (replaced && sameTier && failure === 'sold_out') {
+        void releaseHold(replaced.holdId).catch(() => undefined);
+      }
+      if (!sameLine(get().line, line)) return;
       set({ status: failure === 'sold_out' ? 'sold_out' : 'error', failure });
     }
   },
