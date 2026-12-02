@@ -35,18 +35,22 @@
 		# A request that cannot reach an instance (restarting, crashed) is tried on another.
 		lb_try_duration 5s
 		lb_try_interval 250ms
-		# Out of rotation after three failed checks in a row (or five failed connections in 10 s),
-		# not after one slow answer: a busy instance is still better than none.
+		# Out of rotation after three failed checks in a row, not after one slow answer: a busy
+		# instance is better than none. No passive checks: under the load test they counted
+		# overload as failure, took every instance out and turned a slow drop into 503s.
 		health_uri /api/health
-		health_interval 5s
-		health_timeout 3s
+		health_interval 10s
+		health_timeout 5s
 		health_fails 3
-		fail_duration 10s
-		max_fails 5
 		flush_interval -1
 		transport http {
 			# Below the api's keep-alive timeout, so Caddy never reuses a connection the api closes.
 			keepalive 60s
+			# A bounded, reused pool per instance: excess requests wait here instead of in the api's
+			# database pool (where they time out after 10 s), and Caddy does not dial and resolve
+			# thousands of new connections at once (Docker's DNS timed out under the load test).
+			max_conns_per_host 128
+			keepalive_idle_conns_per_host 128
 		}
 	}
 }
