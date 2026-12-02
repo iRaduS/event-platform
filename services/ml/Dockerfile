@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root. The build regenerates the synthetic data from the seed, validates it
 # and trains the recommender, so the container downloads and trains nothing at runtime. No torch.
-FROM python:3.15-slim
+# Pinned by the multi-platform index digest: the same image on amd64 and arm64.
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

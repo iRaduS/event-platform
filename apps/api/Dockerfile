@@ -2,7 +2,8 @@
 # Build context: the repository root. Builds contracts, web and api, then ships only
 # the api's production dependencies and the built web app on a slim runtime.
 
-FROM node:26-alpine AS base
+# Pinned by the multi-platform index digest: the same image on amd64 and arm64.
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS base
 # npm 12 blocks install scripts by default; pnpm's links its native binary.
 RUN npm install --global --allow-scripts=pnpm pnpm@12.25.1
 WORKDIR /repo
@@ -30,14 +31,16 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
     pnpm --filter @eps/api deploy --prod --store-dir /pnpm-store /out \
  && cp -R apps/web/dist /out/public
 
-FROM node:26-alpine AS runtime
+FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
     WEB_DIST_DIR=/app/public \
     DATA_DIR=/app/data
 WORKDIR /app
-COPY --from=build --chown=node:node /out ./
-COPY --from=build --chown=node:node /repo/data ./data
+# Owned by root, so the app cannot rewrite its own code or data; npm is not needed to run it.
+COPY --from=build /out ./
+COPY --from=build /repo/data ./data
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 USER node
 EXPOSE 3000
 CMD ["node", "dist/main.js"]
