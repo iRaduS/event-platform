@@ -20,7 +20,7 @@ export function WeatherStrip({ days, selected, onSelect }: WeatherStripProps) {
     <div
       role="group"
       aria-label={m.days}
-      className="grid auto-cols-[minmax(64px,1fr)] grid-flow-col gap-1.5 overflow-x-auto pb-0.5"
+      className="-m-1.5 grid auto-cols-[minmax(64px,1fr)] grid-flow-col gap-1.5 overflow-x-auto p-1.5"
     >
       {days.map((day, i) => {
         const on = i === selected;

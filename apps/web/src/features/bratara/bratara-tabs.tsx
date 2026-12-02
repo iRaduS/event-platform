@@ -12,7 +12,7 @@ import { useBrataraStore } from './store';
 import { TicketTab } from './ticket-tab';
 
 const TRIGGER =
-  'min-h-10 rounded-full text-sm font-bold text-fg data-active:bg-accent data-active:text-on-accent group-data-[variant=default]/tabs-list:data-active:shadow-none';
+  'min-h-11 rounded-full text-sm font-bold text-fg data-active:bg-accent data-active:text-on-accent data-active:hover:text-on-accent group-data-[variant=default]/tabs-list:data-active:shadow-none';
 
 function isTab(value: string): value is BrataraTab {
   return value === 'nova' || value === 'passport' || value === 'ticket';
@@ -55,7 +55,7 @@ export function BrataraTabs({ viewport }: { viewport: Viewport }) {
         <NovaTab />
       </TabsContent>
       <TabsContent value="passport" className="min-h-0 overflow-y-auto overscroll-contain p-[18px]">
-        <PassportTab passport={passport} />
+        <PassportTab />
       </TabsContent>
       <TabsContent
         value="ticket"

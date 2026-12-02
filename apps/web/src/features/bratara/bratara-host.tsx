@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useSpokenAnnouncements } from '@/features/a11y/use-spoken-announcements';
 import { useMessages } from '@/features/i18n/use-messages';
 import { passportMessages } from '@/features/passport/messages';
@@ -8,14 +8,20 @@ import { ticketMessages } from '@/features/ticket/messages';
 import { useLatestPurchase } from '@/features/ticket/purchase-store';
 import { useMediaQuery } from '@/shared/use-media-query';
 import { BrataraBand } from './bratara-band';
-import { BrataraPanel } from './bratara-panel';
-import { BrataraSheet } from './bratara-sheet';
 import { BRATARA_LAYOUT_ID, BRATARA_OPEN_ID, LAPTOP_QUERY } from './layout';
 import { brataraMessages } from './messages';
 import { type BrataraMode, selectCurrentActivity, useBrataraStore } from './store';
 import { useBandContent } from './use-band-content';
 import { useBrataraHotkey, useDismissAfterVisible } from './use-bratara-effects';
 import { usePassportRewards } from './use-passport-rewards';
+
+/** The expanded view (tabs, Nova's chat, voice, the drawer) loads on the first open, not with `/`. */
+const BrataraPanel = lazy(() =>
+  import('./bratara-panel').then((m) => ({ default: m.BrataraPanel })),
+);
+const BrataraSheet = lazy(() =>
+  import('./bratara-sheet').then((m) => ({ default: m.BrataraSheet })),
+);
 
 /** The live Brățara: connects the band and its expanded view to the store and the passport. */
 export function BrataraHost({ mode }: { mode: BrataraMode }) {
@@ -32,6 +38,9 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
   const cart = useBrataraStore((s) => s.cartCount);
   const activity = useBrataraStore(selectCurrentActivity);
   const { content, announcement } = useBandContent(activity);
+  const expanded = useBrataraStore((s) => s.expanded);
+  const [opened, setOpened] = useState(expanded);
+  if (expanded && !opened) setOpened(true);
 
   useEffect(() => {
     setMode(mode);
@@ -68,7 +77,11 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
           else toggle();
         }}
       />
-      {viewport === 'laptop' ? <BrataraPanel /> : <BrataraSheet />}
+      {opened && (
+        <Suspense fallback={null}>
+          {viewport === 'laptop' ? <BrataraPanel /> : <BrataraSheet />}
+        </Suspense>
+      )}
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
       </p>

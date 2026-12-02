@@ -24,8 +24,6 @@ export const passportPageMessages = defineMessages(
     unlocked: 'deblocat',
     locked: 'blocat',
     loading: 'Se încarcă Pașaportul…',
-    error: 'Pașaportul nu s-a încărcat.',
-    retry: 'Încearcă din nou',
   },
   {
     eyebrow: (brand: string) => `${brand} · Passport`,
@@ -50,7 +48,5 @@ export const passportPageMessages = defineMessages(
     unlocked: 'unlocked',
     locked: 'locked',
     loading: 'Loading your Passport…',
-    error: 'Your Passport did not load.',
-    retry: 'Try again',
   },
 );

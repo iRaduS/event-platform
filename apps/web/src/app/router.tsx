@@ -1,16 +1,16 @@
 import { createBrowserRouter } from 'react-router';
 import { DISCOVERY_THEME_ID } from '@/features/theme/builtin-themes';
-import { EventPage } from '@/features/event/event-page';
 import { PortalPage } from '@/features/portal/portal-page';
 import { QuizPage } from '@/features/quiz/quiz-page';
-import { UniversePage } from '@/features/universe/universe-page';
 import {
   BrataraLabPage,
   CheckoutPage,
   DropLabPage,
+  EventPage,
   PassportPage,
   StudioPage,
   TicketPage,
+  UniversePage,
 } from './lazy-pages';
 import { PlaceholderPage } from './placeholder-page';
 import { RootLayout } from './root-layout';

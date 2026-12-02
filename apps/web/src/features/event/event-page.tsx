@@ -1,9 +1,12 @@
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEvent } from '@/features/catalog/use-events';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useScreenTheme } from '@/features/theme/theme-store';
 import { WeatherSection } from '@/features/weather/weather-section';
+import { isNotFound } from '@/shared/api/client';
+import { ErrorState } from '@/shared/states/error-state';
 import { CartBar } from './cart-bar';
 import { EventHeading } from './event-heading';
 import { EventHero } from './event-hero';
@@ -17,20 +20,37 @@ const COLUMNS = 'mx-auto w-full max-w-[1200px] px-5 md:px-16';
 export function EventPage() {
   const { id = '' } = useParams();
   const m = useMessages(eventMessages);
-  const { data: event, isPending } = useEvent(id);
+  const { data: event, isPending, error, refetch } = useEvent(id);
   useScreenTheme(event?.theme);
 
   if (!event) {
-    return isPending ? (
-      <div aria-busy="true" aria-label={m.loading} className="flex flex-col gap-5">
-        <Skeleton className="h-[clamp(240px,32vw,420px)] rounded-none" />
-        <div className={`${COLUMNS} flex flex-col gap-3`}>
-          <Skeleton className="h-11 w-3/4" />
-          <Skeleton className="h-28" />
+    if (isPending) {
+      return (
+        <div aria-busy="true" aria-label={m.loading} className="flex flex-col gap-5">
+          <Skeleton className="h-[clamp(240px,32vw,420px)] rounded-none" />
+          <div className={`${COLUMNS} flex flex-col gap-3`}>
+            <Skeleton className="h-11 w-3/4" />
+            <Skeleton className="h-28" />
+          </div>
         </div>
+      );
+    }
+    if (!isNotFound(error)) {
+      return (
+        <ErrorState
+          message={m.error}
+          onRetry={() => void refetch()}
+          className={`${COLUMNS} py-12`}
+        />
+      );
+    }
+    return (
+      <div className={`${COLUMNS} flex flex-col items-start gap-4 py-12`}>
+        <p className="text-lg">{m.notFound}</p>
+        <Button variant="secondary" size="sm" asChild>
+          <Link to="/universe">{m.back}</Link>
+        </Button>
       </div>
-    ) : (
-      <p className={`${COLUMNS} py-12 text-lg`}>{m.notFound}</p>
     );
   }
 

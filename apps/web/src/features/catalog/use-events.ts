@@ -1,6 +1,6 @@
 import { apiRoutes } from '@eps/contracts';
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { getJson, pathWith } from '@/shared/api/client';
+import { getJson, pathWith, retryUnlessNotFound } from '@/shared/api/client';
 
 const CATALOG_STALE_MS = 5 * 60_000;
 
@@ -21,5 +21,6 @@ export function useEvent(id: string) {
     queryKey: ['events', id],
     queryFn: ({ signal }) => getJson(pathWith(path, { id }), response, signal),
     staleTime: CATALOG_STALE_MS,
+    retry: retryUnlessNotFound,
   });
 }

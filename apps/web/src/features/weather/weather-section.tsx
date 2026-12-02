@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useMessages } from '@/features/i18n/use-messages';
 import { novaTarget } from '@/shared/nova-target';
 import { scrollIntoViewGently } from '@/shared/scroll-into-view';
+import { ErrorState } from '@/shared/states/error-state';
 import { BringList } from './bring-list';
 import { DayCard } from './day-card';
 import { weatherMessages } from './messages';
@@ -21,7 +22,7 @@ const SECTION_ID = AGENT_STATIC_TARGETS.weatherPlan;
 /** "Plan după vreme" on the event page: the days, one day in detail, alerts, what to bring. */
 export function WeatherSection({ eventId }: { eventId: string }) {
   const m = useMessages(weatherMessages);
-  const { data, isPending } = useWeather(eventId);
+  const { data, isPending, refetch } = useWeather(eventId);
   const [selected, setSelected] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const { hash } = useLocation();
@@ -39,7 +40,7 @@ export function WeatherSection({ eventId }: { eventId: string }) {
       id={SECTION_ID}
       {...novaTarget(SECTION_ID)}
       aria-busy={isPending}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-surface-2 p-4 md:p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface-2 p-4 md:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <h2 className="type-display type-h3">{m.title}</h2>
@@ -50,7 +51,7 @@ export function WeatherSection({ eventId }: { eventId: string }) {
         )}
       </div>
       {isPending && <Skeleton aria-label={m.loading} className="h-40" />}
-      {!isPending && !data && <p className="text-sm text-fg-2">{m.unavailable}</p>}
+      {!isPending && !data && <ErrorState message={m.unavailable} onRetry={() => void refetch()} />}
       {data && (
         <>
           <p className="text-[13px] leading-[1.45] text-fg-2">{m.note[data.kind]}</p>

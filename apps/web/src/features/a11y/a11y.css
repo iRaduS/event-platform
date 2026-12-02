@@ -1,0 +1,18 @@
+/*
+ * "Mod accesibil" (`<html data-a11y="on">`), after design/project/eps-tokens.css: stronger
+ * secondary text and hairlines (every theme writes its scheme's values), and no motion at all.
+ */
+[data-a11y='on'][data-theme],
+[data-a11y='on'] [data-theme] {
+  --text-2: var(--a11y-text-2);
+  --text-3: var(--a11y-text-3);
+  --line: var(--a11y-line);
+}
+
+[data-a11y='on'] *,
+[data-a11y='on'] *::before,
+[data-a11y='on'] *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}

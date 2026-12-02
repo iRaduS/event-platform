@@ -1,8 +1,12 @@
+import { Orbit } from 'lucide-react';
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { EventCard } from '@/features/catalog/event-card';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useProfileStore } from '@/features/profile/profile-store';
 import { useSaveProfile } from '@/features/profile/profile-api';
+import { EmptyState } from '@/shared/states/empty-state';
+import { ErrorState } from '@/shared/states/error-state';
 import { universeMessages } from './messages';
 import { ReasonChips } from './reason-chips';
 import { UniverseSkeleton } from './universe-skeleton';
@@ -11,7 +15,7 @@ import { useUniverse } from './use-universe';
 /** `/universe`: the top match with its reasons, three more, and "not for me" to reorder. */
 export function UniversePage() {
   const m = useMessages(universeMessages);
-  const { profile, matches, loading, error, retry } = useUniverse();
+  const { profile, matches, loading, error, empty, retry } = useUniverse();
   const dislike = useProfileStore((s) => s.dislike);
   const saveProfile = useSaveProfile();
   const [top, ...rest] = matches;
@@ -37,13 +41,13 @@ export function UniversePage() {
         </p>
       </div>
       {loading && <UniverseSkeleton label={m.loading} />}
-      {error && !top && (
-        <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-base">{m.error}</p>
-          <Button variant="secondary" size="sm" onClick={retry}>
-            {m.retry}
+      {error && !top && <ErrorState message={m.error} onRetry={retry} />}
+      {empty && (
+        <EmptyState icon={Orbit} title={m.emptyTitle} body={m.emptyBody}>
+          <Button variant="secondary" size="sm" asChild>
+            <Link to="/quiz">{m.retake}</Link>
           </Button>
-        </div>
+        </EmptyState>
       )}
       {top && (
         <>

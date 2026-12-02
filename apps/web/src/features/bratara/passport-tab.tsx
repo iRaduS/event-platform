@@ -1,25 +1,41 @@
-import { type PassportResponse, STAMP_IDS } from '@eps/contracts';
+import { STAMP_IDS } from '@eps/contracts';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { A11yToggle } from '@/features/a11y/a11y-toggle';
 import { useMessages } from '@/features/i18n/use-messages';
 import { levelColor, stampsToNextLevel } from '@/features/passport/level';
 import { LevelShape } from '@/features/passport/level-shape';
 import { passportMessages } from '@/features/passport/messages';
-import { earnedCount } from '@/features/passport/use-passport';
+import { NoStamps } from '@/features/passport/no-stamps';
+import { passportPageMessages } from '@/features/passport/page-messages';
+import { earnedCount, usePassport } from '@/features/passport/use-passport';
 import { cn } from '@/lib/utils';
+import { ErrorState } from '@/shared/states/error-state';
 import { useBrataraStore } from './store';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /** Level card and the five stamps, from the server's passport. */
-export function PassportTab({ passport }: { passport: PassportResponse | undefined }) {
+export function PassportTab() {
   const p = useMessages(passportMessages);
+  const { loading } = useMessages(passportPageMessages);
   const close = useBrataraStore((s) => s.close);
-  const level = passport?.level ?? 1;
+  const { data: passport, isPending, refetch } = usePassport();
+  if (!passport) {
+    return isPending ? (
+      <div aria-busy="true" aria-label={loading} className="flex flex-col gap-4">
+        <Skeleton className="h-[86px] rounded-2xl" />
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    ) : (
+      <ErrorState message={p.error} onRetry={() => void refetch()} />
+    );
+  }
+  const level = passport.level;
   const count = earnedCount(passport);
   const toNext = stampsToNextLevel(level, count);
-  const earned = new Set(passport?.stamps.filter((s) => s.earnedAt).map((s) => s.id));
+  const earned = new Set(passport.stamps.filter((s) => s.earnedAt).map((s) => s.id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -39,6 +55,7 @@ export function PassportTab({ passport }: { passport: PassportResponse | undefin
           </span>
         </div>
       </div>
+      {count === 0 && <NoStamps onNavigate={close} />}
       <ol className="flex flex-col gap-1.5">
         {STAMP_IDS.map((id, i) => {
           const done = earned.has(id);

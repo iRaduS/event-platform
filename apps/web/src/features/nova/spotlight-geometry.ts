@@ -9,6 +9,8 @@ const RING_PAD = 6;
 const EDGE = 12;
 const BUBBLE_MAX_WIDTH = 340;
 const BUBBLE_ROOM = 170;
+/** About half the bubble's height: avatar row, two lines of text and the close button. */
+const BUBBLE_HALF_HEIGHT = 70;
 
 export function sameBox(a: Box | null, b: Box): boolean {
   return (
@@ -48,4 +50,15 @@ export function bubblePlacement(ring: Box, vw: number, vh: number): BubblePlacem
   if (vh - below > BUBBLE_ROOM) return { left, width, top: below, faceLeft };
   if (ring.top > BUBBLE_ROOM) return { left, width, bottom: vh - ring.top + EDGE, faceLeft };
   return { left, width, bottom: EDGE * 2, faceLeft };
+}
+
+export type ScreenHalf = 'top' | 'bottom';
+
+/** The half of the screen Nova's bubble sits in, so a toast can take the other one. */
+export function bubbleHalf(bubble: BubblePlacement, vh: number): ScreenHalf {
+  const middle =
+    bubble.top !== undefined
+      ? bubble.top + BUBBLE_HALF_HEIGHT
+      : vh - (bubble.bottom ?? 0) - BUBBLE_HALF_HEIGHT;
+  return middle > vh / 2 ? 'bottom' : 'top';
 }

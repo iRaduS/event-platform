@@ -26,6 +26,11 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+/** Skeletons carry aria-busy; while one is on the page, a section can still push the target away. */
+function pageSettled(): true | null {
+  return document.querySelector('main [aria-busy="true"]') ? null : true;
+}
+
 async function waitFor<T>(find: () => T | null, signal: AbortSignal): Promise<T | null> {
   const until = Date.now() + FIND_TIMEOUT_MS;
   for (;;) {
@@ -60,6 +65,7 @@ export function useToolExecutor() {
   const spotlight = async ({ targetId, text }: UiToolArgs<'spotlight'>, signal: AbortSignal) => {
     const element = await waitFor(() => findNovaTarget(targetId), signal);
     if (!element || signal.aborted) return;
+    await waitFor(pageSettled, signal);
     scrollIntoViewGently(element, 'center');
     show({ targetId, text, element });
     await sleep(SPOTLIGHT_DWELL_MS, signal);
@@ -74,6 +80,8 @@ export function useToolExecutor() {
     const previous = cart.line;
     cart.set({ eventId: event.id, tierId, qty });
     toast.success(m.added(qty, tier.name), {
+      // Opposite Nova's bubble, so both stay readable while she is still pointing.
+      position: useSpotlightStore.getState().bubbleHalf === 'bottom' ? 'top-center' : undefined,
       description: m.detail(formatRonAmount(ronTimes(tier.totalCents, qty), locale)),
       action: { label: m.checkout, onClick: () => void navigate('/checkout') },
       cancel: {

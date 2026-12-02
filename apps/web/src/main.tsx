@@ -1,9 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MotionConfig } from 'motion/react';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { router } from '@/app/router';
+import { A11yRoot } from '@/features/a11y/a11y-root';
 import { BUILTIN_THEMES } from '@/features/theme/builtin-themes';
 import { registerTheme } from '@/features/theme/theme-registry';
 import './index.css';
@@ -29,9 +29,9 @@ void startMocks().then(() => {
   createRoot(root).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <MotionConfig reducedMotion="user">
+        <A11yRoot>
           <RouterProvider router={router} />
-        </MotionConfig>
+        </A11yRoot>
       </QueryClientProvider>
     </StrictMode>,
   );

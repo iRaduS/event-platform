@@ -1,5 +1,6 @@
-/** Smooth scroll, unless the visitor asked for reduced motion. */
+import { prefersCalmMotion } from '@/features/a11y/calm-motion';
+
+/** Smooth scroll, unless the visitor asked for reduced motion or turned on "Mod accesibil". */
 export function scrollIntoViewGently(element: Element, block: ScrollLogicalPosition = 'start') {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  element.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block });
+  element.scrollIntoView({ behavior: prefersCalmMotion() ? 'auto' : 'smooth', block });
 }

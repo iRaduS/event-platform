@@ -84,6 +84,16 @@ export function errorCodeOf(error: unknown): ApiError['code'] | undefined {
   return error instanceof ApiRequestError ? error.body?.code : undefined;
 }
 
+/** A 404: the thing is gone, so retrying will not bring it back (unlike a network error). */
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 404;
+}
+
+/** React Query `retry`: transient failures twice, a 404 never. */
+export function retryUnlessNotFound(failures: number, error: unknown): boolean {
+  return failures < 2 && !isNotFound(error);
+}
+
 /** Fills the `:param` segments of a contracts path. */
 export function pathWith(path: string, params: Record<string, string>): string {
   return path.replace(/:(\w+)/g, (segment, name: string) =>

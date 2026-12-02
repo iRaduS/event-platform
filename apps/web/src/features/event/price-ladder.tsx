@@ -4,6 +4,7 @@ import { formatDayMonth } from '@/features/catalog/event-format';
 import { useLocale } from '@/features/i18n/locale-store';
 import { useMessages } from '@/features/i18n/use-messages';
 import { cn } from '@/lib/utils';
+import { moneyMessages } from '@/shared/money/messages';
 import { formatRon } from '@/shared/money/ron';
 import { novaTarget } from '@/shared/nova-target';
 import { useClock } from '@/shared/use-clock';
@@ -20,6 +21,7 @@ interface Step {
 /** Today's total and the announced next one, from `priceRisesAt` and `nextPriceCents`. */
 export function PriceLadder({ event }: { event: CatalogEvent }) {
   const m = useMessages(eventMessages).ladder;
+  const money = useMessages(moneyMessages);
   const locale = useLocale();
   const ladder = priceLadderFor(event, useClock(false));
   if (!ladder) return null;
@@ -49,7 +51,7 @@ export function PriceLadder({ event }: { event: CatalogEvent }) {
     <section
       id={AGENT_STATIC_TARGETS.priceLadder}
       {...novaTarget(AGENT_STATIC_TARGETS.priceLadder)}
-      className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-surface-2 p-5"
+      className="flex flex-col gap-4 rounded-card border border-line bg-surface-2 p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
@@ -126,6 +128,7 @@ export function PriceLadder({ event }: { event: CatalogEvent }) {
           </li>
         ))}
       </ol>
+      <p className="text-xs text-fg-3">{money.demoRate}</p>
     </section>
   );
 }

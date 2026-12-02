@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 interface A11yState {
-  /** "Mod accesibil": for now, the Brățara's announcements are also spoken aloud. */
+  /** "Mod accesibil": stronger contrast, no animations, and the Brățara speaks its announcements. */
   enabled: boolean;
   setEnabled: (enabled: boolean) => void;
 }

@@ -39,6 +39,7 @@ export function useUniverse() {
     matches,
     loading: !ready && (reco.isPending || events.isPending),
     error: reco.isError || events.isError,
+    empty: reco.isSuccess && events.isSuccess && !ready,
     retry: () => {
       void reco.refetch();
       void events.refetch();

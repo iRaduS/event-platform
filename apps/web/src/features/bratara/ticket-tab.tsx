@@ -8,6 +8,8 @@ import { ThemeScope } from '@/features/theme/theme-scope';
 import { ticketMessages } from '@/features/ticket/messages';
 import { type Purchase, useLatestPurchase } from '@/features/ticket/purchase-store';
 import { useTicket } from '@/features/ticket/use-ticket';
+import { EmptyState } from '@/shared/states/empty-state';
+import { ErrorState } from '@/shared/states/error-state';
 import { brataraMessages } from './messages';
 import { useBrataraStore } from './store';
 
@@ -19,8 +21,9 @@ function LiveTicket({ purchase }: { purchase: Purchase }) {
   const t = useMessages(ticketMessages);
   const close = useBrataraStore((s) => s.close);
   const [first] = purchase.tickets;
-  const { data: ticket } = useTicket(first?.id);
+  const { data: ticket, isError, refetch } = useTicket(first?.id);
   if (!first) return null;
+  if (!ticket && isError) return <ErrorState message={t.error} onRetry={() => void refetch()} />;
 
   return (
     <div className="flex flex-col gap-3">
@@ -58,15 +61,17 @@ export function TicketTab() {
   if (purchase) return <LiveTicket purchase={purchase} />;
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[18px] border border-dashed border-line-strong px-3 py-8 text-center">
-      <Ticket aria-hidden="true" className="size-9 text-fg-2" strokeWidth={1.6} />
-      <span className="text-[17px] font-bold">{m.ticket.emptyTitle}</span>
-      <span className="max-w-[30ch] text-sm leading-[1.45] text-fg-2">{m.ticket.emptyBody}</span>
+    <EmptyState
+      icon={Ticket}
+      title={m.ticket.emptyTitle}
+      body={m.ticket.emptyBody}
+      className="flex-1 justify-center"
+    >
       <Button variant="secondary" size="sm" className="border-fg" asChild>
         <Link to="/universe" onClick={close}>
           {m.ticket.browse}
         </Link>
       </Button>
-    </div>
+    </EmptyState>
   );
 }

@@ -3,7 +3,8 @@ import { defineMessages } from '@/features/i18n/define-messages';
 export const ticketMessages = defineMessages(
   {
     eyebrow: 'Biletul tău · live',
-    loading: 'Se încarcă biletul',
+    loading: 'Se încarcă biletul…',
+    error: 'Biletul nu s-a încărcat. E în siguranță; verifică conexiunea și încearcă din nou.',
     missing: 'Biletul nu mai e disponibil în această sesiune demo.',
     browse: 'Vezi evenimentele',
     qr: (holder: string) => `Cod QR al biletului pe numele ${holder}`,
@@ -31,7 +32,8 @@ export const ticketMessages = defineMessages(
   },
   {
     eyebrow: 'Your ticket · live',
-    loading: 'Loading your ticket',
+    loading: 'Loading your ticket…',
+    error: "Your ticket didn't load. It is safe; check your connection and try again.",
     missing: 'This ticket is no longer available in this demo session.',
     browse: 'See the events',
     qr: (holder: string) => `QR code of the ticket for ${holder}`,
