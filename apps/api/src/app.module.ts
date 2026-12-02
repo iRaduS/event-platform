@@ -14,6 +14,7 @@ import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RecoModule } from './reco/reco.module.js';
 import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
+import { SharedStateModule } from './shared-state/shared-state.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
 import { WeatherModule } from './weather/weather.module.js';
 import { WebAppModule } from './web/web-app.module.js';
@@ -21,6 +22,7 @@ import { WebAppModule } from './web/web-app.module.js';
 @Module({
   imports: [
     AppConfigModule,
+    SharedStateModule,
     ScheduleModule.forRoot(),
     RateLimitModule,
     DatabaseModule,

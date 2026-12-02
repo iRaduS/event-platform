@@ -1,4 +1,4 @@
-# One command, three services: `docker compose up --build`. Only api is published.
+# One command, four services: `docker compose up --build`. Only api is published.
 # Every value has a working default, so a clean checkout needs no .env.
 name: eps-next
 
@@ -13,6 +13,18 @@ services:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U eps -d eps']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # Counters, flags and short caches shared by the api instances. Everything in it has a TTL
+  # or is rebuilt on demand, so it keeps nothing on disk.
+  redis:
+    image: redis:8.12-alpine
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -44,12 +56,15 @@ services:
     environment:
       DATABASE_URL: postgres://eps:${POSTGRES_PASSWORD:-eps}@db:5432/eps
       ML_URL: http://ml:8000
+      REDIS_URL: redis://redis:6379
     ports:
       - '${API_PORT:-3000}:3000'
     depends_on:
       db:
         condition: service_healthy
       ml:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     # Healthy only when db and ml are reachable through the API, so `up --wait` means usable.
     healthcheck:

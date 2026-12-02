@@ -14,6 +14,8 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1).default('postgres://eps:eps@db:5432/eps'),
   ML_URL: z.url().default('http://ml:8000'),
+  /** State shared by api instances. Unset (tests, `pnpm dev`): kept in this process's memory. */
+  REDIS_URL: z.preprocess(emptyAsUnset, z.url().optional()),
   /** Built web app; served only when its index.html exists (in dev, Vite serves it). */
   WEB_DIST_DIR: z.string().min(1).default(resolve('../web/dist')),
   /** Holds seed_facts.json and generated/: the seed and the platform theme read it. */
