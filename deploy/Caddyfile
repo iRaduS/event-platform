@@ -1,0 +1,56 @@
+# The proxy of docker-compose.scale.yml: the only published service, in front of three api
+# instances. SITE_ADDRESS picks the mode: unset (":80"), plain HTTP on every host name and no
+# certificates; a domain name, automatic HTTPS for it (Let's Encrypt, renewed on its own).
+{
+	# Nothing reconfigures Caddy at run time; a changed file needs a restart.
+	admin off
+}
+
+{$SITE_ADDRESS::80} {
+	# Not text/event-stream: Nova's steps must reach the browser one by one, not in gzip blocks.
+	encode {
+		zstd
+		gzip
+		match {
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/plain*
+			header Content-Type text/javascript*
+			header Content-Type application/javascript*
+			header Content-Type application/json*
+			header Content-Type image/svg+xml*
+		}
+	}
+
+	# Which instance answered, for `make load-test`; only to private addresses, so a public
+	# deployment does not advertise its topology.
+	@private remote_ip private_ranges
+	header @private >X-Served-By {http.reverse_proxy.upstream.host}
+
+	# The client's X-Forwarded-For is replaced, not extended (no trusted_proxies is set), so the
+	# api, trusting one hop, always sees the address that connected here.
+	reverse_proxy api:3000 api-2:3000 api-3:3000 {
+		# Long SSE streams count as open connections, so they spread evenly too.
+		lb_policy least_conn
+		# A request that cannot reach an instance (restarting, crashed) is tried on another.
+		lb_try_duration 5s
+		lb_try_interval 250ms
+		# Out of rotation after three failed checks in a row, not after one slow answer: a busy
+		# instance is better than none. No passive checks: under the load test they counted
+		# overload as failure, took every instance out and turned a slow drop into 503s.
+		health_uri /api/health
+		health_interval 10s
+		health_timeout 5s
+		health_fails 3
+		flush_interval -1
+		transport http {
+			# Below the api's keep-alive timeout, so Caddy never reuses a connection the api closes.
+			keepalive 60s
+			# A bounded, reused pool per instance: excess requests wait here instead of in the api's
+			# database pool (where they time out after 10 s), and Caddy does not dial and resolve
+			# thousands of new connections at once (Docker's DNS timed out under the load test).
+			max_conns_per_host 128
+			keepalive_idle_conns_per_host 128
+		}
+	}
+}

@@ -10,5 +10,11 @@ const app = await NestFactory.create<NestExpressApplication>(AppModule, APP_OPTI
 configureApp(app);
 app.enableShutdownHooks();
 
+// Behind a proxy (docker-compose.scale.yml), idle connections must outlive the proxy's 60 s, or
+// it may reuse one that Node's default 5 s has just closed and answer 502.
+const server = app.getHttpServer();
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+
 const port = app.get<ConfigService<Env, true>>(ConfigService).get('PORT', { infer: true });
 await app.listen(port, '0.0.0.0');
