@@ -17,17 +17,6 @@ export const brataraMessages = defineMessages(
       oneMinute: 'un minut',
       thirtySeconds: '30 de secunde',
     },
-    nova: {
-      greeting: 'Salut! Sunt Nova. Spune-mi ce vrei să trăiești vara asta.',
-      status: (state: string) => `Nova · ${state}`,
-      states: {
-        idle: 'în așteptare',
-        listening: 'ascultă',
-        thinking: 'se gândește',
-        pointing: 'arată',
-        celebrating: 'sărbătorește',
-      },
-    },
     ticket: {
       emptyTitle: 'Încă n-ai bilete',
       emptyBody: 'Când cumperi, biletul apare aici și Brățara devine biletul tău, cu cod QR.',
@@ -53,17 +42,6 @@ export const brataraMessages = defineMessages(
       twoMinutes: '2 minutes',
       oneMinute: 'one minute',
       thirtySeconds: '30 seconds',
-    },
-    nova: {
-      greeting: "Hi! I'm Nova. Tell me what you want to live this summer.",
-      status: (state: string) => `Nova · ${state}`,
-      states: {
-        idle: 'waiting',
-        listening: 'listening',
-        thinking: 'thinking',
-        pointing: 'pointing',
-        celebrating: 'celebrating',
-      },
     },
     ticket: {
       emptyTitle: 'No tickets yet',

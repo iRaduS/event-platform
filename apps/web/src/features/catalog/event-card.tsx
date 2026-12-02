@@ -1,4 +1,4 @@
-import type { CatalogEvent } from '@eps/contracts';
+import { type CatalogEvent, eventCardTarget } from '@eps/contracts';
 import { cva } from 'class-variance-authority';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
@@ -7,6 +7,7 @@ import { useLocale } from '@/features/i18n/locale-store';
 import { useMessages } from '@/features/i18n/use-messages';
 import { ThemeScope } from '@/features/theme/theme-scope';
 import { PriceTag } from '@/shared/money/price-tag';
+import { novaTarget } from '@/shared/nova-target';
 import { cheapestTier, dayCount, formatDateRange, placeName } from './event-format';
 import { EventCardImage } from './event-card-image';
 import { catalogMessages } from './messages';
@@ -40,7 +41,11 @@ export function EventCard({ event, variant, cta, badge }: EventCardProps) {
   const eyebrow = event.kind === 'festival' ? m.festival(dayCount(event)) : m.experience;
 
   return (
-    <ThemeScope theme={event.theme} className="h-full rounded-card bg-transparent">
+    <ThemeScope
+      theme={event.theme}
+      className="h-full rounded-card bg-transparent"
+      {...novaTarget(eventCardTarget(event.id))}
+    >
       <Link to={`/e/${event.id}`} className={card({ variant })}>
         <EventCardImage event={event} hero={variant === 'hero'} badge={badge} />
         <div className={body({ variant })}>
