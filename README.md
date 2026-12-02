@@ -187,7 +187,14 @@ What holds in the code today:
   - Ctrl/Cmd+K opens and closes the Brățara from anywhere; Esc closes it and returns focus to the
     band, and Esc dismisses a Nova spotlight.
   - "Mod accesibil", a switch in the Passport tab and the wide-screen header, remembered per browser,
-    also reads the Brățara's announcements aloud.
+    raises the contrast of secondary text and lines (the design's values per theme), stops
+    animations and transitions, and reads the Brățara's announcements aloud.
+  - Every interactive element shows a focus ring (the accent where it reaches 3:1, else the text
+    colour); a skip link leads to the content. On a 390 px phone every tap target is at least 44 px.
+  - Measured worst-case contrast of secondary text: 4.87:1 (Beach, Please! `--text-3`) and above
+    7:1 elsewhere; text on the accent 6.5:1 to 15.3:1.
+  - Data screens show a skeleton while loading, an error state with a retry, and an empty state
+    where one can occur.
   - Nova's voice is off on every visit and starts only when the person turns it on; the microphone
     button appears only where the browser supports speech recognition.
   - The interface is in Romanian and English, remembered per browser; Nova, the recommendation
