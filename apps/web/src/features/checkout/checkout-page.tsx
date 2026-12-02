@@ -30,12 +30,14 @@ export function CheckoutPage() {
   const [names, setNames] = useState<string[]>([]);
   useScreenTheme(event?.theme);
 
+  const tierKnown = tier !== undefined;
+  const drop = tier?.drop === true;
   useEffect(() => {
-    if (line) void ensure(line);
-  }, [line, ensure]);
+    if (line && tierKnown) void ensure(line, drop);
+  }, [line, tierKnown, drop, ensure]);
 
   const holdAgain = () => {
-    if (line) void retry(line);
+    if (line) void retry(line, drop);
   };
   useExpiredBand(status === 'expired', holdAgain);
 

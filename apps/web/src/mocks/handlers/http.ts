@@ -10,12 +10,14 @@ interface BodySchema<T> {
 /** The API's status for each error code (apps/api/src/errors/error-status.ts). */
 const STATUS: Partial<Record<ErrorCode, number>> = {
   validation_failed: 400,
+  forbidden: 403,
   not_found: 404,
   sold_out: 409,
   already_extended: 409,
   already_used: 409,
   hold_expired: 410,
   payment_failed: 402,
+  rate_limited: 429,
 };
 
 export function apiError(code: ErrorCode, message: string) {

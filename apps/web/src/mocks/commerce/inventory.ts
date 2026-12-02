@@ -7,6 +7,7 @@ type HoldStatus = 'active' | 'expired' | 'released' | 'ordered';
 
 interface MockHold extends Hold {
   status: HoldStatus;
+  createdAt: number;
 }
 
 /** Seats left per tier; holds take from it like the API's single UPDATE ... WHERE available >= qty. */
@@ -55,6 +56,7 @@ export function createHold(tierId: string, qty: number): HoldResult {
     expiresAt: new Date(Date.now() + HOLD_MINUTES * MINUTE_MS).toISOString(),
     extended: false,
     status: 'active',
+    createdAt: Date.now(),
   };
   holds.set(hold.holdId, hold);
   return { hold: publicHold(hold) };
@@ -92,7 +94,7 @@ export function releaseHold(holdId: string): boolean {
 }
 
 export type ConsumeResult =
-  { hold: Hold } | { error: 'not_found' | 'hold_expired' | 'already_used' };
+  { hold: Hold; createdAt: number } | { error: 'not_found' | 'hold_expired' | 'already_used' };
 
 /** An order takes an active hold for good; the seats stay sold. */
 export function activeHold(holdId: string): ConsumeResult {
@@ -101,7 +103,7 @@ export function activeHold(holdId: string): ConsumeResult {
   if (!hold || hold.status === 'released') return { error: 'not_found' };
   if (hold.status === 'ordered') return { error: 'already_used' };
   if (hold.status === 'expired') return { error: 'hold_expired' };
-  return { hold: publicHold(hold) };
+  return { hold: publicHold(hold), createdAt: hold.createdAt };
 }
 
 export function markOrdered(holdId: string): void {

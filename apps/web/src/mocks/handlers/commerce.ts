@@ -6,7 +6,8 @@ import {
   orderCreateRequestSchema,
 } from '@eps/contracts';
 import { HttpResponse, http } from 'msw';
-import { createHold, extendHold, releaseHold } from '../commerce/inventory';
+import { issueDropToken, verifyDropToken } from '../commerce/drop-tokens';
+import { createHold, extendHold, findTier, releaseHold } from '../commerce/inventory';
 import { findTicket, placeOrder } from '../commerce/orders';
 import { recordStamp } from '../session';
 import { apiError, delay, parseBody } from './http';
@@ -17,9 +18,18 @@ const PAYMENT_MS = 1500;
 const id = (params: Record<string, unknown>) => String(params.id);
 
 export const commerceHandlers = [
+  http.post(apiRoutes.issueDropToken.path, ({ params }) => {
+    const tierId = String(params.tierId);
+    if (!findTier(tierId)) return apiError('not_found', 'Tier not found');
+    return HttpResponse.json(issueDropToken(tierId));
+  }),
   http.post(apiRoutes.createHold.path, async ({ request }) => {
     const body = await parseBody(request, holdCreateRequestSchema);
     if (body.error) return body.error;
+    const { tierId, dropToken } = body.data;
+    if (findTier(tierId)?.tier.drop && !verifyDropToken(dropToken, tierId)) {
+      return apiError('forbidden', 'This request was blocked');
+    }
     const result = createHold(body.data.tierId, body.data.qty);
     if ('error' in result) return apiError(result.error, `Hold refused: ${result.error}`);
     if (result.hold.qty >= 2) recordStamp('crew');

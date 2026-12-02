@@ -5,6 +5,9 @@ import { activeHold, findTier, markOrdered } from './inventory';
 /** S6: a holder named "FAIL" makes the simulated payment fail, like the demo switch. */
 const FAIL_NAME = 'FAIL';
 
+/** The API's bot guard: an order sooner than this after its hold answers rate_limited. */
+const MIN_CHECKOUT_MS = 3000;
+
 const byIdempotencyKey = new Map<string, OrderResponse>();
 const tickets = new Map<string, Ticket>();
 
@@ -16,7 +19,13 @@ function qrToken(): string {
 export type OrderResult =
   | { order: OrderResponse; replay: boolean }
   | {
-      error: 'not_found' | 'hold_expired' | 'already_used' | 'payment_failed' | 'validation_failed';
+      error:
+        | 'not_found'
+        | 'hold_expired'
+        | 'already_used'
+        | 'payment_failed'
+        | 'validation_failed'
+        | 'rate_limited';
     };
 
 /** POST /orders: a retry with the same key answers the same body; payment is simulated. */
@@ -27,6 +36,7 @@ export function placeOrder(key: string, request: OrderCreateRequest): OrderResul
   const held = activeHold(request.holdId);
   if ('error' in held) return held;
   const { hold } = held;
+  if (Date.now() - held.createdAt < MIN_CHECKOUT_MS) return { error: 'rate_limited' };
   if (request.holders.length !== hold.qty) return { error: 'validation_failed' };
   const found = findTier(hold.tierId);
   if (!found) return { error: 'not_found' };

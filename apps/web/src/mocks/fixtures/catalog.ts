@@ -3,6 +3,9 @@ import generatedEvents from '@data/generated/events.json';
 import generatedTiers from '@data/generated/tiers.json';
 import { BUILTIN_THEMES, isBuiltinThemeId } from '@/features/theme/builtin-themes';
 
+/** Like the API's seed (apps/api/src/seed/seed.constants.ts): holds here need a drop token. */
+const DROP_TIER_IDS: readonly string[] = ['nebula-x-2027-ultra-vip'];
+
 function tiersOf(eventId: string): Tier[] {
   return generatedTiers
     .filter((t) => t.event_id === eventId)
@@ -17,6 +20,7 @@ function tiersOf(eventId: string): Tier[] {
       priceRisesAt: t.price_rises_at,
       nextPriceCents: t.next_price_cents,
       demo: t.demo,
+      drop: DROP_TIER_IDS.includes(t.id),
     }));
 }
 

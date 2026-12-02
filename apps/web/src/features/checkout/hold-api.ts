@@ -7,9 +7,16 @@ import {
 } from '@eps/contracts';
 import { deleteNoContent, pathWith, postJson, sendJson } from '@/shared/api/client';
 
-export function createHold(tierId: string, qty: number): Promise<Hold> {
+function issueDropToken(tierId: string) {
+  const { path, response } = apiRoutes.issueDropToken;
+  return postJson(pathWith(path, { tierId }), undefined, response);
+}
+
+/** A drop tier admits a hold only with a fresh token from POST /drops/:tierId/token. */
+export async function createHold(tierId: string, qty: number, drop: boolean): Promise<Hold> {
   const { path, response } = apiRoutes.createHold;
-  return postJson(path, { tierId, qty }, response);
+  const dropToken = drop ? (await issueDropToken(tierId)).token : undefined;
+  return postJson(path, { tierId, qty, dropToken }, response);
 }
 
 export function extendHold(holdId: string): Promise<Hold> {

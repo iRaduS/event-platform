@@ -16,9 +16,9 @@ interface HoldState {
   /** Why the last hold attempt failed, when status is `error`. */
   failure: ErrorCode | undefined;
   /** Holds the line unless this exact line is already held, being held or settled. */
-  ensure: (line: CartLine) => Promise<void>;
+  ensure: (line: CartLine, drop: boolean) => Promise<void>;
   /** "Rezervă din nou": a fresh hold for the same line. */
-  retry: (line: CartLine) => Promise<void>;
+  retry: (line: CartLine, drop: boolean) => Promise<void>;
   extend: () => Promise<ExtendOutcome>;
   expire: () => void;
   /** Gives the seats back (DELETE) and forgets the hold. */
@@ -36,13 +36,13 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
   hold: null,
   line: null,
   failure: undefined,
-  ensure: async (line) => {
+  ensure: async (line, drop) => {
     const { status, hold } = get();
     if (status !== 'idle' && sameLine(get().line, line)) return;
     if (status === 'active' && hold) void releaseHold(hold.holdId).catch(() => undefined);
     set({ status: 'holding', hold: null, line });
     try {
-      const created = await createHold(line.tierId, line.qty);
+      const created = await createHold(line.tierId, line.qty, drop);
       if (!sameLine(get().line, line)) return;
       set({ status: 'active', hold: created });
     } catch (error) {
@@ -51,9 +51,9 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
       set({ status: failure === 'sold_out' ? 'sold_out' : 'error', failure });
     }
   },
-  retry: async (line) => {
+  retry: async (line, drop) => {
     set({ status: 'idle', hold: null, line: null });
-    await get().ensure(line);
+    await get().ensure(line, drop);
   },
   extend: async () => {
     const { hold } = get();
