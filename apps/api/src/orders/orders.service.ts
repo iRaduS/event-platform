@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isUniqueViolation } from '../database/pg-errors.js';
 import { ApiException } from '../errors/api.exception.js';
 import { isUsable, unusableHold } from '../holds/hold-state.js';
+import { PassportEventsService } from '../passport-events/passport-events.service.js';
 import { hashOrderRequest, toOrderResponse } from './order-request.js';
 import { OrdersRepository } from './orders.repository.js';
 import { PaymentSimulator } from './payment-simulator.js';
@@ -16,9 +17,21 @@ export class OrdersService {
   constructor(
     private readonly orders: OrdersRepository,
     private readonly payments: PaymentSimulator,
+    private readonly passport: PassportEventsService,
   ) {}
 
+  /** A placed (or replayed) order issues the tickets and earns the "boarding" stamp. */
   async create(
+    sessionId: string,
+    idempotencyKey: string,
+    request: OrderCreateRequest,
+  ): Promise<OrderResponse> {
+    const order = await this.checkout(sessionId, idempotencyKey, request);
+    await this.passport.recordAfterPurchaseStep(sessionId, 'boarding');
+    return order;
+  }
+
+  private async checkout(
     sessionId: string,
     idempotencyKey: string,
     request: OrderCreateRequest,

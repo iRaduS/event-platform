@@ -8,6 +8,7 @@ import { DropsModule } from './drops/drops.module.js';
 import { HealthModule } from './health/health.module.js';
 import { HoldsModule } from './holds/holds.module.js';
 import { OrdersModule } from './orders/orders.module.js';
+import { OrganizerModule } from './organizer/organizer.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { RecoModule } from './reco/reco.module.js';
@@ -34,6 +35,7 @@ import { WebAppModule } from './web/web-app.module.js';
     TicketsModule,
     DropsModule,
     WeatherModule,
+    OrganizerModule,
     AgentModule,
     WebAppModule,
   ],

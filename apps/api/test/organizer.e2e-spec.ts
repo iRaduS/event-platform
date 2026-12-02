@@ -1,0 +1,93 @@
+import {
+  apiErrorSchema,
+  organizerEventCreateResponseSchema,
+  recoResponseSchema,
+} from '@eps/contracts';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { startTestApp, type TestApp } from './support/test-app.js';
+
+const realFetch = globalThis.fetch;
+
+/** "Rockerul de 35 de ani" from personas_seed in data/seed_facts.json. */
+const ROCKER = {
+  answers: { energy: 'mosh', group: 'prieteni', sound: ['rock'] },
+  budgetEur: 130,
+  liked: [],
+  disliked: [],
+  context: {},
+  k: 4,
+  locale: 'ro',
+};
+
+const BRIEF = {
+  brief: 'Două nopți de rock pe plajă: chitări, mosh pit și bere rece lângă mare.',
+  accent: '#ff5500',
+  name: 'Rock pe Plajă',
+};
+
+describe('POST /api/organizer/events', () => {
+  let t: TestApp;
+  let pushed: unknown[];
+
+  beforeAll(async () => {
+    t = await startTestApp();
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+  afterAll(async () => {
+    await t.close();
+  });
+
+  /** ml takes items; every other ml call goes to the real (unreachable) address. */
+  function stubMlItems() {
+    pushed = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input.toString());
+      if (url.pathname !== '/items') return realFetch(input, init);
+      const item = JSON.parse(typeof init?.body === 'string' ? init.body : '{}') as { id: string };
+      pushed.push(item);
+      return Response.json({ id: item.id, created: true }, { status: 201 });
+    });
+  }
+
+  it('creates a themed organizer, a demo event and 3 tiers, sends it to ml and to the rocker', async () => {
+    stubMlItems();
+    const response = await t.visitor().post('/api/organizer/events').send(BRIEF).expect(201);
+    const { organizer, event, tierRationales, mode } = organizerEventCreateResponseSchema.parse(
+      response.body,
+    );
+    expect(mode).toBe('demo');
+    expect(organizer.theme.color).toMatchObject({ accent: '#FF5500', onAccent: '#000000' });
+    expect(event).toMatchObject({ organizerId: organizer.id, demo: true, artists: [] });
+    expect(event.theme.id).toBe(organizer.id);
+    expect(event.tags).toEqual(expect.arrayContaining(['rock', 'mosh']));
+    expect(event.tiers).toHaveLength(3);
+    expect(event.tiers.every((tier) => tier.demo && tier.available === tier.capacity)).toBe(true);
+    expect(tierRationales.map((r) => r.tierId).sort()).toEqual(event.tiers.map((x) => x.id).sort());
+
+    expect(pushed).toEqual([
+      expect.objectContaining({
+        id: event.id,
+        tags: event.tags,
+        priceTotalCents: Math.min(...event.tiers.map((tier) => tier.totalCents)),
+        start: event.startsAt,
+        end: event.endsAt,
+      }),
+    ]);
+
+    const reco = await t.visitor().post('/api/reco').send(ROCKER).expect(200);
+    expect(recoResponseSchema.parse(reco.body).items.map((item) => item.eventId)).toContain(
+      event.id,
+    );
+  });
+
+  it('refuses an accent that is not a hex color', async () => {
+    const response = await t
+      .visitor()
+      .post('/api/organizer/events')
+      .send({ ...BRIEF, accent: 'orange' })
+      .expect(400);
+    expect(apiErrorSchema.parse(response.body).code).toBe('validation_failed');
+  });
+});
