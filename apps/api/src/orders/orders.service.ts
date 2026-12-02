@@ -37,7 +37,8 @@ export class OrdersService {
     request: OrderCreateRequest,
   ): Promise<OrderResponse> {
     const requestHash = hashOrderRequest(request);
-    const replayed = await this.replay(sessionId, idempotencyKey, requestHash);
+    const holderNames = request.holders.map((holder) => holder.name);
+    const replayed = await this.replay(sessionId, idempotencyKey, requestHash, holderNames);
     if (replayed) return replayed;
 
     const hold = await this.orders.findCheckoutHold(request.holdId, sessionId);
@@ -53,16 +54,15 @@ export class OrdersService {
     // and so leaves the Idempotency-Key free for the retry.
     await this.payments.charge(request);
 
-    const holderNames = request.holders.map((holder) => holder.name);
     const order = { holdId: request.holdId, sessionId, idempotencyKey, requestHash, holderNames };
     try {
       const placed = await this.orders.place(order);
-      if (placed) return toOrderResponse(placed);
+      if (placed) return toOrderResponse(placed, holderNames);
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
     }
     // Lost a race: a concurrent retry with this key may have placed the order meanwhile.
-    const raced = await this.replay(sessionId, idempotencyKey, requestHash);
+    const raced = await this.replay(sessionId, idempotencyKey, requestHash, holderNames);
     if (raced) return raced;
     throw unusableHold(await this.orders.findCheckoutHold(request.holdId, sessionId));
   }
@@ -71,12 +71,13 @@ export class OrdersService {
     sessionId: string,
     idempotencyKey: string,
     requestHash: string,
+    holderNames: readonly string[],
   ): Promise<OrderResponse | undefined> {
     const stored = await this.orders.findByKey(idempotencyKey);
     if (!stored) return undefined;
     if (stored.sessionId !== sessionId || stored.requestHash !== requestHash) {
       throw new ApiException('already_used', 'This Idempotency-Key belongs to another request');
     }
-    return toOrderResponse(stored);
+    return toOrderResponse(stored, holderNames);
   }
 }

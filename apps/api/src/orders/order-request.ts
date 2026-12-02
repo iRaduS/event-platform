@@ -30,12 +30,17 @@ export interface OrderRecord {
   tickets: OrderTicket[];
 }
 
-/** Tickets in id order, so a replayed order answers byte for byte the same body. */
-export function toOrderResponse(order: OrderRecord): OrderResponse {
+/**
+ * Tickets in the order the holders were typed ("Bilet 1" is the first name), with ids breaking ties
+ * between equal names. A replay carries the same holders (the request hash says so), so it answers
+ * byte for byte the same body.
+ */
+export function toOrderResponse(order: OrderRecord, holderNames: readonly string[]): OrderResponse {
+  const rank = (ticket: OrderTicket) => holderNames.indexOf(ticket.holderName);
   return {
     orderId: order.id,
     status: order.status,
     totalCents: order.totalCents,
-    tickets: order.tickets.toSorted((a, b) => a.id.localeCompare(b.id)),
+    tickets: order.tickets.toSorted((a, b) => rank(a) - rank(b) || a.id.localeCompare(b.id)),
   };
 }

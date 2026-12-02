@@ -46,7 +46,7 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     const session = randomUUID();
     const holdId = await holdFor(session, 2);
     const key = randomUUID();
-    const body = order(holdId, ['Ana Pop', 'Dan Pop']);
+    const body = order(holdId, ['Dan Pop', 'Ana Pop']);
     const send = (payload: object) =>
       t.visitor(session).post('/api/orders').set('Idempotency-Key', key).send(payload);
 
@@ -55,10 +55,7 @@ describe('POST /api/orders and GET /api/tickets/:id', () => {
     expect(retry.body).toEqual(first.body);
     const created = orderResponseSchema.parse(first.body);
     expect(created.totalCents).toBe(2 * TICKET_TOTAL_CENTS);
-    expect(created.tickets.map((ticket) => ticket.holderName).sort()).toEqual([
-      'Ana Pop',
-      'Dan Pop',
-    ]);
+    expect(created.tickets.map((ticket) => ticket.holderName)).toEqual(['Dan Pop', 'Ana Pop']);
     expect(await orderCount(key)).toBe(1);
     expect(await holdStatus(t.db, holdId)).toBe('converted');
 
