@@ -33,7 +33,7 @@ export function AppHeader({ brataraMode }: { brataraMode: BrataraMode }) {
           <Link
             to="/"
             aria-label={m.home(theme.name)}
-            className="inline-flex min-h-11 items-center"
+            className="inline-flex min-h-11 min-w-11 items-center"
           >
             <span className="flex max-w-[78px] flex-col gap-px rounded-md border border-dashed border-line-strong px-2 py-[5px] font-mono text-[9px] leading-[1.15] tracking-[0.1em] text-fg-2 md:max-w-[220px] md:text-[10.5px]">
               <span>{m.logo}</span>

@@ -36,8 +36,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: "cn-toast font-sans",
           description: "!text-fg-2",
-          actionButton: "!bg-accent !text-on-accent !font-bold !rounded-full !min-h-9 !px-3.5",
-          cancelButton: "!bg-transparent !text-fg !border !border-line-strong !rounded-full !min-h-9 !px-3",
+          actionButton: "!bg-accent !text-on-accent !font-bold !rounded-full !min-h-11 !px-3.5",
+          cancelButton: "!bg-transparent !text-fg !border !border-line-strong !rounded-full !min-h-11 !px-3",
         },
       }}
       {...props}

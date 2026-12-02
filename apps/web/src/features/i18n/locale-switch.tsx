@@ -27,7 +27,7 @@ export function LocaleSwitch({ label, names, locale, onChange }: LocaleSwitchPro
           key={option}
           value={option}
           aria-label={names[option]}
-          className="min-h-10 min-w-10 rounded-full! px-2.5 font-mono text-xs font-semibold text-fg-2 uppercase data-[state=on]:bg-surface-3 data-[state=on]:text-fg"
+          className="min-h-11 min-w-11 rounded-full! px-2.5 font-mono text-xs font-semibold text-fg-2 uppercase data-[state=on]:bg-surface-3 data-[state=on]:text-fg"
         >
           {option}
         </ToggleGroupItem>
