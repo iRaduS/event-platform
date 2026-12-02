@@ -6,6 +6,7 @@ import {
 } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
+import { SingleFlight } from '../common/single-flight.js';
 import { SharedStore } from '../shared-state/shared-store.js';
 
 const TTL_MS = 2_000;
@@ -16,10 +17,13 @@ const eventKey = (id: string) => `catalog:event:${id}`;
  * The catalog for two seconds, shared by the instances, so browsing in a crowd leaves Postgres
  * to the holds. The stock it shows can be that old, which is still data. Holds, orders and the
  * Drop Lab read Postgres, never this. Only with Redis; when Redis errs, the catalog is read
- * from Postgres as if nothing were cached.
+ * from Postgres as if nothing were cached. Concurrent misses in one process share one read, so
+ * an expiring entry does not send every waiting request to Postgres.
  */
 @Injectable()
 export class CatalogCache {
+  private readonly loading = new SingleFlight();
+
   constructor(private readonly store: SharedStore) {}
 
   list(load: () => Promise<EventListResponse>): Promise<EventListResponse> {
@@ -39,8 +43,10 @@ export class CatalogCache {
     if (!this.store.shared) return load();
     const cached = await this.store.get(key).catch(() => null);
     if (cached !== null) return schema.parse(JSON.parse(cached));
-    const fresh = await load();
-    await this.store.set(key, JSON.stringify(fresh), TTL_MS).catch(() => undefined);
-    return fresh;
+    return this.loading.run(key, async () => {
+      const fresh = await load();
+      await this.store.set(key, JSON.stringify(fresh), TTL_MS).catch(() => undefined);
+      return fresh;
+    });
   }
 }

@@ -15,14 +15,18 @@ WORKDIR /app/services/ml
 COPY services/ml/requirements.txt ./
 RUN pip install -r requirements.txt
 
+# COPY keeps the build context's modes (an archive unpacked under umask 077 gives 600) and the
+# service runs as another user, so each RUN below first makes the files just copied readable.
 # Same numpy pin as dataset/requirements.txt, so these files match data/generated/ byte for byte.
 COPY data/seed_facts.json /app/data/
 COPY services/ml/dataset ./dataset
-RUN python -m dataset.build && python -m dataset.validate
+RUN chmod -R a+rX /app/data dataset \
+ && python -m dataset.build && python -m dataset.validate
 
 COPY services/ml/app.py services/ml/features.py services/ml/train.py ./
 COPY services/ml/reco ./reco
-RUN python train.py
+RUN chmod -R a+rX app.py features.py train.py reco \
+ && python train.py
 
 RUN useradd --system --uid 10001 --no-create-home ml
 USER ml

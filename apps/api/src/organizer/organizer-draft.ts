@@ -56,12 +56,15 @@ export interface CheckedDraft {
 const clamp = (value: number, low: number, high: number) =>
   Math.min(high, Math.max(low, Number.isFinite(value) ? value : low));
 
-/** Control characters and bidi overrides, as the request contract refuses them in the brief. */
-const UNPRINTABLE = /[\p{Cc}\u202A-\u202E\u2066-\u2069]+/gu;
+/**
+ * Control characters and bidi overrides, as the request contract refuses them in the brief, and
+ * angle brackets, which could close the tags around the catalog in Nova's prompt.
+ */
+const UNSAFE = /[\p{Cc}\u202A-\u202E\u2066-\u2069<>]+/gu;
 
 /** Generated text is shown on public pages and later read back into Nova's prompt. */
 const text = (value: string, max: number, fallback: string) => {
-  const cleaned = value.replace(UNPRINTABLE, ' ').trim();
+  const cleaned = value.replace(UNSAFE, ' ').trim();
   return cleaned.length > 0 && cleaned.length <= max ? cleaned : fallback;
 };
 

@@ -19,7 +19,7 @@ export const dropLabMessages = defineMessages(
     },
     responses: {
       title: 'Răspunsuri la POST /holds',
-      note: 'Numărate de API de la ultima pornire, pentru toate tier-urile.',
+      note: 'Numărate pe toate instanțele API de la ultima resetare a contoarelor, pentru toate tier-urile.',
       created: '201 · rezervate',
       soldOut: '409 · epuizat',
       rateLimited: '429 · prea multe cereri',
@@ -48,7 +48,7 @@ export const dropLabMessages = defineMessages(
     },
     responses: {
       title: 'Answers to POST /holds',
-      note: 'Counted by the API since it last started, across all tiers.',
+      note: 'Counted across all API instances since the counters were last reset, for all tiers.',
       created: '201 · held',
       soldOut: '409 · sold out',
       rateLimited: '429 · too many requests',

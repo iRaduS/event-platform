@@ -20,8 +20,9 @@ export const organizerHeadersSchema = z.object({
 /**
  * Control characters and bidirectional overrides: nobody types them into a form, and in a name or a
  * brief that later reaches Nova's prompt they can only disguise text. The brief keeps line breaks.
+ * The name goes into that prompt verbatim, inside tags, so it may not hold `<` or `>` either.
  */
-const SINGLE_LINE = /^[^\p{Cc}\u202A-\u202E\u2066-\u2069]*$/u;
+const SINGLE_LINE = /^[^\p{Cc}\u202A-\u202E\u2066-\u2069<>]*$/u;
 const MULTI_LINE = /^(?:[\t\n\r]|[^\p{Cc}\u202A-\u202E\u2066-\u2069])*$/u;
 
 export const organizerEventCreateRequestSchema = z.object({

@@ -5,13 +5,16 @@ import { type Counter, SharedStore } from './shared-store.js';
 
 /** A hung Redis costs a request at most this much before its caller falls back. */
 const COMMAND_TIMEOUT_MS = 500;
+/** After a failed command the next ones fail at once this long, so a silent Redis costs one timeout. */
+const BREAKER_OPEN_MS = 1_000;
 const MAX_RECONNECT_DELAY_MS = 2_000;
 /** How long the boot waits for the first connection; past it the api starts and falls back. */
 const BOOT_WAIT_MS = 3_000;
 
 /**
- * The store on Redis. Commands fail at once while the connection is down (no offline queue),
- * so callers fall back instead of waiting; the outage and the recovery are logged once each.
+ * The store on Redis. Commands fail at once while the connection is down (no offline queue)
+ * and for a moment after one fails or times out, so callers fall back instead of waiting; the
+ * outage and the recovery are logged once each.
  */
 export class RedisStore extends SharedStore implements OnModuleInit, OnModuleDestroy {
   readonly shared = true;
@@ -19,6 +22,8 @@ export class RedisStore extends SharedStore implements OnModuleInit, OnModuleDes
   private readonly client;
   private readonly connecting: Promise<unknown>;
   private down = false;
+  /** Until when commands are refused without asking Redis; 0 while Redis answers. */
+  private openUntil = 0;
 
   constructor(url: string) {
     super();
@@ -83,14 +88,20 @@ export class RedisStore extends SharedStore implements OnModuleInit, OnModuleDes
   }
 
   private async run<T>(command: () => Promise<T>): Promise<T> {
+    const now = Date.now();
+    if (now < this.openUntil) throw new Error('Redis failed just now; not asking again yet');
+    // One command probes a Redis that failed; the others keep failing fast meanwhile.
+    if (this.openUntil > 0) this.openUntil = now + BREAKER_OPEN_MS;
     try {
       const reply = await withTimeout(command(), COMMAND_TIMEOUT_MS);
+      this.openUntil = 0;
       if (this.down) {
         this.down = false;
         this.logger.log('Redis answers again');
       }
       return reply;
     } catch (error) {
+      this.openUntil = Date.now() + BREAKER_OPEN_MS;
       this.failed(error);
       throw error;
     }

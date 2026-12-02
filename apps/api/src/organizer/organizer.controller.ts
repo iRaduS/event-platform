@@ -3,7 +3,7 @@ import {
   organizerEventCreateRequestSchema,
   type OrganizerEventCreateResponse,
 } from '@eps/contracts';
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Ip, Post, UseGuards } from '@nestjs/common';
 import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
 import { OrganizerKeyGuard } from './organizer-key.guard.js';
 import { OrganizerService } from './organizer.service.js';
@@ -20,8 +20,9 @@ export class OrganizerController {
 
   @Post('events')
   create(
+    @Ip() clientIp: string | undefined,
     @Body({ schema: organizerEventCreateRequestSchema }) request: OrganizerEventCreateRequest,
   ): Promise<OrganizerEventCreateResponse> {
-    return this.organizer.create(request);
+    return this.organizer.create(request, clientIp);
   }
 }
