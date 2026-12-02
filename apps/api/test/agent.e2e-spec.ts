@@ -87,6 +87,7 @@ describe('POST /api/agent/stream in demo mode', () => {
   it('quotes no price rise whose date has passed, live (get_prices) or scripted', async () => {
     const turn = {
       sessionId: randomUUID(),
+      clientIp: undefined,
       request: { message: 'prices', locale: 'en' as const, context: ON_EVENT },
       signal: AbortSignal.timeout(5_000),
       emit: () => undefined,

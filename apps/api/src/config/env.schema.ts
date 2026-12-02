@@ -6,6 +6,9 @@ const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value);
 
 const optionalString = z.preprocess(emptyAsUnset, z.string().optional());
 
+const count = (fallback: number) =>
+  z.preprocess(emptyAsUnset, z.coerce.number().int().nonnegative().default(fallback));
+
 /**
  * Every value has a default that works inside docker compose, so a clean checkout
  * starts without a `.env`. Without a key for the chosen provider the app runs in demo mode.
@@ -43,6 +46,10 @@ export const envSchema = z.object({
   ELEVENLABS_API_KEY: optionalString,
   ELEVENLABS_VOICE_ID: optionalString,
   ELEVENLABS_MODEL: optionalString,
+  /** Nova's spend budget: past any of these, Nova runs the script and the voice falls back. */
+  NOVA_IP_TURNS_PER_MINUTE: count(30),
+  NOVA_DAILY_TURNS: count(300),
+  NOVA_DAILY_VOICE_CLIPS: count(100),
   TURNSTILE_SECRET: optionalString,
 });
 

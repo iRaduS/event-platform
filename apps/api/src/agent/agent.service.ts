@@ -1,5 +1,6 @@
 import type { Locale } from '@eps/contracts';
 import { Injectable, Logger } from '@nestjs/common';
+import { NovaBudget } from '../budget/nova-budget.js';
 import { type AgentTurn, uiCallKey } from './agent-turn.js';
 import { DemoAgent } from './demo/demo-agent.js';
 import { LiveAgent } from './live/live-agent.js';
@@ -14,8 +15,9 @@ function describe(error: unknown): string {
 }
 
 /**
- * Answers one turn: live through the provider when one is configured; otherwise, or when the live
- * turn times out or fails, the scripted route finishes on the same stream with `done {mode:'demo'}`.
+ * Answers one turn: live through the provider when one is configured and the budget allows it;
+ * otherwise, or when the live turn times out or fails, the scripted route finishes on the same
+ * stream with `done {mode:'demo'}`.
  */
 @Injectable()
 export class AgentService {
@@ -24,10 +26,13 @@ export class AgentService {
   constructor(
     private readonly live: LiveAgent,
     private readonly demo: DemoAgent,
+    private readonly budget: NovaBudget,
   ) {}
 
   async answer(turn: AgentTurn): Promise<void> {
-    if (!this.live.enabled) return this.scripted(turn);
+    if (!this.live.enabled || !(await this.budget.allowNovaTurn(turn.clientIp))) {
+      return this.scripted(turn);
+    }
     const outcome = await this.live.run(turn);
     if (outcome.ok) {
       turn.emit({ type: 'done', data: { mode: 'live' } });

@@ -4,7 +4,7 @@ import {
   type AgentStreamRequest,
   agentStreamRequestSchema,
 } from '@eps/contracts';
-import { Body, Controller, Post, Res } from '@nestjs/common';
+import { Body, Controller, Ip, Post, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
@@ -30,6 +30,7 @@ export class AgentController {
   @Post('stream')
   async stream(
     @SessionId() sessionId: string,
+    @Ip() clientIp: string | undefined,
     @Body({ schema: agentStreamRequestSchema }) request: AgentStreamRequest,
     @Res() res: Response,
   ): Promise<void> {
@@ -37,6 +38,7 @@ export class AgentController {
     try {
       await this.agent.answer({
         sessionId,
+        clientIp,
         request,
         signal: sse.signal,
         emit: (event) => {

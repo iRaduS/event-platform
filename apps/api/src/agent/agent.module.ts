@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BudgetModule } from '../budget/budget.module.js';
 import { CatalogModule } from '../catalog/catalog.module.js';
 import { LlmModule } from '../llm/llm.module.js';
 import { ProfileModule } from '../profile/profile.module.js';
@@ -17,7 +18,7 @@ import { AgentUiTools } from './tools/ui-tools.js';
 
 /** POST /agent/stream (Nova, live or scripted) and POST /agent/speech (Nova's voice). */
 @Module({
-  imports: [LlmModule, CatalogModule, RecoModule, ProfileModule, WeatherModule],
+  imports: [LlmModule, BudgetModule, CatalogModule, RecoModule, ProfileModule, WeatherModule],
   controllers: [AgentController],
   providers: [
     AgentService,
