@@ -6,6 +6,8 @@ import { REASON_TEXT, SOUND_NAMES } from './reasons';
 
 const ENERGY_TARGET = { chill: 1.5, dans: 4, mosh: 5 } as const;
 const facts = new Map(generatedEvents.map((e) => [e.id, e]));
+/** Events made in Organizer Studio carry no group fit; they rank on sound, energy and budget. */
+const UNKNOWN_GROUP_FIT = 0.6;
 
 /**
  * A stand-in for the ML ranking, shaped like the dataset's hidden utility
@@ -14,7 +16,6 @@ const facts = new Map(generatedEvents.map((e) => [e.id, e]));
  */
 function scoreEvent(event: CatalogEvent, request: RecoRequest): Omit<RecoItem, 'eventId'> {
   const fact = facts.get(event.id);
-  if (!fact) return { score: 0, reasons: [] };
   const text = REASON_TEXT[request.locale];
   const { energy, group, sound } = request.answers;
   const reasons: RecoReason[] = [];
@@ -27,7 +28,7 @@ function scoreEvent(event: CatalogEvent, request: RecoRequest): Omit<RecoItem, '
       label: text.sound(matched.map((s) => SOUND_NAMES[s]).join(', ')),
     });
   }
-  const groupFit = group ? fact.group_fit[group] : 0.5;
+  const groupFit = group ? (fact?.group_fit[group] ?? UNKNOWN_GROUP_FIT) : 0.5;
   if (group && groupFit >= 0.8) reasons.push({ code: 'group_fit', label: text.group[group] });
   const energyGap = energy ? Math.abs(event.energy - ENERGY_TARGET[energy]) / 4 : 0.25;
   if (energy && energyGap <= 0.15)

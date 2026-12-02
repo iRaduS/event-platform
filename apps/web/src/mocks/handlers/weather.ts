@@ -1,14 +1,9 @@
-import { apiRoutes, type Locale, weatherQuerySchema } from '@eps/contracts';
+import { apiRoutes, weatherQuerySchema } from '@eps/contracts';
 import { HttpResponse, http } from 'msw';
 import { MOCK_EVENTS } from '../fixtures/catalog';
 import { recordStamp } from '../session';
 import { typicalWeather } from '../weather/plan';
-import { apiError } from './http';
-
-/** Rule texts exist in both languages; the API picks one from Accept-Language (default ro). */
-function localeOf(request: Request): Locale {
-  return request.headers.get('Accept-Language')?.toLowerCase().startsWith('en') ? 'en' : 'ro';
-}
+import { apiError, localeOf } from './http';
 
 export const weatherHandlers = [
   http.get(apiRoutes.getWeather.path, ({ request }) => {

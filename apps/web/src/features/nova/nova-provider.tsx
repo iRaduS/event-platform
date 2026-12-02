@@ -3,6 +3,8 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useBrataraStore } from '@/features/bratara/store';
 import { useCartStore } from '@/features/cart/cart-store';
 import { useLocale } from '@/features/i18n/locale-store';
+import { stopSpeaking } from '@/features/voice/speaker';
+import { readAnswer, useStopVoiceOnClose } from '@/features/voice/use-voice-lifecycle';
 import { streamAgent } from './agent-stream';
 import { NovaContext } from './nova-context';
 import { historyOf, useNovaStore } from './nova-store';
@@ -28,6 +30,7 @@ export function NovaProvider({ children }: { children: ReactNode }) {
   const runTool = useToolExecutor();
   const band = useNovaBand();
   const turn = useRef<AbortController | null>(null);
+  useStopVoiceOnClose();
 
   useEffect(
     () => () => {
@@ -38,6 +41,7 @@ export function NovaProvider({ children }: { children: ReactNode }) {
 
   const ask = (question: string) => {
     turn.current?.abort();
+    stopSpeaking();
     const controller = new AbortController();
     turn.current = controller;
     const nova = useNovaStore.getState();
@@ -80,6 +84,7 @@ export function NovaProvider({ children }: { children: ReactNode }) {
         if (controller.signal.aborted) return;
         useNovaStore.getState().finish(id, mode);
         band.done(cartQty);
+        readAnswer(useNovaStore.getState().turns.find((t) => t.id === id)?.answer ?? '', locale);
         const shown = useSpotlightStore.getState().current;
         setTimeout(() => {
           if (useSpotlightStore.getState().current === shown) useSpotlightStore.getState().clear();

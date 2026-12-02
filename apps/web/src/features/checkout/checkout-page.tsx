@@ -55,7 +55,8 @@ export function CheckoutPage() {
     finish();
     void queryClient.invalidateQueries({ queryKey: PASSPORT_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: ['events'] });
-    toast.success(m.paid, { description: m.paidBody });
+    // One toast per order, even if the confirmation arrives twice.
+    toast.success(m.paid, { id: `paid:${order.orderId}`, description: m.paidBody });
     const [first] = order.tickets;
     if (first) void navigate(`/ticket/${first.id}`);
   };

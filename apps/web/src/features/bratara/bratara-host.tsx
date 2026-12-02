@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useSpokenAnnouncements } from '@/features/a11y/use-spoken-announcements';
 import { useMessages } from '@/features/i18n/use-messages';
 import { passportMessages } from '@/features/passport/messages';
 import { earnedCount, usePassport } from '@/features/passport/use-passport';
@@ -38,6 +39,7 @@ export function BrataraHost({ mode }: { mode: BrataraMode }) {
   useDismissAfterVisible(activity);
   usePassportRewards();
   useBrataraHotkey();
+  useSpokenAnnouncements(announcement);
 
   const level = passport?.level ?? 1;
   const stamps = earnedCount(passport);

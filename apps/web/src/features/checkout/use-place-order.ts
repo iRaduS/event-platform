@@ -33,18 +33,28 @@ async function send({ body, key, notBefore }: Payment): Promise<OrderResponse> {
  */
 export function usePlaceOrder(onPaid: (order: OrderResponse) => void) {
   const attempt = useRef<{ holdId: string; key: string } | null>(null);
+  // Refs, not render state: a second submit in the same frame must see the first one.
+  const inFlight = useRef(false);
+  const paidOrderId = useRef<string | null>(null);
   const mutation = useMutation({
     mutationFn: send,
     retry: (failures, error) => failures < MAX_AUTO_RETRIES && isTransient(error),
+    onSettled: () => {
+      inFlight.current = false;
+    },
     onSuccess: (order) => {
       attempt.current = null;
+      // An idempotent replay answers with the same order; it was already handled once.
+      if (paidOrderId.current === order.orderId) return;
+      paidOrderId.current = order.orderId;
       onPaid(order);
     },
   });
 
   /** `heldAt`: when the hold arrived, on this device's clock. */
   const pay = (body: OrderCreateRequest, heldAt: number) => {
-    if (mutation.isPending) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     if (attempt.current?.holdId !== body.holdId) {
       attempt.current = { holdId: body.holdId, key: crypto.randomUUID() };
     }

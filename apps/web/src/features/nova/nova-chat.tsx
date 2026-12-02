@@ -5,6 +5,7 @@ import type { GuideState } from '@/features/guide/guide-motion';
 import { useMessages } from '@/features/i18n/use-messages';
 import { levelColor } from '@/features/passport/level';
 import { usePassport } from '@/features/passport/use-passport';
+import { VoiceToggle } from '@/features/voice/voice-toggle';
 import { novaMessages } from './messages';
 import { NovaChips, NovaComposer } from './nova-composer';
 import { useNovaStore } from './nova-store';
@@ -57,6 +58,7 @@ export function NovaChat({ avatarState }: { avatarState: GuideState }) {
         {!working && <NovaChips />}
         <p className="text-xs text-fg-3">{m.noPay}</p>
       </div>
+      <VoiceToggle />
       <NovaComposer />
     </>
   );

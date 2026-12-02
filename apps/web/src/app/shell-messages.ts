@@ -17,9 +17,6 @@ export const shellMessages = defineMessages(
       body: 'Ecranul acesta vine într-un pas următor.',
       back: 'Înapoi la început',
       titles: {
-        passport: 'Pașaportul tău',
-        studio: 'Organizer Studio',
-        drop: 'Drop Lab',
         notFound: 'Pagina nu există',
       },
     },
@@ -35,9 +32,6 @@ export const shellMessages = defineMessages(
       body: 'This screen comes in a later step.',
       back: 'Back to the start',
       titles: {
-        passport: 'Your Passport',
-        studio: 'Organizer Studio',
-        drop: 'Drop Lab',
         notFound: 'Page not found',
       },
     },

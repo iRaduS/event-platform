@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { A11yToggle } from '@/features/a11y/a11y-toggle';
 import { BrataraHost } from '@/features/bratara/bratara-host';
 import { LAPTOP_QUERY } from '@/features/bratara/layout';
 import { type BrataraMode, selectCurrentActivity, useBrataraStore } from '@/features/bratara/store';
@@ -44,6 +45,7 @@ export function AppHeader({ brataraMode }: { brataraMode: BrataraMode }) {
           {laptop && <MainNav />}
         </div>
         <div className={sides}>
+          {laptop && <A11yToggle className="max-xl:hidden" />}
           <LocaleSwitch
             label={m.language}
             names={m.languages}
