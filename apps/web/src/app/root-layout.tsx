@@ -12,6 +12,8 @@ import { AppHeader } from './app-header';
 import { useRouteHandle } from './route-handle';
 
 const MAIN_ID = 'main';
+const TOAST_OFFSET = { top: 88 };
+const TOAST_MOBILE_OFFSET = { top: 'calc(env(safe-area-inset-top) + 64px)' };
 
 /** Every screen: the theme from the route (or its data), the header with the Brățara, the page. */
 export function RootLayout() {
@@ -38,7 +40,8 @@ export function RootLayout() {
         </div>
         <SpotlightLayer />
       </NovaProvider>
-      <Toaster position="bottom-center" />
+      {/* A toast moved to the top (see Nova's spotlight) opens under the header and the Brățara. */}
+      <Toaster position="bottom-center" offset={TOAST_OFFSET} mobileOffset={TOAST_MOBILE_OFFSET} />
     </ThemeProvider>
   );
 }

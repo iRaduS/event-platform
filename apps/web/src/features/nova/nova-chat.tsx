@@ -6,6 +6,7 @@ import { useMessages } from '@/features/i18n/use-messages';
 import { levelColor } from '@/features/passport/level';
 import { usePassport } from '@/features/passport/use-passport';
 import { VoiceToggle } from '@/features/voice/voice-toggle';
+import { moneyMessages } from '@/shared/money/messages';
 import { novaMessages } from './messages';
 import { NovaChips, NovaComposer } from './nova-composer';
 import { useNovaStore } from './nova-store';
@@ -14,6 +15,7 @@ import { NovaTurn } from './nova-turn';
 /** Nova's tab: greeting, the conversation (a polite live log), the demo chips, the composer. */
 export function NovaChat({ avatarState }: { avatarState: GuideState }) {
   const m = useMessages(novaMessages);
+  const money = useMessages(moneyMessages);
   const turns = useNovaStore((s) => s.turns);
   const offline = useNovaStore((s) => s.offline);
   const working = turns.at(-1)?.state === 'working';
@@ -56,7 +58,10 @@ export function NovaChat({ avatarState }: { avatarState: GuideState }) {
           </div>
         )}
         {!working && <NovaChips />}
-        <p className="text-xs text-fg-3">{m.noPay}</p>
+        <p className="flex flex-col gap-0.5 text-xs text-fg-3">
+          <span>{m.noPay}</span>
+          <span>{money.demoRate}</span>
+        </p>
       </div>
       <VoiceToggle />
       <NovaComposer />

@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { GuideAvatar } from '@/features/guide/guide-avatar';
 import { useMessages } from '@/features/i18n/use-messages';
+import { moneyMessages } from '@/shared/money/messages';
 import { novaMessages } from './messages';
-import { type Box, bubblePlacement, ringBox, sameBox } from './spotlight-geometry';
+import { type Box, bubbleHalf, bubblePlacement, ringBox, sameBox } from './spotlight-geometry';
 import { useSpotlightStore } from './spotlight-store';
 
 const FADE = { duration: 0.2 } as const;
+const MENTIONS_RON = /\bRON\b/;
 
 /**
  * Nova's spotlight: the page dimmed to 70% black around a ring in the theme accent, with Nova
@@ -17,6 +19,7 @@ const FADE = { duration: 0.2 } as const;
  */
 export function SpotlightLayer() {
   const m = useMessages(novaMessages).spotlight;
+  const money = useMessages(moneyMessages);
   const current = useSpotlightStore((s) => s.current);
   const clear = useSpotlightStore((s) => s.clear);
   const [target, setTarget] = useState<Box | null>(null);
@@ -55,6 +58,11 @@ export function SpotlightLayer() {
   const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
   const ring = current && target ? ringBox(target, vw, vh, headerBottom) : null;
   const bubble = ring ? bubblePlacement(ring, vw, vh) : null;
+  const half = bubble ? bubbleHalf(bubble, vh) : null;
+
+  useEffect(() => {
+    useSpotlightStore.getState().setBubbleHalf(half);
+  }, [half]);
 
   return createPortal(
     <AnimatePresence>
@@ -95,6 +103,9 @@ export function SpotlightLayer() {
                 <p aria-live="polite" className="text-[15px] leading-[1.45]">
                   {current.text}
                 </p>
+                {MENTIONS_RON.test(current.text) && (
+                  <p className="-mt-2 text-xs text-fg-2">{money.demoRate}</p>
+                )}
                 <Button
                   autoFocus
                   variant="secondary"
