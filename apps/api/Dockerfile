@@ -27,9 +27,13 @@ COPY apps/api apps/api
 RUN pnpm --filter @eps/contracts build \
  && pnpm --filter @eps/web build \
  && pnpm --filter @eps/api build
+# COPY keeps the build context's modes (an archive unpacked under umask 077 gives 600) and the
+# runtime copies these as root, so make them readable for the node user here, in the build
+# stage: a chmod in the runtime stage would add a second copy of node_modules.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm-store \
     pnpm --filter @eps/api deploy --prod --store-dir /pnpm-store /out \
- && cp -R apps/web/dist /out/public
+ && cp -R apps/web/dist /out/public \
+ && chmod -R a+rX /out /repo/data
 
 FROM node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS runtime
 ENV NODE_ENV=production \
