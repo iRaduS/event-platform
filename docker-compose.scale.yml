@@ -20,11 +20,16 @@ x-api-instance: &api-instance
 services:
   api:
     <<: *api-instance
+    # Built once here; api-2 and api-3 run the same image.
+    image: ${COMPOSE_PROJECT_NAME}-api
 
   # The api migrates and seeds at boot, so the other two start once the first is healthy.
   api-2:
     <<: *api-instance
     extends: { file: docker-compose.yml, service: api }
+    build: !reset null
+    image: ${COMPOSE_PROJECT_NAME}-api
+    pull_policy: never
     depends_on:
       api:
         condition: service_healthy
@@ -32,6 +37,9 @@ services:
   api-3:
     <<: *api-instance
     extends: { file: docker-compose.yml, service: api }
+    build: !reset null
+    image: ${COMPOSE_PROJECT_NAME}-api
+    pull_policy: never
     depends_on:
       api:
         condition: service_healthy
