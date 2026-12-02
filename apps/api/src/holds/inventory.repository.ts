@@ -10,6 +10,7 @@ import {
   RELEASE_HOLD,
   RELEASE_SESSION_TIER_HOLDS,
   RESERVE_TICKETS,
+  TIERS_WITH_EXPIRED_HOLDS,
 } from './inventory.sql.js';
 
 interface HoldRow {
@@ -71,9 +72,14 @@ export class InventoryRepository {
     return rowCount === 1;
   }
 
-  /** Expires every overdue hold; answers how many tickets went back on sale. */
-  async releaseExpired(): Promise<number> {
-    const { rows } = await this.pool.query<{ qty: number }>(RELEASE_EXPIRED_HOLDS);
+  /** Expires every overdue hold (of one tier, if given); answers how many tickets went back. */
+  async releaseExpired(tierId: string | null = null): Promise<number> {
+    const { rows } = await this.pool.query<{ qty: number }>(RELEASE_EXPIRED_HOLDS, [tierId]);
     return rows.reduce((sum, row) => sum + row.qty, 0);
+  }
+
+  async tiersWithExpiredHolds(): Promise<string[]> {
+    const { rows } = await this.pool.query<{ tier_id: string }>(TIERS_WITH_EXPIRED_HOLDS);
+    return rows.map((row) => row.tier_id);
   }
 }

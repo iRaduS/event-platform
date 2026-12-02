@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { apiErrorSchema, dropTokenResponseSchema, holdSchema } from '@eps/contracts';
+import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { holds, ticketTiers } from '../src/database/schema/index.js';
 import { HoldExpiryJob } from '../src/holds/hold-expiry.job.js';
 import {
   activeHeldTickets,
@@ -129,6 +131,24 @@ describe('POST /api/holds and the hold lifecycle', () => {
     expect(holdSchema.parse(late.body).extended).toBe(true);
   });
 
+  it('keeps sweeping the other tiers when one tier cannot take its tickets back', async () => {
+    await setStock(t.db, TIER, 5);
+    await setStock(t.db, OTHER_TIER, 5);
+    const healthy = await hold(randomUUID(), TIER, 2);
+    const broken = await hold(randomUUID(), OTHER_TIER, 2);
+    for (const { holdId } of [healthy, broken]) await ageHold(t.db, holdId, HOLD_SECONDS + 1);
+    // Returning 2 tickets to a tier whose capacity is now 3 would break CHECK (available <= capacity).
+    await t.db.update(ticketTiers).set({ capacity: 3 }).where(eq(ticketTiers.id, OTHER_TIER));
+
+    await t.app.get(HoldExpiryJob).sweep();
+
+    expect(await holdStatus(t.db, healthy.holdId)).toBe('expired');
+    expect(await available(t.db, TIER)).toBe(5);
+    expect(await holdStatus(t.db, broken.holdId)).toBe('active');
+    expect(await available(t.db, OTHER_TIER)).toBe(3);
+    await t.db.delete(holds).where(eq(holds.id, broken.holdId));
+  });
+
   it('replaces a session’s hold on the same tier, returning its tickets before taking new ones', async () => {
     await setStock(t.db, TIER, 5);
     const session = randomUUID();
@@ -169,9 +189,9 @@ describe('POST /api/holds and the hold lifecycle', () => {
     ]);
     // Each of the session's holds replaced the one before it; the others fit beside the last.
     expect(responses.map((r) => r.status)).toEqual(Array(12).fill(201));
-    const holds = responses.map((r) => holdSchema.parse(r.body));
-    const statuses = await Promise.all(holds.map(({ holdId }) => holdStatus(t.db, holdId)));
-    const stillHeld = holds.filter((_, i) => statuses[i] === 'active');
+    const created = responses.map((r) => holdSchema.parse(r.body));
+    const statuses = await Promise.all(created.map(({ holdId }) => holdStatus(t.db, holdId)));
+    const stillHeld = created.filter((_, i) => statuses[i] === 'active');
     expect(stillHeld.reduce((sum, { qty }) => sum + qty, 0)).toBe(6);
     expect(await activeHolds(t.db, session, TIER)).toBe(1);
     expect(await available(t.db, TIER)).toBe(0);

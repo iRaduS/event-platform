@@ -64,15 +64,16 @@ export const RELEASE_HOLD = `
   RETURNING t.id`;
 
 /**
- * The expiry sweep, one statement. Each expired hold leaves `active` exactly once: under READ
- * COMMITTED a row changed by a concurrent statement is re-checked against `status = 'active'`,
- * so overlapping sweeps (or a release racing one) never return the same tickets twice. Tickets
- * are summed per tier first because UPDATE ... FROM applies only one source row per target row.
+ * The expiry sweep, one statement: every tier, or only tier $1 when it is not null. Each expired
+ * hold leaves `active` exactly once: under READ COMMITTED a row changed by a concurrent statement
+ * is re-checked against `status = 'active'`, so overlapping sweeps (or a release racing one) never
+ * return the same tickets twice. Tickets are summed per tier first because UPDATE ... FROM applies
+ * only one source row per target row.
  */
 export const RELEASE_EXPIRED_HOLDS = `
   WITH expired AS (
     UPDATE holds SET status = 'expired'
-     WHERE status = 'active' AND expires_at <= now()
+     WHERE status = 'active' AND expires_at <= now() AND ($1::text IS NULL OR tier_id = $1)
     RETURNING tier_id, qty
   ), returned AS (
     SELECT tier_id, sum(qty)::int AS qty FROM expired GROUP BY tier_id
@@ -82,3 +83,7 @@ export const RELEASE_EXPIRED_HOLDS = `
     FROM returned
    WHERE t.id = returned.tier_id
   RETURNING returned.qty`;
+
+/** Tiers the sweep has work on, for the tier-by-tier retry. */
+export const TIERS_WITH_EXPIRED_HOLDS = `
+  SELECT DISTINCT tier_id FROM holds WHERE status = 'active' AND expires_at <= now()`;

@@ -19,10 +19,17 @@ export function findDropTier(): string {
   return row[0];
 }
 
-/** Gives the drop tier exactly `tickets` again: its holds, orders and tickets go. */
+/**
+ * Gives the drop tier exactly `tickets` again: its holds, orders and tickets go. The tier row is
+ * locked for the whole transaction, so no hold, release or sweep moves its stock between the
+ * delete and the reset. Its holds are locked just before it, the order the api's statements use
+ * (holds, then tier), so a sweep running at that moment waits instead of deadlocking.
+ */
 export function resetTier(tierId: string, tickets: number): void {
   psql(
     `begin;
+     select id from holds where tier_id = :'tier' for update;
+     select id from ticket_tiers where id = :'tier' for update;
      delete from tickets where order_id in
        (select o.id from orders o join holds h on h.id = o.hold_id where h.tier_id = :'tier');
      delete from orders where hold_id in (select id from holds where tier_id = :'tier');
