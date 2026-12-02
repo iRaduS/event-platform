@@ -1,11 +1,18 @@
 import { Module } from '@nestjs/common';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type { Request } from 'express';
 
 const WINDOW_MS = 60_000;
 
-/** Calls one visitor may make to one guarded route per minute: a checkout needs a handful. */
-const PER_SESSION = 10;
+/**
+ * Calls one visitor may make to one route per minute when the route sets no limit of its own:
+ * twice the Drop Lab's one-second poll, far above what browsing, the quiz or the reco need.
+ */
+const PER_SESSION = 120;
+
+/** Holds, orders, drop tokens, Nova and Studio: a checkout needs a handful of each. */
+const STRICT_PER_SESSION = 10;
 
 /**
  * Real fans that can share one public IPv4 during a drop: festival Wi-Fi or a mobile carrier's
@@ -14,10 +21,15 @@ const PER_SESSION = 10;
  */
 const FANS_PER_ADDRESS = 2_000;
 
+/** The stricter session limit of the routes that move tickets or call paid services. */
+export const StrictRateLimit = () =>
+  Throttle({ session: { limit: STRICT_PER_SESSION, ttl: WINDOW_MS } });
+
 /**
- * Two counters per guarded route (holds, orders, drop tokens): the session one is the fairness
- * limit, the IP one stops a single machine from flooding. The IP is the socket address unless
- * TRUST_PROXY names the proxy in front, so a spoofed X-Forwarded-For buys nothing.
+ * Two counters per route, on every route but the health check: the session one spreads the
+ * capacity fairly between visitors (a script that drops its cookie gets a new session, so it is
+ * no bot defence), the IP one stops a single machine from flooding. The IP is the socket address
+ * unless TRUST_PROXY names the proxy in front, so a spoofed X-Forwarded-For buys nothing.
  */
 @Module({
   imports: [
@@ -29,9 +41,10 @@ const FANS_PER_ADDRESS = 2_000;
           limit: PER_SESSION,
           getTracker: (req: Partial<Request>) => req.sessionId ?? req.ip ?? 'unknown',
         },
-        { name: 'ip', ttl: WINDOW_MS, limit: PER_SESSION * FANS_PER_ADDRESS },
+        { name: 'ip', ttl: WINDOW_MS, limit: STRICT_PER_SESSION * FANS_PER_ADDRESS },
       ],
     }),
   ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class RateLimitModule {}

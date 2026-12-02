@@ -4,8 +4,8 @@ import {
   dropTokenParamsSchema,
   type DropTokenResponse,
 } from '@eps/contracts';
-import { Controller, Get, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
 import { SessionId } from '../session/session-id.decorator.js';
 import { DropsService } from './drops.service.js';
 
@@ -21,7 +21,7 @@ export class DropsController {
   /** Stands in for the waiting room: in production the queue hands out this token. */
   @Post(':tierId/token')
   @HttpCode(HttpStatus.OK)
-  @UseGuards(ThrottlerGuard)
+  @StrictRateLimit()
   issueToken(
     @SessionId() sessionId: string,
     @Param({ schema: dropTokenParamsSchema }) { tierId }: DropTokenParams,

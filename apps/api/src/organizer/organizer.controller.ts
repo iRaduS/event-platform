@@ -3,8 +3,8 @@ import {
   organizerEventCreateRequestSchema,
   type OrganizerEventCreateResponse,
 } from '@eps/contracts';
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Body, Controller, Post } from '@nestjs/common';
+import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
 import { OrganizerService } from './organizer.service.js';
 
 /**
@@ -12,7 +12,7 @@ import { OrganizerService } from './organizer.service.js';
  * rate-limited per session and IP, and everything it creates is labelled demo.
  */
 @Controller('organizer')
-@UseGuards(ThrottlerGuard)
+@StrictRateLimit()
 export class OrganizerController {
   constructor(private readonly organizer: OrganizerService) {}
 
