@@ -1,9 +1,11 @@
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useActiveTheme } from '@/features/theme/active-theme';
+import { ErrorState } from '@/shared/states/error-state';
 import { LevelCard } from './level-card';
 import { LevelLadder } from './level-ladder';
+import { passportMessages } from './messages';
+import { NoStamps } from './no-stamps';
 import { passportPageMessages } from './page-messages';
 import { PerksList } from './perks-list';
 import { StampCard } from './stamp-card';
@@ -12,6 +14,7 @@ import { earnedCount, usePassport } from './use-passport';
 /** `/passport`, in the platform theme: level, the five stamps and demo perks, all from the server. */
 export default function PassportPage() {
   const m = useMessages(passportPageMessages);
+  const p = useMessages(passportMessages);
   const theme = useActiveTheme();
   const { data: passport, isPending, refetch } = usePassport();
 
@@ -32,6 +35,7 @@ export default function PassportPage() {
             <h2 id="passport-stamps" className="text-xl font-bold">
               {m.stampsTitle}
             </h2>
+            {earnedCount(passport) === 0 && <NoStamps />}
             <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,164px),1fr))] gap-3">
               {passport.stamps.map((stamp, i) => (
                 <StampCard key={stamp.id} stamp={stamp} index={i} />
@@ -46,18 +50,7 @@ export default function PassportPage() {
           <Skeleton className="h-56 rounded-card" />
         </div>
       ) : (
-        <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-lg">{m.error}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              void refetch();
-            }}
-          >
-            {m.retry}
-          </Button>
-        </div>
+        <ErrorState message={p.error} onRetry={() => void refetch()} />
       )}
     </section>
   );

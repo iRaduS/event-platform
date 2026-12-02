@@ -5,6 +5,8 @@ import { formatDateRange, placeName } from '@/features/catalog/event-format';
 import { useLocale } from '@/features/i18n/locale-store';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useScreenTheme } from '@/features/theme/theme-store';
+import { isNotFound } from '@/shared/api/client';
+import { ErrorState } from '@/shared/states/error-state';
 import { DayPlan } from './day-plan';
 import { ticketMessages } from './messages';
 import { TicketCard } from './ticket-card';
@@ -19,17 +21,23 @@ export default function TicketPage() {
   const { id = '' } = useParams();
   const m = useMessages(ticketMessages);
   const locale = useLocale();
-  const { data: ticket, isPending } = useTicket(id);
+  const { data: ticket, isPending, error, refetch } = useTicket(id);
   useScreenTheme(ticket?.theme);
 
   const wrap = 'mx-auto flex w-full max-w-[1200px] flex-col gap-[22px] px-5 pt-5 pb-14 md:px-16';
   if (!ticket) {
-    return isPending ? (
-      <div aria-busy="true" aria-label={m.loading} className={wrap}>
-        <Skeleton className="h-12 w-2/3" />
-        <Skeleton className="h-80 max-w-[480px] rounded-card" />
-      </div>
-    ) : (
+    if (isPending) {
+      return (
+        <div aria-busy="true" aria-label={m.loading} className={wrap}>
+          <Skeleton className="h-12 w-2/3" />
+          <Skeleton className="h-80 max-w-[480px] rounded-card" />
+        </div>
+      );
+    }
+    if (!isNotFound(error)) {
+      return <ErrorState message={m.error} onRetry={() => void refetch()} className={wrap} />;
+    }
+    return (
       <div className={wrap}>
         <p className="text-lg">{m.missing}</p>
         <Button className="self-start" asChild>

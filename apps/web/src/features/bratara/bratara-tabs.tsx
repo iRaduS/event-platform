@@ -55,7 +55,7 @@ export function BrataraTabs({ viewport }: { viewport: Viewport }) {
         <NovaTab />
       </TabsContent>
       <TabsContent value="passport" className="min-h-0 overflow-y-auto overscroll-contain p-[18px]">
-        <PassportTab passport={passport} />
+        <PassportTab />
       </TabsContent>
       <TabsContent
         value="ticket"

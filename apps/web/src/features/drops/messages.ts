@@ -26,7 +26,8 @@ export const dropLabMessages = defineMessages(
       blocked: '403 · blocate de gărzi',
     },
     empty: 'Catalogul nu are niciun tier de drop.',
-    error: 'Statisticile nu s-au încărcat. Reîncerc la fiecare secundă.',
+    error:
+      'Statisticile nu s-au încărcat. Reîncercăm singuri la fiecare secundă; poți încerca și acum.',
     loading: 'Se încarcă statisticile…',
   },
   {
@@ -54,7 +55,7 @@ export const dropLabMessages = defineMessages(
       blocked: '403 · blocked by the guards',
     },
     empty: 'The catalog has no drop tier.',
-    error: 'The stats did not load. Retrying every second.',
+    error: "The stats didn't load. We retry every second on our own; you can also try now.",
     loading: 'Loading the stats…',
   },
 );

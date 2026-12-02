@@ -4,6 +4,7 @@ import { dateFormatter } from '@/features/i18n/formatters';
 import { useLocale } from '@/features/i18n/locale-store';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useActiveTheme } from '@/features/theme/active-theme';
+import { ErrorState } from '@/shared/states/error-state';
 import { HoldResponses } from './hold-responses';
 import { dropLabMessages } from './messages';
 import { TierStats } from './tier-stats';
@@ -16,7 +17,7 @@ export default function DropLabPage() {
   const m = useMessages(dropLabMessages);
   const locale = useLocale();
   const theme = useActiveTheme();
-  const { data: stats, isPending, isError } = useDropStats();
+  const { data: stats, isPending, isError, refetch } = useDropStats();
   const names = new Map(useEvents().data?.items.map((e) => [e.id, e.name]));
   const time = (iso: string) =>
     dateFormatter(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(
@@ -42,11 +43,7 @@ export default function DropLabPage() {
           </p>
         )}
       </div>
-      {isError && (
-        <p role="alert" className="text-[15px] font-semibold text-danger">
-          {m.error}
-        </p>
-      )}
+      {isError && <ErrorState message={m.error} onRetry={() => void refetch()} />}
       {stats ? (
         <>
           {stats.tiers.length === 0 && <p className="text-[15px] text-fg-2">{m.empty}</p>}

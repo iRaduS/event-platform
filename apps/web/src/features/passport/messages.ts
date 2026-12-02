@@ -16,6 +16,12 @@ export const passportMessages = defineMessages(
     toNext: (count: number, next: string) =>
       `Încă ${count} ${count === 1 ? 'ștampilă' : 'ștampile'} până la ${next}`,
     maxLevel: 'Nivel maxim. Ai toate ștampilele.',
+    noStamps: {
+      title: 'Încă nicio ștampilă',
+      body: 'Prima vine când îți deschizi universul: trei întrebări și ești acolo.',
+      cta: 'Descoperă universul',
+    },
+    error: 'Pașaportul nu s-a încărcat. Verifică conexiunea și încearcă din nou.',
     earned: 'Obținută',
     pending: 'De obținut',
     open: 'Deschide Pașaportul',
@@ -35,6 +41,12 @@ export const passportMessages = defineMessages(
     toNext: (count: number, next: string) =>
       `${count} more ${count === 1 ? 'stamp' : 'stamps'} to ${next}`,
     maxLevel: 'Top level. You have every stamp.',
+    noStamps: {
+      title: 'No stamps yet',
+      body: 'The first one comes when you open your universe: three questions and you are there.',
+      cta: 'Discover your universe',
+    },
+    error: "Your Passport didn't load. Check your connection and try again.",
     earned: 'Earned',
     pending: 'To earn',
     open: 'Open the Passport',

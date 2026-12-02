@@ -4,7 +4,8 @@ export const eventMessages = defineMessages(
   {
     back: 'Universul tău',
     notFound: 'Evenimentul nu există',
-    loading: 'Se încarcă evenimentul',
+    loading: 'Se încarcă evenimentul…',
+    error: 'Evenimentul nu s-a încărcat. Verifică conexiunea și încearcă din nou.',
     lineup: 'Line-up',
     lineupTba: 'Line-up: se anunță',
     tiers: {
@@ -53,7 +54,8 @@ export const eventMessages = defineMessages(
   {
     back: 'Your universe',
     notFound: 'This event does not exist',
-    loading: 'Loading the event',
+    loading: 'Loading the event…',
+    error: "The event didn't load. Check your connection and try again.",
     lineup: 'Line-up',
     lineupTba: 'Line-up: to be announced',
     tiers: {

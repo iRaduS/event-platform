@@ -12,8 +12,8 @@ export const weatherMessages = defineMessages(
         'Media acestor zile din anii trecuți, nu o prognoză. Prognoza apare cu 16 zile înainte.',
       forecast: 'Prognoza pentru zilele festivalului, actualizată la fiecare 30 de minute.',
     },
-    unavailable: 'Vremea nu e disponibilă acum. Planul revine când avem date.',
-    loading: 'Se încarcă vremea',
+    unavailable: 'Vremea nu s-a încărcat. Verifică conexiunea și încearcă din nou.',
+    loading: 'Se încarcă vremea…',
     days: 'Alege ziua',
     uv: 'Indice UV',
     uvLevel: (uv: number): string =>
@@ -46,8 +46,8 @@ export const weatherMessages = defineMessages(
         'The average for these days in past years, not a forecast. The forecast shows up 16 days before.',
       forecast: 'The forecast for the festival days, refreshed every 30 minutes.',
     },
-    unavailable: "The weather isn't available right now. The plan comes back when we have data.",
-    loading: 'Loading the weather',
+    unavailable: "The weather didn't load. Check your connection and try again.",
+    loading: 'Loading the weather…',
     days: 'Pick the day',
     uv: 'UV index',
     uvLevel: (uv: number): string =>
