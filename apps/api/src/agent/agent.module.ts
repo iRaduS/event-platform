@@ -10,11 +10,12 @@ import { DemoAgent } from './demo/demo-agent.js';
 import { DemoFactsBuilder } from './demo/demo-facts.js';
 import { LiveAgent } from './live/live-agent.js';
 import { NovaThemes } from './nova-themes.js';
+import { SpeechService } from './speech/speech.service.js';
 import { AgentDataTools } from './tools/data-tools.js';
 import { AgentToolExecutor } from './tools/tool-executor.js';
 import { AgentUiTools } from './tools/ui-tools.js';
 
-/** POST /agent/stream: Nova, live through the LLM port or on scripted traces. */
+/** POST /agent/stream (Nova, live or scripted) and POST /agent/speech (Nova's voice). */
 @Module({
   imports: [LlmModule, CatalogModule, RecoModule, ProfileModule, WeatherModule],
   controllers: [AgentController],
@@ -27,6 +28,7 @@ import { AgentUiTools } from './tools/ui-tools.js';
     AgentDataTools,
     AgentUiTools,
     AgentToolExecutor,
+    SpeechService,
   ],
 })
 export class AgentModule {}

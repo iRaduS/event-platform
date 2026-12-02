@@ -221,6 +221,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.15.0
         version: 1.15.0(zod@4.6.7)
+      '@elevenlabs/elevenlabs-js':
+        specifier: 2.80.0
+        version: 2.80.0
       '@eps/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -259,7 +262,7 @@ importers:
         version: 5.3.0
       openai:
         specifier: 7.66.0
-        version: 7.66.0(undici@8.14.0)(zod@4.6.7)
+        version: 7.66.0(undici@8.14.0)(ws@8.23.1)(zod@4.6.7)
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -591,6 +594,10 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@elevenlabs/elevenlabs-js@2.80.0':
+    resolution: {integrity: sha512-0ZeOpmQ2yanafeJxO/sZ7P/okylNyO5U1zTuAh1olfwUuA4IDuJ9yNYbL/efd3yg1UjcQXNAmlEGl4UESjQ/Xw==}
+    engines: {node: '>=18.0.0'}
 
   '@esbuild-kit/core-utils@3.3.2':
     resolution: {integrity: sha512-sPRAnw9CdSsRmEtnsl2WXWdyquogVpB3yZ3dgwJfe8zrOzTsV7cJvmwrKVa+0ma5BoiGJ+BoqkMvawbayKUsqQ==}
@@ -5191,6 +5198,18 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   wsl-utils@1.0.1:
     resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
     engines: {node: '>=20'}
@@ -5540,6 +5559,13 @@ snapshots:
   '@dotenvx/primitives@0.8.0': {}
 
   '@drizzle-team/brocli@0.10.2': {}
+
+  '@elevenlabs/elevenlabs-js@2.80.0':
+    dependencies:
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   '@esbuild-kit/core-utils@3.3.2':
     dependencies:
@@ -8848,9 +8874,10 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@7.66.0(undici@8.14.0)(zod@4.6.7):
+  openai@7.66.0(undici@8.14.0)(ws@8.23.1)(zod@4.6.7):
     optionalDependencies:
       undici: 8.14.0
+      ws: 8.23.1
       zod: 4.6.7
 
   optionator@0.9.4:
@@ -9858,6 +9885,8 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
+
+  ws@8.23.1: {}
 
   wsl-utils@1.0.1:
     dependencies:
