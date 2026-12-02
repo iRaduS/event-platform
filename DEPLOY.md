@@ -4,15 +4,27 @@ One virtual machine, the same Compose files as the repository, HTTPS by Caddy. T
 public URL that works on phones, with three api instances behind the proxy, exactly the topology
 that `make load-test` measures (see [README.md](README.md#scale)).
 
-What was tested and what was not: the Compose files, the proxy, the three instances and the load
-test ran on a laptop over plain HTTP. **Untested:** a real VM, real DNS and a real certificate,
-because no account or server could be created while writing this. The steps below follow the
-files in this repository and the official Docker and Caddy behaviour; if a step fails, the
-command's own error message is the place to start.
+**Tested on 2 December 2026**, step by step as written below, on a DigitalOcean droplet in
+Frankfurt (2 vCPU, 2 GB RAM, Ubuntu 24.04, Docker 29.10, Compose v5.8) with an sslip.io name and
+the cloud firewall from step 3:
+
+- Let's Encrypt issued the certificate on the first start; plain HTTP redirects to HTTPS, and HSTS
+  and the CSP are on every response. From outside, only 22, 80 and 443 answer.
+- The whole path through the public URL works: catalog, quiz, recommendations from `ml`, the
+  weather plan, Nova live with tool calls and her ElevenLabs voice, a hold for two, a simulated
+  order with an idempotent replay, the live ticket and all five passport stamps.
+- After a reboot of the VM every container came back on its own in about 45 seconds, with the
+  orders still there.
+
+**Not run on a VM:** `make load-test` and `make drop-test`. The load-test figures in the README
+come from a laptop, and on a public deployment the drop test would sell the drop tier's tickets.
+If a step fails, the command's own error message is the place to start.
 
 ## 1. Rent one VM
 
 - **Size:** 4 GB RAM, 2 vCPU, 40 GB disk or more. **OS:** Ubuntu Server LTS (24.04 or 26.04).
+  2 GB with the 4 GB of swap from step 4 also works for a demo: the build finished and the running
+  stack used about 1.2 GB of RAM, with almost no swap. Take 4 GB for headroom under real traffic.
 - **Where:** any provider with a public IPv4 address and a cloud firewall, for example Hetzner
   Cloud or DigitalOcean. Pick the region closest to the audience.
 - **Cost, roughly:** a few euros a month at Hetzner, about 20 to 25 US dollars a month at
@@ -166,7 +178,7 @@ Set for you by the Compose files, nothing to write:
 docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build --wait --wait-timeout 1200
 ```
 
-The first build takes several minutes (it was not timed on a VM). `--wait` returns once db, redis,
+On the 2 GB droplet the first build and start took under four minutes. `--wait` returns once db, redis,
 ml and the three api instances are healthy and the proxy is running. Caddy then asks Let's Encrypt
 for the certificate, which needs DNS (step 2) and ports 80 and 443 (step 3) to be right.
 
@@ -214,7 +226,8 @@ its firewall) at the provider, which ends the billing.
   Wi-Fi, over HTTPS, and the request goes through the proxy to one of three api instances.
 - **With keys** in `.env`, Nova is live but capped: 10 messages a minute per session, 30 live turns
   a minute per IP, and 300 LLM turns (Nova and Studio together) and 100 voice clips per UTC day for
-  the whole platform, at most a third of each from any one address (so one table of guests on the
+  the whole platform (the tested deployment ran tighter: 10, 150 and 40), at most a third of each
+  from any one address (so one table of guests on the
   same Wi-Fi cannot use up the day). Past any cap she answers from her scripts, labelled "demo",
   and the voice falls back to the browser. Without keys everything runs in demo mode, exactly as
   locally.

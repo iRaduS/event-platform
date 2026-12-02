@@ -409,7 +409,8 @@ design/               the design export the UI follows (not used at runtime)
 - **IPv6 visitors behind Docker's userland proxy** reach the proxy from the Docker gateway's
   address, so they would share one entry in the per-IP limits; [DEPLOY.md](DEPLOY.md) says not to
   publish an IPv6 record.
-- **Automatic HTTPS is configured but untested here**: no real domain or certificate was tried.
+- **Automatic HTTPS was tested once, on a single VM** with an sslip.io name (see
+  [DEPLOY.md](DEPLOY.md)), not with a domain of our own or a renewal.
 - **`X-Served-By` names the instance that answered**, for the load test; Caddy sends it only to
   private client addresses, so a public deployment does not.
 - **The api port is published on all interfaces by default**, so a phone on the same Wi-Fi can try

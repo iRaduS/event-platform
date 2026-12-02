@@ -618,6 +618,6 @@ capacity.
   claimed, before the capture returns; Turnstile has no web widget yet; Organizer Studio has one
   shared key, not accounts; `GET /api/tickets/:id` is protected only by the ticket's random UUID;
   the CSP allows inline styles; Redis keeps nothing on disk, and while it is down each instance
-  counts the rate limits on its own; the voice clip cache is per instance; automatic HTTPS is
-  configured but untested on a real domain. The README lists them all under
+  counts the rate limits on its own; the voice clip cache is per instance; automatic HTTPS was
+  tested once, on a VM with an sslip.io name, not through a renewal. The README lists them all under
   [known limits](README.md#known-limits).
