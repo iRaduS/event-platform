@@ -24,9 +24,18 @@ export const LOCK_SESSION_TIER = `
   SELECT pg_advisory_xact_lock(${SESSION_TIER_LOCK_SPACE}, hashtext($2::text || ':' || $1::text))`;
 
 /**
- * Then one active hold per session and tier: a reload at checkout or a changed quantity replaces
- * the hold instead of hoarding a second one. Same exactly-once pattern as RELEASE_HOLD; with no
- * active hold on the tier it touches no tier row.
+ * The session's live hold on the tier, if any. Same quantity: the reserve hands it back as it
+ * is, so a reload at checkout keeps its deadline instead of starting a new ten minutes.
+ */
+export const FIND_LIVE_SESSION_TIER_HOLD = `
+  SELECT id, tier_id, qty, expires_at, extended, now() AS server_now
+    FROM holds
+   WHERE tier_id = $1 AND session_id = $2 AND status = 'active' AND expires_at > now()`;
+
+/**
+ * Otherwise one active hold per session and tier: a changed quantity replaces the hold instead
+ * of hoarding a second one, and an overdue hold the sweep has not reached yet goes too. Same
+ * exactly-once pattern as RELEASE_HOLD; with no active hold on the tier it touches no tier row.
  */
 export const RELEASE_SESSION_TIER_HOLDS = `
   WITH released AS (
@@ -42,9 +51,17 @@ export const RELEASE_SESSION_TIER_HOLDS = `
    WHERE t.id = returned.tier_id
   RETURNING returned.qty`;
 
+/**
+ * A replacement ($4, the live hold it replaces) inherits that hold's deadline and extension, so
+ * changing the quantity buys no time; with $4 null the hold gets the full ten minutes.
+ */
 export const INSERT_HOLD = `
-  INSERT INTO holds (tier_id, session_id, qty, status, expires_at)
-  VALUES ($1, $3, $2, 'active', now() + interval '${HOLD_MINUTES} minutes')
+  INSERT INTO holds (tier_id, session_id, qty, status, expires_at, extended)
+  SELECT $1, $3, $2, 'active',
+         coalesce(replaced.expires_at, now() + interval '${HOLD_MINUTES} minutes'),
+         coalesce(replaced.extended, false)
+    FROM (VALUES (1)) AS fresh
+    LEFT JOIN holds replaced ON replaced.id = $4::uuid
   RETURNING id, tier_id, qty, expires_at, extended, now() AS server_now`;
 
 /**

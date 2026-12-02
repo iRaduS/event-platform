@@ -4,6 +4,7 @@ import type { Pool } from 'pg';
 import type { Database } from '../database/database.types.js';
 import type { HoldRecord } from './hold.mapper.js';
 import {
+  FIND_LIVE_SESSION_TIER_HOLD,
   INSERT_HOLD,
   LOCK_SESSION_TIER,
   RELEASE_EXPIRED_HOLDS,
@@ -22,6 +23,17 @@ interface HoldRow {
   server_now: Date;
 }
 
+function toRecord(row: HoldRow): HoldRecord {
+  return {
+    id: row.id,
+    tierId: row.tier_id,
+    qty: row.qty,
+    expiresAt: row.expires_at,
+    extended: row.extended,
+    serverNow: row.server_now,
+  };
+}
+
 /** Raw SQL for every statement that moves tickets: reserve, release, expire. */
 @Injectable()
 export class InventoryRepository {
@@ -32,7 +44,8 @@ export class InventoryRepository {
   }
 
   /**
-   * The hold, replacing this session's active hold on the tier, or null when the tier has fewer
+   * The session's hold on the tier for `qty` tickets: its live hold when that is already for
+   * `qty`, else a new one that replaces it (keeping its deadline). Null when the tier has fewer
    * than `qty` left once that hold is back; then nothing is written and the old hold stays.
    */
   async reserve(tierId: string, qty: number, sessionId: string): Promise<HoldRecord | null> {
@@ -40,24 +53,24 @@ export class InventoryRepository {
     try {
       await client.query('BEGIN');
       await client.query(LOCK_SESSION_TIER, [tierId, sessionId]);
+      const live = await client.query<HoldRow>(FIND_LIVE_SESSION_TIER_HOLD, [tierId, sessionId]);
+      const [current] = live.rows;
+      if (current?.qty === qty) {
+        await client.query('COMMIT');
+        return toRecord(current);
+      }
       await client.query(RELEASE_SESSION_TIER_HOLDS, [tierId, sessionId]);
       const reserved = await client.query(RESERVE_TICKETS, [tierId, qty]);
       if (reserved.rowCount === 0) {
         await client.query('ROLLBACK');
         return null;
       }
-      const { rows } = await client.query<HoldRow>(INSERT_HOLD, [tierId, qty, sessionId]);
+      const replaced = current?.id ?? null;
+      const inserted = await client.query<HoldRow>(INSERT_HOLD, [tierId, qty, sessionId, replaced]);
       await client.query('COMMIT');
-      const [row] = rows;
+      const [row] = inserted.rows;
       if (!row) throw new Error('INSERT ... RETURNING returned no row');
-      return {
-        id: row.id,
-        tierId: row.tier_id,
-        qty: row.qty,
-        expiresAt: row.expires_at,
-        extended: row.extended,
-        serverNow: row.server_now,
-      };
+      return toRecord(row);
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
       throw error;
