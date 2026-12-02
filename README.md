@@ -2,6 +2,8 @@
 
 White-label ticketing prototype for EPS, the engine behind Beach, Please! and NIBIRU.
 
+# Live demo: [206-189-49-148.sslip.io](https://206-189-49-148.sslip.io)
+
 - **Run:** `docker compose up --build` (or `make up`), then open http://localhost:3000. No `.env`,
   key or internet connection is needed: without them the app runs in [demo mode](#demo-mode).
 - **Real:** only `data/seed_facts.json` (venue, 2027 dates, Galaxia's public price, sources).
