@@ -1,0 +1,90 @@
+# Scale overlay: docker compose -f docker-compose.yml -f docker-compose.scale.yml up --build
+# A Caddy proxy, the only published service, in front of three api instances that share db,
+# redis and ml. The same topology runs `make load-test` locally and the public demo (DEPLOY.md).
+
+# What every api instance adds to the base api. Its host port is dropped: only the proxy is
+# reachable from outside.
+x-api-instance: &api-instance
+  ports: !reset []
+  environment:
+    # One hop: Caddy. Without it every visitor would be the proxy's address, and the per-address
+    # rate ceiling and Nova's per-IP budget would be shared by everyone.
+    TRUST_PROXY: '1'
+    COOKIE_SECURE: ${COOKIE_SECURE:-}
+    # Required: otherwise the instances agree on a random key in Redis, and after a Redis restart
+    # tokens crossing instances can be refused for up to a minute.
+    DROP_TOKEN_SECRET: ${DROP_TOKEN_SECRET:?set DROP_TOKEN_SECRET (32+ characters) in .env}
+  ulimits:
+    nofile: { soft: 65536, hard: 65536 }
+
+services:
+  api:
+    <<: *api-instance
+
+  # The api migrates and seeds at boot, so the other two start once the first is healthy.
+  api-2:
+    <<: *api-instance
+    extends: { file: docker-compose.yml, service: api }
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api-3:
+    <<: *api-instance
+    extends: { file: docker-compose.yml, service: api }
+    depends_on:
+      api:
+        condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    environment:
+      # Empty: plain HTTP on :80. A domain name: automatic HTTPS for it.
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and the ACME account survive restarts and rebuilds.
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - '${PROXY_BIND:-0.0.0.0}:${PROXY_HTTP_PORT:-80}:80'
+      - '${PROXY_BIND:-0.0.0.0}:${PROXY_HTTPS_PORT:-443}:443'
+      - '${PROXY_BIND:-0.0.0.0}:${PROXY_HTTPS_PORT:-443}:443/udp'
+    # Root inside the container only to bind 80 and 443; every other capability is dropped.
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/tmp]
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    depends_on:
+      api:
+        condition: service_healthy
+      api-2:
+        condition: service_healthy
+      api-3:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # `make load-test` only: the visitors run here, inside the Compose network, aimed at the
+  # proxy, so the host's port forwarding and file-descriptor limit are not what is measured.
+  loadgen:
+    profiles: [load-test]
+    image: node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+    user: node
+    working_dir: /scripts
+    volumes:
+      - ./scripts:/scripts:ro
+    command: ['node', 'load-test/generator.ts']
+    environment:
+      TARGET_URL: http://proxy
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+
+volumes:
+  caddy-data:
+  caddy-config:
