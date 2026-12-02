@@ -13,6 +13,7 @@ flowchart LR
     api["api · NestJS<br/>REST, SSE, the Vite build<br/>port 3000, published"]
     ml["ml · FastAPI, scikit-learn<br/>port 8000, internal"]
     db[("db · PostgreSQL 16<br/>port 5432, internal")]
+    redis[("redis · Redis 8<br/>port 6379, internal")]
   end
   llm["LLM provider<br/>Anthropic or OpenAI-compatible"]
   meteo["Open-Meteo"]
@@ -20,6 +21,7 @@ flowchart LR
   youtube["YouTube embed"]
   browser -->|"/api, SSE, static files"| api
   api -->|"SQL, pool of 20"| db
+  api -->|"counters, flags, 2 s caches"| redis
   api -->|"/recommend, /items"| ml
   api -.->|"only with a key"| llm
   api -.->|"online, event within 16 days"| meteo
@@ -28,10 +30,16 @@ flowchart LR
 ```
 
 - **Only `api` is published.** It serves the built web app with an SPA fallback, REST under
-  `/api` and Nova's SSE stream. `db` and `ml` are reachable only on the Compose network.
-- **Boot order.** Compose starts `api` once `db` and `ml` are healthy. The api applies the Drizzle
-  migrations under a Postgres advisory lock, seeds an empty database from `data/generated/` in one
-  transaction, then listens. It reports healthy only when `GET /api/health` sees both `db` and `ml`.
+  `/api` and Nova's SSE stream. `db`, `redis` and `ml` are reachable only on the Compose network.
+  `API_BIND` picks the host interface of the published port.
+- **Boot order.** Compose starts `api` once `db`, `redis` and `ml` are healthy. The api applies the
+  Drizzle migrations under a Postgres advisory lock, seeds an empty database from `data/generated/`
+  in one transaction, then listens. It reports healthy only when `GET /api/health` sees both `db`
+  and `ml`; `redis` is reported (`ok`, `down`, or `off` without `REDIS_URL`) but a Redis outage
+  degrades the api instead of making it unhealthy (see [shared state](#shared-state-redis)).
+- **Redis** holds the state that would otherwise sit in one api process's memory, so several api
+  instances can serve together ([scale topology](#scale-topology)). It keeps nothing on disk
+  (`--save ''`, no append-only file): everything in it has a TTL or is rebuilt on demand.
 - **The ml image trains at build time.** Its Dockerfile regenerates the dataset from the seed,
   validates it and runs `train.py`, so the container downloads and trains nothing at run time.
 - **Contracts.** `packages/contracts` holds the zod schemas for every route, SSE event and theme;
@@ -46,14 +54,22 @@ guard, and `orders.request_hash` for idempotency.
 ## The atomic hold
 
 `POST /api/holds` runs this transaction (`apps/api/src/holds/inventory.sql.ts` and
-`inventory.repository.ts`; `HOLD_MINUTES` is 10). The first two statements replace the session's
-earlier hold on the same tier; the last two are the hold from `CLAUDE.md`:
+`inventory.repository.ts`; `HOLD_MINUTES` is 10). The advisory lock and the first `SELECT` handle
+the session's earlier hold on the same tier; the decrement and the insert are the hold from
+`CLAUDE.md`:
 
 ```sql
 BEGIN;
 
 SELECT pg_advisory_xact_lock(${SESSION_TIER_LOCK_SPACE}, hashtext($2::text || ':' || $1::text));
 
+-- The session's live hold on this tier, if any.
+SELECT id, tier_id, qty, expires_at, extended, now() AS server_now
+  FROM holds
+ WHERE tier_id = $1 AND session_id = $2 AND status = 'active' AND expires_at > now();
+-- Same quantity: COMMIT and answer that hold as it is, deadline included (a reload at checkout).
+
+-- Otherwise release the session's active hold on the tier and return its tickets.
 WITH released AS (
   UPDATE holds SET status = 'released'
    WHERE tier_id = $1 AND session_id = $2 AND status = 'active'
@@ -72,8 +88,13 @@ UPDATE ticket_tiers SET available = available - $2
 RETURNING available;
 -- no row: ROLLBACK and answer 409 sold_out; nothing is written and the earlier hold stays
 
-INSERT INTO holds (tier_id, session_id, qty, status, expires_at)
-VALUES ($1, $3, $2, 'active', now() + interval '${HOLD_MINUTES} minutes')
+-- $4 is the live hold being replaced, or null: a replacement keeps its deadline and extension.
+INSERT INTO holds (tier_id, session_id, qty, status, expires_at, extended)
+SELECT $1, $3, $2, 'active',
+       coalesce(replaced.expires_at, now() + interval '${HOLD_MINUTES} minutes'),
+       coalesce(replaced.extended, false)
+  FROM (VALUES (1)) AS fresh
+  LEFT JOIN holds replaced ON replaced.id = $4::uuid
 RETURNING id, tier_id, qty, expires_at, extended, now() AS server_now;
 
 COMMIT;
@@ -92,9 +113,12 @@ COMMIT;
   transaction, so every active hold has tickets behind it and a refused buyer writes nothing.
 - **`CHECK (available >= 0)` is the backstop**, with `CHECK (available <= capacity)` and
   `CHECK (qty between 1 and 6)`: a bug in any other statement would fail instead of overselling.
-- **One active hold per session and tier.** A reload at `/checkout` or a changed quantity posts a
-  new hold; its transaction first releases the session's active hold on that tier, with the same
-  exactly-once pattern as the release and the sweep, then takes the new quantity. The advisory
+- **One active hold per session and tier, and a reload buys no time.** A reload at `/checkout`
+  posts the same tier and quantity again and gets the session's live hold back unchanged, deadline
+  included, without touching the stock. A changed quantity releases the session's active hold on
+  that tier, with the same exactly-once pattern as the release and the sweep, then takes the new
+  quantity; the new hold inherits the old one's deadline and extension. An overdue hold the sweep
+  has not reached yet is released too, and the new hold gets a fresh ten minutes. The advisory
   lock, taken before any row lock, makes one session's holds on one tier run one at a time, so the
   release always sees the previous hold; other sessions never share it, so a drop's buyers still
   meet only at the tier's row lock. A partial unique index on `(session_id, tier_id) WHERE status =
@@ -150,15 +174,19 @@ until it is fixed. The error is never hidden, for example by capping `available`
    match; otherwise the answer is 409 `already_used`.
 3. The hold must belong to the session, be active and unexpired, be at least 3 seconds old by the
    database clock (else 429), and the request must name one holder per ticket.
-4. The simulated payment waits 1.5 seconds. A declined one (402) writes nothing, so the hold stays
-   active and the key stays free for the retry.
-5. One transaction converts the hold with a conditional update (`status = 'active'` and
+4. **Authorize.** The simulated payment waits 1.5 seconds and reserves the money. A declined one
+   (402) writes nothing, so the hold stays active and the key stays free for the retry.
+5. **Claim.** One transaction converts the hold with a conditional update (`status = 'active'` and
    `expires_at > now()` in its `WHERE`), computes the total from the tier (`price_cents + fee_cents`,
    times `qty`), and inserts the order and the named tickets with 192-bit random QR tokens.
+6. **Capture or void.** Only an order that was written is captured. If the hold expired or went
+   to a concurrent order during the 1.5-second wait, the claim matches nothing (or hits a unique
+   constraint) and the authorization is voided, so money is never taken for a ticket that was not
+   issued.
 
-The simulated payment runs before the hold is claimed, which is fine for a payment that cannot
-take money. With a real PSP the order flips: claim the hold first (a `paying` status, or a pending
-order under the `hold_id` UNIQUE), pass the idempotency key to the PSP, then finalise.
+The same sequence fits a real PSP, with the idempotency key passed to it; a capture that fails
+after the order is written would then need a compensation step (cancel the order, return the
+tickets).
 
 Behind the conditional update, `orders.hold_id` and `orders.idempotency_key` are both `UNIQUE`. A
 concurrent retry or a second order on the same hold finds the hold already converted, or hits one of
@@ -171,8 +199,9 @@ one hold, so a dropped connection never pays twice.
 Before any ticket moves, `POST /api/holds` passes these checks. The drop token applies only to drop
 tiers (`drop = true`; in the seed, `nebula-x-2027-ultra-vip`), the rest to every tier:
 
-- **Rate limits.** `@nestjs/throttler` is a global guard with two counters per route. Per
-  session: 10 calls per minute on holds, orders, drop tokens, Nova and Organizer Studio (speech
+- **Rate limits.** `@nestjs/throttler` is a global guard with two counters per route, kept in
+  Redis so every api instance counts the same visitor together (a fixed one-minute window opened
+  by the first call). Per session: 10 calls per minute on holds, orders, drop tokens, Nova and Organizer Studio (speech
   20), and 120 on every other route. Per IP: a flood ceiling of 20,000 per minute, wide because
   festival Wi-Fi and carrier NAT put many fans behind one address. `/api/health` is exempt. The
   per-session counter shares capacity fairly between visitors, but it is no bot defence: a script
@@ -181,7 +210,9 @@ tiers (`drop = true`; in the seed, `nebula-x-2027-ultra-vip`), the rest to every
   proxy in front.
 - **Drop token.** `POST /api/drops/:tierId/token` (rate-limited) returns
   `<expiry>.<HMAC-SHA256(session:tier:expiry)>`, valid 120 seconds. It is stateless, so any instance
-  can verify it (with `timingSafeEqual`), and bound to one session and one tier. In production a
+  can verify it (with `timingSafeEqual`), and bound to one session and one tier. The key is
+  `DROP_TOKEN_SECRET`, or else one random key that the first instance stores in Redis
+  (set-if-absent) and every instance reads. In production a
   waiting room would hand it out; here it is issued on request.
 - **Honeypot.** `POST /api/holds` accepts a `website` field that people never fill; any value blocks
   the request. Validation lets it through on purpose, so the guard, not a 400, answers.
@@ -192,15 +223,27 @@ tiers (`drop = true`; in the seed, `nebula-x-2027-ultra-vip`), the rest to every
 - **Minimum checkout time.** An order sooner than 3 seconds after its hold is refused with 429. The
   web client waits out the remainder for a fast human.
 
-The tier's drop flag is cached for 30 seconds; inventory is never cached. The Drop Lab reads
-`GET /api/drops/stats`: capacity, available, held, sold and oversold per drop tier from the
-database, and the count of `POST /holds` answers by status since the instance started.
+- **Drop gate.** With Redis, a tier seen at zero (a hold that took its last ticket, or a refusal
+  when none are left) is flagged `soldout:<tier>` for 2 seconds, and every successful hold leaves a
+  marker `hold:<session>:<tier>` that lives as long as the hold plus 30 seconds. While the flag is
+  up, a session without a marker gets 409 `sold_out` at once, with no Postgres statement; a session
+  holding tickets on the tier always goes through, to reload, change quantity or check out. The
+  flag can only refuse early, never sell: Postgres still decides every sale, and the short TTL
+  offers released or expired tickets again within seconds. If Redis errs, the gate lets every
+  request through to Postgres.
+
+The tier's drop flag is cached for 30 seconds in each process; inventory is never cached. The Drop
+Lab reads `GET /api/drops/stats`: capacity, available, held, sold and oversold per drop tier from
+the database, and the count of `POST /holds` answers by status, kept in Redis, so it covers every
+instance since Redis started.
 
 ### Drop test result
 
 `make drop-test` sends 5,000 `POST /api/holds` from 5,000 sessions, 500 at a time, for 100 tickets,
 each after taking its drop token, then reads Postgres. Four runs on 2 December 2026, on a MacBook
 with 8 GB RAM and Docker Desktop; the fourth is the latest, on `main`:
+
+<!-- LEAD: single-stack drop-test numbers from the eps-main baseline go here -->
 
 | Run | 201 created | 409 sold out | 5xx | Hold p50 | Hold p95 | Database                          | Result                    |
 | --- | ----------- | ------------ | --- | -------- | -------- | --------------------------------- | ------------------------- |
@@ -211,7 +254,108 @@ with 8 GB RAM and Docker Desktop; the fourth is the latest, on `main`:
 
 The latency is queueing, not work: one api instance has 20 pooled connections for 500 requests in
 flight, and every buyer of the tier waits for the same row lock. The
-[path to production](#path-to-production) starts from these two queues.
+[path to production](#path-to-production) starts from these two queues. The same drop through a
+proxy and three instances, with up to 10,000 simultaneous visitors, is in the README's
+[Scale](README.md#scale) section: every run stayed exact (100 holds, nothing oversold), and none
+passed on the swapping laptop it ran on.
+
+## Shared state (Redis)
+
+Everything the api instances must agree on, and that is not a sale, lives in Redis
+(`apps/api/src/shared-state/`). Features use a small `SharedStore` port (get, set with TTL,
+set-if-absent, delete, increment with a window); without `REDIS_URL` it is the process's memory.
+
+| Key                                                     | Value      | TTL             | Used for                                                        |
+| ------------------------------------------------------- | ---------- | --------------- | --------------------------------------------------------------- |
+| `throttle:<throttler key>`                              | counter    | 60 s window     | rate limits, per session and per IP                             |
+| `budget:ip:<ip>`                                        | counter    | 60 s            | Nova's live turns per IP                                        |
+| `budget:turns:<UTC date>`, `budget:voice:<UTC date>`    | counter    | 26 h            | daily LLM turns (Nova and Studio), voice clips                  |
+| `budget:{turns,voice}:<UTC date>:ip:<ip>`               | counter    | 26 h            | each address's share of them, at most a third                   |
+| `soldout:<tier>`                                        | `1`        | 2 s             | the drop gate's flag                                            |
+| `hold:<session>:<tier>`                                 | hold id    | the hold + 30 s | the drop gate's marker; refreshed on extend, deleted on release |
+| `catalog:events`, `catalog:event:<id>`                  | JSON       | 2 s             | catalog cache; one load per process on a miss; Studio drops it  |
+| `weather:<first day>/<last day>`                        | JSON       | 30 min          | Open-Meteo forecast cache                                       |
+| `drop-token:key`                                        | random key | none            | signs drop tokens when `DROP_TOKEN_SECRET` is unset             |
+| `drops:responses:{created,soldOut,rateLimited,blocked}` | counter    | none            | the Drop Lab's answer counts                                    |
+
+- **Failure rules: no Redis error fails a request.** Commands time out after 500 ms and fail at
+  once while the connection is down (no offline queue). After a failed or timed-out command, the
+  instance refuses Redis commands at once for a second, then lets one probe, so a Redis that hangs
+  costs one timeout, not one per command. The outage and the recovery are logged once each.
+  - The catalog and weather caches, the sold-out flag and the markers **fail open**: the request
+    goes to Postgres or Open-Meteo as if nothing were cached.
+  - Nova's budget **fails closed**: the scripted route, which costs nothing.
+  - Rate limits fall back to each process's own memory, the drop-token key to the process's own
+    key (a token then verifies only on the instance that issued it), and a lost Drop Lab count is
+    ignored.
+  - `GET /api/health` reports `redis: down`, but the Compose healthcheck reads only `db` and `ml`:
+    the api is degraded, not unhealthy.
+- **Shared across instances:** rate limits, Nova's budget, the sold-out flag and markers, the
+  catalog and weather caches, the drop-token key and the Drop Lab counts. **Not shared:** the
+  30-second tier drop-flag cache, the voice audio cache, and the fallbacks during an outage.
+- **A Redis restart** resets counters, budgets and the generated drop-token key, by design; set
+  `DROP_TOKEN_SECRET` to keep tokens valid across it.
+- **One process** (no `REDIS_URL`: the tests, `pnpm dev`): the drop gate and the catalog cache are
+  off, everything else runs in memory as before.
+- **Postgres stays the only place a ticket is sold.** Nothing in Redis grants a hold or changes
+  stock; the worst a stale key can do is refuse a buyer for two seconds or show a catalog stock two
+  seconds old.
+
+## Scale topology
+
+`docker-compose.scale.yml` adds, on top of the base file, a Caddy proxy (the only published
+service, configured in `deploy/Caddyfile`) and two more api instances; how to run it and the load
+test's results are in the README's [Scale](README.md#scale) section, the public deployment in
+[DEPLOY.md](DEPLOY.md).
+
+```mermaid
+flowchart LR
+  visitors["Browsers"]
+  subgraph compose["docker compose -f docker-compose.yml -f docker-compose.scale.yml"]
+    proxy["proxy · Caddy<br/>80 and 443, published"]
+    api1["api"]
+    api2["api-2"]
+    api3["api-3"]
+    db[("db")]
+    redis[("redis")]
+    ml["ml"]
+  end
+  visitors --> proxy
+  proxy --> api1 & api2 & api3
+  api1 & api2 & api3 --> db & redis & ml
+```
+
+- **Balancing.** `least_conn`, so long SSE streams count as open connections. Active health checks
+  on `GET /api/health` every 10 seconds take an instance out after three failures in a row. There
+  are no passive checks: in the first load-test run they counted overload as failure, took every
+  instance out and answered 503. A request that cannot reach an instance is tried on another for
+  up to 5 seconds; by default Caddy retries only requests that could not connect, so a POST is
+  never sent twice.
+- **Bounded upstream pool.** At most 128 connections per instance, kept alive and reused. Excess
+  requests wait in the proxy instead of in the api's pool of 20 database connections, where they
+  would fail after 10 seconds, and the proxy never dials thousands of connections at once: in the
+  first run each new dial asked Docker's embedded DNS for the instance's address, and the lookups
+  timed out (502). Two faults remain (README, [Scale](README.md#scale)): the remaining dials still
+  resolve through that DNS, and the active health checks wait in the same pool, so under overload
+  they time out and take instances out (503). Resolving the upstreams once with a refresh
+  (Caddy's `dynamic` upstreams) and keeping health checks off the request queue come next.
+- **Boot.** Only `api` migrates and seeds an empty database: `api-2` and `api-3` wait until it is
+  healthy, and the proxy waits for all three. The migration's advisory lock would serialize them
+  anyway; the seed's "only if empty" check would not, so the order matters.
+- **Client address.** Caddy replaces a client's `X-Forwarded-For` with the address that connected
+  (no `trusted_proxies`), and the instances trust exactly one hop (`TRUST_PROXY=1`). A forged header
+  therefore changes neither the per-IP rate limit nor Nova's per-IP budget.
+- **Streams and compression.** `flush_interval -1`: Nova's events are not buffered. Compression
+  (zstd, gzip) applies to HTML, CSS, JavaScript, JSON and SVG, never to `text/event-stream`.
+- **Keep-alive.** Node closes an idle connection after 5 seconds by default; a proxy reusing one at
+  that moment gets a reset and answers 502. The api keeps them 65 seconds (`main.ts`), Caddy at most
+  60.
+- **Postgres connections.** Three pools of 20 make 60 of the default `max_connections` of 100. More
+  instances need a connection pooler first ([path to production](#path-to-production)).
+- **Every instance runs the expiry sweep** every 30 seconds. That is safe, because each hold leaves
+  `active` exactly once, only redundant.
+- **HTTPS.** With `SITE_ADDRESS` set to a domain name, Caddy obtains and renews a certificate
+  itself; its state lives in named volumes. Locally it serves plain HTTP on one port.
 
 ## Recommendations
 
@@ -285,6 +429,9 @@ size) and up to 20 earlier messages, and answers Server-Sent Events: `step {id, 
 - **Fallback.** If the live turn times out, fails or gives an unusable answer, the scripted route
   finishes it on the same stream, skipping UI actions already shown so tickets are never added
   twice, and ends with `done {mode: "demo"}`, which the UI labels.
+- **Budget.** Before a live turn, the shared spend budget is asked (30 turns a minute per IP, 300
+  a day for the platform); past it, or with Redis unreachable, the turn goes straight to the
+  scripted route ([security notes](#security-notes)).
 - **Demo traces.** Four JSON scripts in `apps/api/src/agent/scripts/`: the three chip questions
   (`packages/contracts/src/agent-demo.ts`) and a recommendation trace. A chip matches its script
   exactly; any other question goes through a keyword intent classifier (word prefixes in RO and EN,
@@ -377,12 +524,15 @@ order are written after it commits, and a failure there is logged, never shown t
 ## Path to production
 
 In this order, because each step removes the bottleneck the next one would hit. The drop test shows
-where the time goes today: requests queue for one of 20 pooled connections, then for one tier's row
-lock.
+where the time goes today: requests queue for one of 20 pooled connections per instance, then for
+one tier's row lock. Several api instances behind a proxy, with their shared state in Redis, are
+already in place ([scale topology](#scale-topology)); they add request capacity, not database
+capacity.
 
-1. **Caching.** Serve the catalog, event pages and recommendations for common profiles from a CDN or
-   a short-lived cache, never inventory. Every read that leaves Postgres frees a connection for
-   holds; the tier flag cache already does this for the drop path.
+1. **Caching.** The catalog is already cached for 2 seconds in Redis and late drop buyers are
+   refused from Redis's sold-out flag. Next: serve the catalog, event pages and recommendations
+   for common profiles from a CDN or read replicas, never inventory. Every read that leaves
+   Postgres frees a connection for holds.
 2. **Connection pooling.** PgBouncer in transaction mode lets many api instances share a bounded
    number of Postgres connections. The hold is short and transaction-scoped, which suits it (its
    advisory lock is transaction-scoped too); it can shrink to one statement after that lock (a CTE
@@ -392,7 +542,7 @@ lock.
    they must connect directly.
 3. **Waiting room.** Admit buyers at a rate the row lock can serve, and hand each the drop token the
    api already verifies. Latency then comes from the queue position the buyer can see, not from
-   lock contention, and the rate limits move from process memory to a shared store.
+   lock contention. The rate limits it would sit behind are already shared between instances.
 4. **Partitioning.** Partition `holds`, `orders` and `passport_events` by time so the sweep and the
    indexes stay small across drops. For one very hot tier, split its stock over several bucket rows
    and spend from a random bucket, so buyers queue on several locks instead of one.
@@ -412,6 +562,21 @@ lock.
 - **Session.** An anonymous random UUID in the `eps_sid` cookie: `httpOnly`, `SameSite=Lax`,
   30 days. It is `Secure` on HTTPS requests (behind a proxy, only with `TRUST_PROXY`) and always
   with `COOKIE_SECURE=true`. Holds, profile and passport hang off it; there are no accounts.
+- **Headers on every response** (`apps/api/src/security/security-headers.ts`, helmet), first in
+  the chain, so static files, body-parser errors and 404s carry them too:
+  `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+  img-src 'self'; font-src 'self'; connect-src 'self'; media-src 'self' blob:; frame-src
+  https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self';
+  frame-ancestors 'none'`, plus helmet's defaults (`X-Content-Type-Options: nosniff`, same-origin
+  COOP and CORP, `Origin-Agent-Cluster`), `X-Frame-Options: DENY`,
+  `Referrer-Policy: strict-origin-when-cross-origin` (YouTube refuses embeds without a referrer) and
+  `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)`; no
+  `X-Powered-By`. `frame-src` is the official embed, `media-src blob:` is Nova's voice. Inline
+  styles are allowed because the theme registry, sonner, vaul and Radix insert `<style>` at run
+  time; scripts never run inline, and in the browser the contracts switch zod to `jitless`
+  (`packages/contracts/src/eval-free.ts`), so nothing probes for `eval`. HSTS only with
+  `COOKIE_SECURE=true`, and no `upgrade-insecure-requests`, so http://localhost and a phone on the
+  LAN keep working.
 - **Cross-site writes refused.** A POST, PUT, PATCH or DELETE under `/api` whose `Sec-Fetch-Site`
   is neither `same-origin` nor `none` answers 403 before a session is minted. Clients that send no
   such header (curl, scripts) pass. Bodies are parsed as JSON only, so an HTML form on another site
@@ -421,14 +586,38 @@ lock.
   500 without details.
 - **Uniform answers.** All bot checks answer the same 403; another session's hold answers 404;
   ElevenLabs errors are never forwarded.
+- **Organizer Studio.** With `ORGANIZER_KEY` (at least 16 characters) set, `POST
+  /api/organizer/events` needs it in the `X-Organizer-Key` header, compared as SHA-256 digests with
+  `timingSafeEqual` after the rate-limit guard; otherwise 401 `unauthorized`. The web asks for it
+  once and keeps it in `sessionStorage` for the tab. Unset, Studio is open, as a local run needs.
+  Studio holds at most 50 events (409 `limit_reached`; seeded events do not count), checked again
+  under a lock when inserting. Names and briefs cannot carry control characters or bidirectional
+  overrides, names not `<` or `>` either, and Nova's prompt says catalog and tool text are data, never instructions.
+- **Nova's spend budget** (`apps/api/src/budget/nova-budget.ts`), on top of the per-session rate
+  limit: 30 live turns a minute per client IP (`NOVA_IP_TURNS_PER_MINUTE`), and per UTC day 300 LLM
+  turns for Nova and Studio drafts together (`NOVA_DAILY_TURNS`) and 100 ElevenLabs clips
+  (`NOVA_DAILY_VOICE_CLIPS`) for the whole platform; replaying a cached clip is free. Sessions are
+  free to mint, so no single client address may spend more than a third of either daily budget;
+  its own counter is checked first, so an address over its share spends nothing from the
+  platform's. Past a budget
+  Nova answers from her script with `done {mode: "demo"}`, speech answers 204 so the browser
+  speaks, and Studio uses its template. It fails closed: if Redis errs, the free path is taken.
+- **Containers.** `api` and `ml` run as non-root users, on a read-only root filesystem with a
+  tmpfs `/tmp`, with every capability dropped and `no-new-privileges`. The api's code is owned by
+  root and npm is not in its runtime image. The scale overlay's Caddy keeps only
+  `NET_BIND_SERVICE`, for ports 80 and 443, on a read-only filesystem. Every base image (node,
+  python, postgres, redis, caddy) is pinned by its multi-platform index digest, so a rebuild gets
+  the same image on amd64 and arm64; re-pin with `docker buildx imagetools inspect <image:tag>`.
 - **Model output is checked.** Nova's UI calls are validated against the contract and the catalog
   before they reach the browser. A Studio draft is bounded field by field, and the event it makes
   is checked against `eventSchema` (ASCII ids) and ml's tag rule before it is stored, so a bad row
   never reaches `GET /api/events`. ml refusing an item (4xx) is logged and skipped, not retried
   forever.
-- **Known limits.** Payment runs before the hold is claimed; Organizer Studio is open to anyone
-  (rate-limited only); no global budget for LLM and ElevenLabs spend; per-session limits are no bot
-  defence; rate limits and Drop Lab counters in memory per instance; `GET /api/tickets/:id`
-  protected only by the ticket's random UUID; Turnstile has no web widget yet; no CSP or HSTS
-  headers; the port is published on all interfaces; base images are pinned by tag, not digest. The
-  README lists them all under [known limits](README.md#known-limits).
+- **Known limits.** Per-session limits are no bot defence and there is no waiting room; a session
+  can re-hold its own tickets the moment its hold expires; an order is `paid` once the hold is
+  claimed, before the capture returns; Turnstile has no web widget yet; Organizer Studio has one
+  shared key, not accounts; `GET /api/tickets/:id` is protected only by the ticket's random UUID;
+  the CSP allows inline styles; Redis keeps nothing on disk, and while it is down each instance
+  counts the rate limits on its own; the voice clip cache is per instance; automatic HTTPS is
+  configured but untested on a real domain. The README lists them all under
+  [known limits](README.md#known-limits).
