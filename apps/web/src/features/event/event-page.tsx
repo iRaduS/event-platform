@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useEvent } from '@/features/catalog/use-events';
 import { useMessages } from '@/features/i18n/use-messages';
 import { useScreenTheme } from '@/features/theme/theme-store';
+import { WeatherSection } from '@/features/weather/weather-section';
 import { CartBar } from './cart-bar';
 import { EventHeading } from './event-heading';
 import { EventHero } from './event-hero';
@@ -39,6 +40,7 @@ export function EventPage() {
       <div className={`${COLUMNS} flex flex-wrap items-start gap-7 pt-6 pb-10`}>
         <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-5">
           <EventHeading event={event} />
+          <WeatherSection eventId={event.id} />
           <PriceLadder event={event} />
         </div>
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
