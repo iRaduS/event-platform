@@ -180,6 +180,8 @@ Luate de autor la S0 (1 decembrie 2026). Au aceeași greutate ca restul fișieru
   Speech acolo unde există. Opțională, pornită de om, fără autoplay.
 - **Calitatea codului:** module mici, pe funcționalități; fișiere scurte (țintă sub 150 de rânduri, niciunul peste
   250); comentarii doar pentru un „de ce” neevident; fără cod mort.
+- **Documentația** pentru evaluatori (`README.md`, `ARCHITECTURE.md`) e în engleză, ca restul codului
+  (decizie la S15b).
 - **Numele brandului** stă în seed, la `themes.<id>.name` (`NIBIRU`, `Beach, Please!`, `EPS`). Web și api îl
   citesc de acolo; nimeni nu-l scrie în cod.
 - **Ștampilele** (decizie la S8), după designul pașaportului. Serverul scrie câte un rând în `passport_events` per
