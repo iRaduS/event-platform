@@ -53,7 +53,8 @@
   --img-2: rgba(0, 90, 0, 0.5);
   --img-3: rgba(0, 255, 0, 0.18);
   --weave: rgba(255, 255, 255, 0.06);
-  --display-lh: 0.84;
+  /* The design's 0.84 makes Anton's stacked capitals touch once a long name wraps. */
+  --display-lh: 0.9;
   --h1: clamp(64px, 9.45vw, 136px);
   --h2: clamp(44px, 5vw, 72px);
   --h3: 24px;

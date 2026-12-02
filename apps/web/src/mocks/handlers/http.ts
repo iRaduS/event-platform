@@ -1,4 +1,4 @@
-import type { ApiError, ErrorCode } from '@eps/contracts';
+import type { ApiError, ErrorCode, Locale } from '@eps/contracts';
 import { HttpResponse } from 'msw';
 
 interface BodySchema<T> {
@@ -34,4 +34,9 @@ export async function parseBody<T>(request: Request, schema: BodySchema<T>) {
 
 export function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Generated texts exist in both languages; the API picks one from Accept-Language (default ro). */
+export function localeOf(request: Request): Locale {
+  return request.headers.get('Accept-Language')?.toLowerCase().startsWith('en') ? 'en' : 'ro';
 }

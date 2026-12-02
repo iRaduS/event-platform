@@ -24,6 +24,12 @@ function sweep(now = Date.now()): void {
   }
 }
 
+/** POST /organizer/events: a generated event joins the catalog with all its seats free. */
+export function addEvent(event: CatalogEvent): void {
+  MOCK_EVENTS.push(event);
+  for (const tier of event.tiers) available.set(tier.id, tier.capacity);
+}
+
 /** GET /events with live stock. */
 export function eventsWithStock(): CatalogEvent[] {
   sweep();

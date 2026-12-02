@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Outlet } from 'react-router';
 import { Toaster } from '@/components/ui/sonner';
 import { useCartCountSync } from '@/features/cart/cart-store';
@@ -27,7 +27,9 @@ export function RootLayout() {
         <div className="flex min-h-dvh flex-col bg-bg text-fg">
           <AppHeader brataraMode={handle?.bratara ?? 'full'} />
           <main className="flex flex-1 flex-col">
-            <Outlet />
+            <Suspense fallback={null}>
+              <Outlet />
+            </Suspense>
           </main>
         </div>
         <SpotlightLayer />

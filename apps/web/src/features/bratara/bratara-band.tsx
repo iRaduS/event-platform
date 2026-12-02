@@ -30,7 +30,8 @@ const actionVariants = cva(
   {
     variants: {
       viewport: {
-        phone: 'min-h-11 max-w-[124px] whitespace-normal',
+        // A wide-tracked uppercase theme (Beach, Please!) would wrap the label onto three lines.
+        phone: 'min-h-11 max-w-[136px] px-3 whitespace-normal tracking-[0.02em]!',
         laptop: 'min-h-8 whitespace-nowrap',
       },
     },
