@@ -1,0 +1,32 @@
+{
+  "eventId": "galaxia-2027",
+  "events": [
+    {
+      "type": "step",
+      "id": "weather",
+      "label": {
+        "ro": "Citesc vremea pentru {eventName}",
+        "en": "Reading the weather for {eventName}"
+      }
+    },
+    { "type": "ui", "tool": "show_weather_plan", "args": { "eventId": "{eventId}" } },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
+        "targetId": "weather-plan",
+        "text": {
+          "ro": "Planul după vreme pentru {eventName}",
+          "en": "The weather plan for {eventName}"
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Planul după vreme pentru {eventName} ({dates}) e pe ecran: ce iei cu tine, la ce oră să vii și alertele zilei.",
+        "en": "The weather plan for {eventName} ({dates}) is on screen: what to bring, when to arrive and the alerts of the day."
+      }
+    }
+  ]
+}

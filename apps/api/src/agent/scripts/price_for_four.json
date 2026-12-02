@@ -1,0 +1,70 @@
+{
+  "eventId": "galaxia-2027",
+  "fragments": {
+    "tierLine": {
+      "ro": "{tierName}: {groupTotal} ({perPerson} de persoană)",
+      "en": "{tierName}: {groupTotal} ({perPerson} per person)"
+    }
+  },
+  "events": [
+    {
+      "type": "step",
+      "id": "prices",
+      "label": {
+        "ro": "Citesc prețurile la {eventName}",
+        "en": "Reading the prices at {eventName}"
+      }
+    },
+    {
+      "type": "step",
+      "id": "fees",
+      "label": {
+        "ro": "Adun taxele pentru {qty} bilete",
+        "en": "Adding the fees for {qty} tickets"
+      }
+    },
+    {
+      "type": "ui",
+      "tool": "open_event",
+      "args": { "eventId": "{eventId}" },
+      "when": ["not_on_event"]
+    },
+    { "type": "ui", "tool": "scroll_to", "args": { "sectionId": "tiers" } },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
+        "targetId": "price-ladder",
+        "text": {
+          "ro": "După {riseDate}, {riseTier} trece la {risePerPerson} de persoană",
+          "en": "After {riseDate}, {riseTier} goes to {risePerPerson} per person"
+        }
+      },
+      "when": ["has_price_rise"]
+    },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
+        "targetId": "price-ladder",
+        "text": { "ro": "Toate prețurile includ taxele", "en": "Every price includes the fees" }
+      },
+      "when": ["no_price_rise"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "La {eventName} ({dates}), pentru {qty} persoane, cu taxe incluse: {tierLines}. Prețurile sunt la curs demo.",
+        "en": "At {eventName} ({dates}), for {qty} people, fees included: {tierLines}. Prices use the demo exchange rate."
+      }
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": " După {riseDate}, {riseTier} trece la {risePerPerson} de persoană.",
+        "en": " After {riseDate}, {riseTier} goes to {risePerPerson} per person."
+      },
+      "when": ["has_price_rise"]
+    }
+  ]
+}

@@ -28,6 +28,11 @@ export class ProfileRepository {
     return row;
   }
 
+  async find(sessionId: string): Promise<ProfileRow | undefined> {
+    const [row] = await this.db.select().from(profiles).where(eq(profiles.sessionId, sessionId));
+    return row;
+  }
+
   /** Adds `eventId` to one list and removes it from the other, in one statement. */
   async addToList(sessionId: string, list: 'liked' | 'disliked', eventId: string): Promise<void> {
     const other = list === 'liked' ? 'disliked' : 'liked';

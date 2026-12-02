@@ -10,5 +10,6 @@ import { RecoService } from './reco.service.js';
   imports: [MlModule, PassportEventsModule],
   controllers: [RecoController],
   providers: [FallbackRanker, RecoService],
+  exports: [RecoService],
 })
 export class RecoModule {}

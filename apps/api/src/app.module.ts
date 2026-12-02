@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AgentModule } from './agent/agent.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { AppConfigModule } from './config/app-config.module.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -31,6 +32,7 @@ import { WebAppModule } from './web/web-app.module.js';
     OrdersModule,
     TicketsModule,
     DropsModule,
+    AgentModule,
     WebAppModule,
   ],
 })

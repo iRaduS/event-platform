@@ -9,5 +9,6 @@ import { ProfileService } from './profile.service.js';
   imports: [PassportEventsModule],
   controllers: [ProfileController],
   providers: [ProfileRepository, ProfileService],
+  exports: [ProfileService],
 })
 export class ProfileModule {}
