@@ -65,4 +65,33 @@ describe('guards on every API route', () => {
       .expect(400);
     expect(apiErrorSchema.parse(form.body).code).toBe('validation_failed');
   });
+
+  it('sends the security headers outside and inside /api, without HSTS over plain HTTP', async () => {
+    const api = await t.newcomer().get('/api/events').expect(200);
+    const csp = String(api.headers['content-security-policy']);
+    for (const directive of [
+      "default-src 'self'",
+      "script-src 'self';",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ]) {
+      expect(csp).toContain(directive);
+    }
+    expect(csp).not.toMatch(/upgrade-insecure-requests|unsafe-eval|\*/);
+    // ServeStatic serves nothing under the testing module, so `/` ends in Express's own 404, which
+    // sets a stricter CSP of its own; the other headers still apply.
+    const page = await t.newcomer().get('/');
+    for (const { headers } of [page, api]) {
+      expect(headers).toMatchObject({
+        'x-content-type-options': 'nosniff',
+        'x-frame-options': 'DENY',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'cross-origin-opener-policy': 'same-origin',
+      });
+      expect(headers['permissions-policy']).toContain('camera=()');
+      expect(headers['strict-transport-security']).toBeUndefined();
+    }
+  });
 });
