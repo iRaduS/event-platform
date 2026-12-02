@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { SingleFlight } from '../common/single-flight.js';
 import { SharedStore } from '../shared-state/shared-store.js';
 import { type MetricDay, WEATHER_METRICS, type WeatherMetric } from './weather-data.js';
 
@@ -24,7 +25,7 @@ const metricDaysSchema = z.array(
  */
 @Injectable()
 export class ForecastCache {
-  private readonly fetching = new Map<string, Promise<MetricDay[]>>();
+  private readonly fetching = new SingleFlight();
 
   constructor(private readonly store: SharedStore) {}
 
@@ -32,15 +33,10 @@ export class ForecastCache {
     const key = `weather:${range}`;
     const cached = await this.store.get(key).catch(() => null);
     if (cached !== null) return metricDaysSchema.parse(JSON.parse(cached));
-    let days = this.fetching.get(key);
-    if (!days) {
-      days = fetch().finally(() => {
-        this.fetching.delete(key);
-      });
-      this.fetching.set(key, days);
-    }
-    const fetched = await days;
-    await this.store.set(key, JSON.stringify(fetched), TTL_MS).catch(() => undefined);
-    return fetched;
+    return this.fetching.run(key, async () => {
+      const fetched = await fetch();
+      await this.store.set(key, JSON.stringify(fetched), TTL_MS).catch(() => undefined);
+      return fetched;
+    });
   }
 }
