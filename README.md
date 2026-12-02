@@ -41,8 +41,8 @@ The curious → customer path on http://localhost:3000. RO is the default; the h
 1. **Portal** `/`: press "Descoperă în 3 tap-uri".
 2. **Quiz** `/quiz`: "Dansez toată noaptea", "Cu prietenii", then Latino and Electronic (each
    question can be skipped). Swipe the six posts labelled "demo": → likes, ← skips.
-3. **"Universul tău"** `/universe`: GALAXIA first (unless you skipped its post), its "De ce?" chips,
-   three more matches with total prices. "Nu e pentru mine" re-ranks the list.
+3. **"Universul tău"** `/universe`: GALAXIA first, its "De ce?" chips, three more matches with total
+   prices. "Nu e pentru mine" drops the top match and re-ranks the list.
 4. **Nova**: open the Brățara (click it, or Ctrl/Cmd+K), Nova tab, chip "Vin cu 3 prieteni, avem
    150 de euro de persoană". Nova lists her steps, spotlights the GALAXIA card, opens the event,
    spotlights the tiers and puts 4 × Acces General in the cart. The other two chips ask for the
