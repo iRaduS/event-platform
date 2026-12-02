@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { ticketTiers } from './catalog.js';
@@ -37,6 +38,11 @@ export const holds = pgTable(
     // Serves the expiry sweep, which only ever looks at active holds.
     index('holds_active_expires_at_idx')
       .on(t.expiresAt)
+      .where(sql`${t.status} = 'active'`),
+    // Backstop for the reserve, which releases a session's active hold on a tier before taking
+    // the new one; it also serves that lookup.
+    uniqueIndex('holds_session_tier_active_idx')
+      .on(t.sessionId, t.tierId)
       .where(sql`${t.status} = 'active'`),
     check('holds_qty_check', sql`${t.qty} between 1 and ${sql.raw(String(HOLD_MAX_QTY))}`),
     check('holds_status_check', sql`${t.status} in (${sqlStringList(HOLD_STATUSES)})`),

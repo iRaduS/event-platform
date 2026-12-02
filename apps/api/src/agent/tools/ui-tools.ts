@@ -1,9 +1,4 @@
-import {
-  agentTargetIdSchema,
-  type UiToolCall,
-  uiToolCallSchema,
-  type UiToolName,
-} from '@eps/contracts';
+import { type UiToolCall, uiToolCallSchema, type UiToolName } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { CatalogService } from '../../catalog/catalog.service.js';
@@ -39,9 +34,8 @@ export class AgentUiTools {
     const tierMissing = (id: string) => (ids.tiers.has(id) ? undefined : `No tier ${id}`);
     switch (call.tool) {
       case 'spotlight': {
-        const { targetId } = call.args;
-        if (!agentTargetIdSchema.safeParse(targetId).success) return `Unknown target ${targetId}`;
-        const [family, id = ''] = targetId.split(':');
+        // The contract already refused unknown target families; ids must also exist.
+        const [family, id = ''] = call.args.targetId.split(':');
         if (family === 'event-card') return eventMissing(id);
         if (family === 'tier') return tierMissing(id);
         return undefined;

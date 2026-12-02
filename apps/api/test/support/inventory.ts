@@ -27,6 +27,20 @@ export async function activeHeldTickets(db: Database, tierId: string): Promise<n
   return row?.tickets ?? 0;
 }
 
+export async function activeHolds(
+  db: Database,
+  sessionId: string,
+  tierId: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ holds: sql<number>`count(*)::int` })
+    .from(holds)
+    .where(
+      and(eq(holds.sessionId, sessionId), eq(holds.tierId, tierId), eq(holds.status, 'active')),
+    );
+  return row?.holds ?? 0;
+}
+
 /** Moves a hold's clock back, as if `seconds` had passed since it was made. */
 export async function ageHold(db: Database, holdId: string, seconds: number): Promise<void> {
   const shift = sql`make_interval(secs => ${seconds})`;

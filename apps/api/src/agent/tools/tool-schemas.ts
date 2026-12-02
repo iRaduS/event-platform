@@ -1,11 +1,14 @@
 import {
   AGENT_STATIC_TARGETS,
-  agentSectionIdSchema,
+  addToCartCallSchema,
   eventCardTarget,
   eventKindSchema,
   HOLD_MAX_QTY,
-  holdQtySchema,
   idSchema,
+  openEventCallSchema,
+  scrollToCallSchema,
+  showWeatherPlanCallSchema,
+  spotlightCallSchema,
   tierTarget,
   type UiToolName,
 } from '@eps/contracts';
@@ -52,16 +55,22 @@ const targetVocabulary = [
   `"${tierTarget('<tierId>')}" (one tier row on an event page)`,
 ].join(', ');
 
-/** Tools the client runs; the model only learns that the action was shown. */
+const spotlightArgs = spotlightCallSchema.shape.args;
+
+/**
+ * Tools the client runs; the model only learns that the action was shown. The argument schemas
+ * are the contract's, so what the model is told and what the client accepts cannot drift; only
+ * descriptions are added.
+ */
 export const uiToolSchemas = {
-  spotlight: z.object({
-    targetId: z.string().min(1).describe(`One of: ${targetVocabulary}`),
-    text: z.string().min(1).max(140).describe('Short caption next to it, in the answer language'),
+  spotlight: spotlightArgs.extend({
+    targetId: spotlightArgs.shape.targetId.describe(`One of: ${targetVocabulary}`),
+    text: spotlightArgs.shape.text.describe('Short caption next to it, in the answer language'),
   }),
-  scroll_to: z.object({ sectionId: agentSectionIdSchema }),
-  open_event: z.object({ eventId: idSchema }),
-  add_to_cart: z.object({ tierId: idSchema, qty: holdQtySchema }),
-  show_weather_plan: z.object({ eventId: idSchema }),
+  scroll_to: scrollToCallSchema.shape.args,
+  open_event: openEventCallSchema.shape.args,
+  add_to_cart: addToCartCallSchema.shape.args,
+  show_weather_plan: showWeatherPlanCallSchema.shape.args,
 } as const satisfies Record<UiToolName, z.ZodType>;
 
 export const TOOL_DESCRIPTIONS: Record<DataToolName | UiToolName, string> = {

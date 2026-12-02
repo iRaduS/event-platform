@@ -4,9 +4,10 @@ import {
   type AgentStreamRequest,
   agentStreamRequestSchema,
 } from '@eps/contracts';
-import { Body, Controller, Post, Res, UseGuards } from '@nestjs/common';
-import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
+import { Body, Controller, Post, Res } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
 import { SessionId } from '../session/session-id.decorator.js';
 import { AgentService } from './agent.service.js';
 import { sendAudio } from './speech/send-audio.js';
@@ -18,7 +19,7 @@ const SPEECH_PER_MINUTE = 20;
 
 /** Nova. Rate-limited per session and IP like the other guarded routes. */
 @Controller('agent')
-@UseGuards(ThrottlerGuard)
+@StrictRateLimit()
 export class AgentController {
   constructor(
     private readonly agent: AgentService,

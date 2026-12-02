@@ -1,5 +1,7 @@
 import {
   apiErrorSchema,
+  eventListResponseSchema,
+  idSchema,
   organizerEventCreateResponseSchema,
   recoResponseSchema,
 } from '@eps/contracts';
@@ -91,6 +93,28 @@ describe('POST /api/organizer/events', () => {
       '2027-08-20',
       '2027-08-22',
     ]);
+  });
+
+  it('makes ASCII ids from names whose letters do not decompose, and the catalog still parses', async () => {
+    stubMlItems();
+    const slugs = [];
+    for (const name of ['Straße Fest', 'Łódź Rock', 'Фестиваль']) {
+      const response = await t
+        .visitor()
+        .post('/api/organizer/events')
+        .send({ ...BRIEF, name })
+        .expect(201);
+      const { organizer, event } = organizerEventCreateResponseSchema.parse(response.body);
+      const ids = [organizer.id, event.id, ...event.tiers.map((tier) => tier.id)];
+      expect(ids.every((id) => /^[a-z0-9-]+$/.test(id) && idSchema.safeParse(id).success)).toBe(
+        true,
+      );
+      expect(event.tags.every((tag) => /^[a-z0-9][a-z0-9-]*$/.test(tag))).toBe(true);
+      slugs.push(organizer.id.slice(0, -5));
+    }
+    expect(slugs).toEqual(['strasse-fest', 'lodz-rock', 'festival']);
+    const catalog = await t.visitor().get('/api/events').expect(200);
+    expect(() => eventListResponseSchema.parse(catalog.body)).not.toThrow();
   });
 
   it('refuses an accent that is not a hex color', async () => {

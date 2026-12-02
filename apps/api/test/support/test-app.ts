@@ -20,15 +20,18 @@ export interface TestApp {
   app: NestExpressApplication;
   db: Database;
   visitor: (sessionId?: string) => Visitor;
+  /** A visitor with no session cookie yet. */
+  newcomer: () => Visitor;
   close: () => Promise<void>;
 }
 
-function visitorOf(server: HttpServer, sessionId: string): Visitor {
-  const cookie = `eps_sid=${sessionId}`;
+/** Without a session id, a first-time visitor: no cookie at all. */
+function visitorOf(server: HttpServer, sessionId?: string): Visitor {
+  const headers: Record<string, string> = sessionId ? { Cookie: `eps_sid=${sessionId}` } : {};
   return {
-    get: (path) => request(server).get(path).set('Cookie', cookie),
-    post: (path) => request(server).post(path).set('Cookie', cookie),
-    delete: (path) => request(server).delete(path).set('Cookie', cookie),
+    get: (path) => request(server).get(path).set(headers),
+    post: (path) => request(server).post(path).set(headers),
+    delete: (path) => request(server).delete(path).set(headers),
   };
 }
 
@@ -45,9 +48,9 @@ export async function startTestApp(): Promise<TestApp> {
 
   // Imported after the env is set: module options read it on import.
   const { AppModule } = await import('../../src/app.module.js');
-  const { configureApp } = await import('../../src/app.setup.js');
+  const { APP_OPTIONS, configureApp } = await import('../../src/app.setup.js');
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-  const app = moduleRef.createNestApplication<NestExpressApplication>();
+  const app = moduleRef.createNestApplication<NestExpressApplication>(APP_OPTIONS);
   configureApp(app);
   // An ephemeral port of its own: parallel requests share one listening server.
   await app.listen(0, '127.0.0.1');
@@ -57,6 +60,7 @@ export async function startTestApp(): Promise<TestApp> {
     app,
     db: app.get<Database>(getDrizzleToken()),
     visitor: (sessionId = randomUUID()) => visitorOf(server, sessionId),
+    newcomer: () => visitorOf(server),
     close: async () => {
       await app.close();
       await container.stop();

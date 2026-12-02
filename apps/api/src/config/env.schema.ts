@@ -25,6 +25,12 @@ export const envSchema = z.object({
   TRUST_PROXY: optionalString.transform((value) =>
     value !== undefined && /^\d+$/.test(value) ? Number(value) : value,
   ),
+  /**
+   * `true` marks the session cookie Secure on every response: set it when people reach the app
+   * over HTTPS. Unset, it is Secure only when the request itself is HTTPS (behind a proxy, only
+   * with TRUST_PROXY), so plain http://localhost keeps its session.
+   */
+  COOKIE_SECURE: z.preprocess(emptyAsUnset, z.stringbool().default(false)),
   /** Signs drop tokens. Unset: a random key per process, so tokens die with a restart. */
   DROP_TOKEN_SECRET: z.preprocess(emptyAsUnset, z.string().min(32).optional()),
   LLM_PROVIDER: z.preprocess(emptyAsUnset, z.enum(['anthropic', 'openai']).default('anthropic')),

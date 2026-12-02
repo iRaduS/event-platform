@@ -18,6 +18,7 @@ export const HOLD_ACTIVITY_ID = 'hold';
 export function useHoldBand(): void {
   const m = useMessages(checkoutMessages).band;
   const hold = useHoldStore((s) => s.hold);
+  const clockOffsetMs = useHoldStore((s) => s.clockOffsetMs);
   const extend = useHoldStore((s) => s.extend);
   const expire = useHoldStore((s) => s.expire);
   const push = useBrataraStore((s) => s.push);
@@ -58,9 +59,11 @@ export function useHoldBand(): void {
             },
           },
     });
-    const timer = setTimeout(expire, Math.max(0, Date.parse(hold.expiresAt) - Date.now()));
+    // Expires on the server's clock: `expiresAt` against this device's time plus the offset.
+    const msLeft = Date.parse(hold.expiresAt) - (Date.now() + clockOffsetMs);
+    const timer = setTimeout(expire, Math.max(0, msLeft));
     return () => {
       clearTimeout(timer);
     };
-  }, [hold, m, extend, expire, push, dismiss]);
+  }, [hold, clockOffsetMs, m, extend, expire, push, dismiss]);
 }

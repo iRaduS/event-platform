@@ -3,10 +3,11 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import type { Database } from '../database/database.types.js';
 import { events, organizers, ticketTiers } from '../database/schema/index.js';
 
+/** Whole rows, every column set, so they also map to the event the catalog will serve. */
 export interface NewOrganizerEvent {
-  organizer: typeof organizers.$inferInsert;
-  event: typeof events.$inferInsert;
-  tiers: (typeof ticketTiers.$inferInsert)[];
+  organizer: typeof organizers.$inferSelect;
+  event: typeof events.$inferSelect;
+  tiers: (typeof ticketTiers.$inferSelect)[];
 }
 
 @Injectable()

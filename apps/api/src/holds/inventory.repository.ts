@@ -5,9 +5,12 @@ import type { Database } from '../database/database.types.js';
 import type { HoldRecord } from './hold.mapper.js';
 import {
   INSERT_HOLD,
+  LOCK_SESSION_TIER,
   RELEASE_EXPIRED_HOLDS,
   RELEASE_HOLD,
+  RELEASE_SESSION_TIER_HOLDS,
   RESERVE_TICKETS,
+  TIERS_WITH_EXPIRED_HOLDS,
 } from './inventory.sql.js';
 
 interface HoldRow {
@@ -16,6 +19,7 @@ interface HoldRow {
   qty: number;
   expires_at: Date;
   extended: boolean;
+  server_now: Date;
 }
 
 /** Raw SQL for every statement that moves tickets: reserve, release, expire. */
@@ -27,11 +31,16 @@ export class InventoryRepository {
     this.pool = db.$client;
   }
 
-  /** The hold, or null when the tier has fewer than `qty` left; then nothing is written. */
+  /**
+   * The hold, replacing this session's active hold on the tier, or null when the tier has fewer
+   * than `qty` left once that hold is back; then nothing is written and the old hold stays.
+   */
   async reserve(tierId: string, qty: number, sessionId: string): Promise<HoldRecord | null> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query(LOCK_SESSION_TIER, [tierId, sessionId]);
+      await client.query(RELEASE_SESSION_TIER_HOLDS, [tierId, sessionId]);
       const reserved = await client.query(RESERVE_TICKETS, [tierId, qty]);
       if (reserved.rowCount === 0) {
         await client.query('ROLLBACK');
@@ -47,6 +56,7 @@ export class InventoryRepository {
         qty: row.qty,
         expiresAt: row.expires_at,
         extended: row.extended,
+        serverNow: row.server_now,
       };
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
@@ -62,9 +72,14 @@ export class InventoryRepository {
     return rowCount === 1;
   }
 
-  /** Expires every overdue hold; answers how many tickets went back on sale. */
-  async releaseExpired(): Promise<number> {
-    const { rows } = await this.pool.query<{ qty: number }>(RELEASE_EXPIRED_HOLDS);
+  /** Expires every overdue hold (of one tier, if given); answers how many tickets went back. */
+  async releaseExpired(tierId: string | null = null): Promise<number> {
+    const { rows } = await this.pool.query<{ qty: number }>(RELEASE_EXPIRED_HOLDS, [tierId]);
     return rows.reduce((sum, row) => sum + row.qty, 0);
+  }
+
+  async tiersWithExpiredHolds(): Promise<string[]> {
+    const { rows } = await this.pool.query<{ tier_id: string }>(TIERS_WITH_EXPIRED_HOLDS);
+    return rows.map((row) => row.tier_id);
   }
 }

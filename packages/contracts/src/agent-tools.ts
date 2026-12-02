@@ -1,6 +1,10 @@
 import { z } from 'zod';
+import { agentSectionIdSchema, agentTargetIdSchema } from './agent-targets.js';
 import { idSchema } from './common.js';
 import { HOLD_MAX_QTY } from './holds.js';
+
+/** A spotlight caption sits next to its target, so it stays short. */
+const SPOTLIGHT_TEXT_MAX = 140;
 
 /**
  * UI tools Nova asks the client to run. There is deliberately no payment tool:
@@ -8,12 +12,15 @@ import { HOLD_MAX_QTY } from './holds.js';
  */
 export const spotlightCallSchema = z.object({
   tool: z.literal('spotlight'),
-  args: z.object({ targetId: z.string().min(1), text: z.string() }),
+  args: z.object({
+    targetId: agentTargetIdSchema,
+    text: z.string().min(1).max(SPOTLIGHT_TEXT_MAX),
+  }),
 });
 
 export const scrollToCallSchema = z.object({
   tool: z.literal('scroll_to'),
-  args: z.object({ sectionId: z.string().min(1) }),
+  args: z.object({ sectionId: agentSectionIdSchema }),
 });
 
 export const openEventCallSchema = z.object({

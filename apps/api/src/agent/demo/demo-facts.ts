@@ -1,6 +1,7 @@
 import type { CatalogEvent, Locale } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import { CatalogService } from '../../catalog/catalog.service.js';
+import { upcomingRise } from '../../catalog/price-rise.js';
 import {
   formatDate,
   formatDateRange,
@@ -110,15 +111,19 @@ export class DemoFactsBuilder {
       });
     }
     const now = Date.now();
-    const rising = event.tiers
-      .filter((tier) => tier.priceRisesAt !== null && Date.parse(tier.priceRisesAt) > now)
-      .sort((a, b) => Date.parse(a.priceRisesAt ?? '') - Date.parse(b.priceRisesAt ?? ''))[0];
-    if (rising?.priceRisesAt && rising.nextPriceCents !== null) {
+    const [rising] = event.tiers
+      .flatMap((tier) => {
+        const rise = upcomingRise(tier, now);
+        return rise ? [{ tier, rise }] : [];
+      })
+      .sort((a, b) => Date.parse(a.rise.at) - Date.parse(b.rise.at));
+    if (rising) {
+      const { tier, rise } = rising;
       facts.conditions.add('has_price_rise');
       Object.assign(facts.vars, {
-        riseTier: rising.name,
-        riseDate: formatDate(rising.priceRisesAt, locale),
-        risePerPerson: formatRon(rising.nextPriceCents + rising.feeCents, locale),
+        riseTier: tier.name,
+        riseDate: formatDate(rise.at, locale),
+        risePerPerson: formatRon(rise.nextPriceCents + tier.feeCents, locale),
       });
     } else {
       facts.conditions.add('no_price_rise');

@@ -3,14 +3,14 @@ import {
   orderCreateRequestSchema,
   type OrderResponse,
 } from '@eps/contracts';
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { Body, Controller, Post } from '@nestjs/common';
+import { StrictRateLimit } from '../rate-limit/rate-limit.module.js';
 import { SessionId } from '../session/session-id.decorator.js';
 import { IdempotencyKey } from './idempotency-key.decorator.js';
 import { OrdersService } from './orders.service.js';
 
 @Controller('orders')
-@UseGuards(ThrottlerGuard)
+@StrictRateLimit()
 export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
 

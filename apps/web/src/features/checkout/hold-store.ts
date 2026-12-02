@@ -13,6 +13,8 @@ interface HoldState {
   hold: Hold | null;
   /** When the hold arrived, on this device's clock (orders may not follow too quickly). */
   heldAt: number;
+  /** Server clock minus this device's, from the last hold response: the countdown runs on it. */
+  clockOffsetMs: number;
   /** The cart line the hold (or the attempt) is for. */
   line: CartLine | null;
   /** Why the last hold attempt failed, when status is `error`. */
@@ -29,6 +31,10 @@ interface HoldState {
   finish: () => void;
 }
 
+function clockOffsetOf(hold: Hold): number {
+  return hold.serverNow === undefined ? 0 : Date.parse(hold.serverNow) - Date.now();
+}
+
 function sameLine(a: CartLine | null, b: CartLine): boolean {
   return a?.tierId === b.tierId && a.qty === b.qty;
 }
@@ -37,6 +43,7 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
   status: 'idle',
   hold: null,
   heldAt: 0,
+  clockOffsetMs: 0,
   line: null,
   failure: undefined,
   ensure: async (line, drop) => {
@@ -47,7 +54,12 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
     try {
       const created = await createHold(line.tierId, line.qty, drop);
       if (!sameLine(get().line, line)) return;
-      set({ status: 'active', hold: created, heldAt: Date.now() });
+      set({
+        status: 'active',
+        hold: created,
+        heldAt: Date.now(),
+        clockOffsetMs: clockOffsetOf(created),
+      });
     } catch (error) {
       if (!sameLine(get().line, line)) return;
       const failure = errorCodeOf(error);
@@ -62,7 +74,8 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
     const { hold } = get();
     if (!hold) return 'failed';
     try {
-      set({ hold: await extendHold(hold.holdId) });
+      const extended = await extendHold(hold.holdId);
+      set({ hold: extended, clockOffsetMs: clockOffsetOf(extended) });
       return 'extended';
     } catch (error) {
       const code = errorCodeOf(error);
