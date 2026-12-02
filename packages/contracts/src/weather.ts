@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dateSchema, idSchema } from './common.js';
+import { dateSchema, idSchema, localeSchema } from './common.js';
 
 /** `typical` is shown as "tipic pentru perioadă", never as a forecast. */
 export const weatherKindSchema = z.enum(['forecast', 'typical']);
@@ -46,7 +46,11 @@ export const weatherPlanSchema = z.object({
   alerts: z.array(weatherAlertSchema),
 });
 
-export const weatherQuerySchema = z.object({ eventId: idSchema });
+export const weatherQuerySchema = z.object({
+  eventId: idSchema,
+  /** Language of the plan's labels and messages; `ro` when absent. */
+  locale: localeSchema.optional(),
+});
 
 export const weatherResponseSchema = z.object({
   eventId: idSchema,

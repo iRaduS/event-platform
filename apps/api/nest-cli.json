@@ -4,6 +4,7 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
+    "assets": ["agent/scripts/*.json"],
     "tsConfigPath": "tsconfig.build.json"
   }
 }

@@ -1,0 +1,91 @@
+import { randomBytes } from 'node:crypto';
+import {
+  dateSchema,
+  type Locale,
+  type OrganizerEventCreateRequest,
+  type OrganizerEventCreateResponse,
+} from '@eps/contracts';
+import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { z } from 'zod';
+import { CatalogService } from '../catalog/catalog.service.js';
+import { slugify } from '../common/slug.js';
+import type { Env } from '../config/env.schema.js';
+import { readDataFile } from '../data-files/read-data-file.js';
+import { LLM_PROVIDER, type LlmProvider } from '../llm/llm-provider.js';
+import { MlItemsSync } from '../ml/ml-items.sync.js';
+import { themeFromAccent } from './accent-theme.js';
+import { llmDraft } from './draft-llm.js';
+import { templateDraft } from './draft-template.js';
+import { checkDraft } from './organizer-draft.js';
+import { organizerRows, tierIds, toMlItem } from './organizer-rows.js';
+import { OrganizerRepository } from './organizer.repository.js';
+import { freeArenaSlot, type Season } from './season-slot.js';
+
+/** Not Nova's 8 s turn: a person waits on a form here, and the template is the fallback. */
+const LLM_TIMEOUT_MS = 20_000;
+
+const seasonSchema = z.object({
+  venue: z.object({ season_2027: z.object({ start: dateSchema, end: dateSchema }) }),
+});
+
+/** Organizer Studio: a brief, an accent and a name become an organizer, an event and 3 tiers. */
+@Injectable()
+export class OrganizerService implements OnModuleInit {
+  private readonly logger = new Logger(OrganizerService.name);
+  private season: Season | undefined;
+
+  constructor(
+    @Inject(LLM_PROVIDER) private readonly llm: LlmProvider | null,
+    private readonly config: ConfigService<Env, true>,
+    private readonly catalog: CatalogService,
+    private readonly repository: OrganizerRepository,
+    private readonly mlItems: MlItemsSync,
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    const dataDir = this.config.get('DATA_DIR', { infer: true });
+    this.season = (await readDataFile(dataDir, 'seed_facts.json', seasonSchema)).venue.season_2027;
+  }
+
+  /** The new event goes to ml right away, so it shows up in recommendations. */
+  async create(request: OrganizerEventCreateRequest): Promise<OrganizerEventCreateResponse> {
+    if (!this.season) throw new Error('OrganizerService used before init');
+    const { draft, mode } = await this.draft(request, request.locale ?? 'ro');
+    const slot = freeArenaSlot(this.season, (await this.catalog.list()).items, draft.days);
+    const slug = slugify(request.name, 30) || 'eveniment';
+    const suffix = randomBytes(2).toString('hex');
+    const organizerId = `${slug}-${suffix}`;
+    const eventId = `${slug}-${slot.first.slice(0, 4)}-${suffix}`;
+    const theme = themeFromAccent(organizerId, request.name, request.accent, draft.voice);
+    const ids = tierIds(eventId, draft);
+    const plan = { organizerId, eventId, name: request.name, theme, draft, slot };
+
+    await this.repository.insert(organizerRows(plan, ids));
+    const event = await this.catalog.get(eventId);
+    await this.mlItems.push(toMlItem(event, draft.groupFit));
+    return {
+      organizer: { id: organizerId, name: request.name, theme },
+      event,
+      tierRationales: draft.tiers.map((tier, i) => ({
+        tierId: ids[i] ?? '',
+        rationale: tier.rationale,
+      })),
+      mode,
+    };
+  }
+
+  /** Through the LLM port when configured; the template when not, or when it fails. */
+  private async draft(request: OrganizerEventCreateRequest, locale: Locale) {
+    const template = templateDraft(request, locale);
+    if (!this.llm) return { draft: template, mode: 'demo' as const };
+    try {
+      const signal = AbortSignal.timeout(LLM_TIMEOUT_MS);
+      const generated = await llmDraft(this.llm, request, locale, signal);
+      return { draft: checkDraft(generated, template), mode: 'live' as const };
+    } catch (error) {
+      this.logger.warn(`Draft generation failed, using the template: ${String(error)}`);
+      return { draft: template, mode: 'demo' as const };
+    }
+  }
+}

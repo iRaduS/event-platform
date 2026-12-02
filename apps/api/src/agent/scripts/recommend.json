@@ -1,0 +1,55 @@
+{
+  "eventId": "galaxia-2027",
+  "fragments": {
+    "noReason": {
+      "ro": "se potrivește cu ce știu până acum",
+      "en": "it matches what I know so far"
+    }
+  },
+  "events": [
+    {
+      "type": "step",
+      "id": "profile",
+      "label": { "ro": "Mă uit la profilul tău", "en": "Looking at your profile" }
+    },
+    {
+      "type": "step",
+      "id": "recommend",
+      "label": { "ro": "Caut ce ți se potrivește", "en": "Finding what fits you" }
+    },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": { "targetId": "event-card:{eventId}", "text": "{reason}" },
+      "when": ["on_universe"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Pe orbita ta: {eventName} ({dates}), de la {fromPerPerson} de persoană cu taxe incluse. De ce: {reason}.",
+        "en": "On your orbit: {eventName} ({dates}), from {fromPerPerson} per person with fees included. Why: {reason}."
+      },
+      "when": ["has_profile"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Încă nu știu ce muzică îți place: fă quiz-ul și îți arăt ce ți se potrivește. Până atunci, {eventName} ({dates}), de la {fromPerPerson} de persoană cu taxe incluse.",
+        "en": "I don't know your music yet: take the quiz and I'll show you what fits. Meanwhile, {eventName} ({dates}), from {fromPerPerson} per person with fees included."
+      },
+      "when": ["no_profile"]
+    },
+    {
+      "type": "text",
+      "text": { "ro": " Tot pe radarul tău: {others}.", "en": " Also on your radar: {others}." },
+      "when": ["has_others"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": " Întreabă-mă cât costă pentru 4 sau ce vreme prinzi. Prețurile sunt la curs demo.",
+        "en": " Ask me what it costs for 4 or what weather to expect. Prices use the demo exchange rate."
+      }
+    }
+  ]
+}

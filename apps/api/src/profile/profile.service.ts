@@ -27,6 +27,12 @@ export class ProfileService {
     return toProfile(row);
   }
 
+  /** The session's stored profile, or an empty one before the quiz. */
+  async find(sessionId: string): Promise<Profile> {
+    const row = await this.profiles.find(sessionId);
+    return row ? toProfile(row) : { answers: { sound: [] }, liked: [], disliked: [] };
+  }
+
   /**
    * Like and save add the event to `liked`, skip adds it to `disliked`. Clicks are accepted but
    * not stored: the ranker learns from the simulated sessions, and nothing reads live clicks.

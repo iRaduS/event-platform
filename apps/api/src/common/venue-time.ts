@@ -1,5 +1,5 @@
 /** Every event is at the NIBIRU venue in Costinești (seed_facts.json → venue.timezone). */
-const VENUE_TIME_ZONE = 'Europe/Bucharest';
+export const VENUE_TIME_ZONE = 'Europe/Bucharest';
 
 const venueClock = new Intl.DateTimeFormat('en-CA', {
   timeZone: VENUE_TIME_ZONE,

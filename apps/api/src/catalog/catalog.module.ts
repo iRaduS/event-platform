@@ -8,5 +8,6 @@ import { CatalogService } from './catalog.service.js';
   imports: [ThemesModule],
   controllers: [CatalogController],
   providers: [CatalogRepository, CatalogService],
+  exports: [CatalogService],
 })
 export class CatalogModule {}

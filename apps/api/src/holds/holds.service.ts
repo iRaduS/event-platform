@@ -2,6 +2,7 @@ import type { Hold, HoldCreateRequest } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import { TierFlagsCache } from '../drops/tier-flags.cache.js';
 import { ApiException } from '../errors/api.exception.js';
+import { PassportEventsService } from '../passport-events/passport-events.service.js';
 import { HoldAdmission } from './hold-admission.js';
 import { toHold } from './hold.mapper.js';
 import { isUsable, unusableHold } from './hold-state.js';
@@ -15,6 +16,7 @@ export class HoldsService {
     private readonly tiers: TierFlagsCache,
     private readonly inventory: InventoryRepository,
     private readonly admission: HoldAdmission,
+    private readonly passport: PassportEventsService,
   ) {}
 
   async create(
@@ -27,6 +29,8 @@ export class HoldsService {
     await this.admission.admit({ sessionId, clientIp, tier, request });
     const hold = await this.inventory.reserve(tier.id, request.qty, sessionId);
     if (!hold) throw new ApiException('sold_out', 'Not enough tickets left in this tier');
+    // Holding tickets for two or more earns the "crew" stamp.
+    if (request.qty >= 2) await this.passport.recordAfterPurchaseStep(sessionId, 'crew');
     return toHold(hold);
   }
 

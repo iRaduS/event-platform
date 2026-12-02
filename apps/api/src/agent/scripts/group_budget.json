@@ -1,0 +1,99 @@
+{
+  "eventId": "galaxia-2027",
+  "tierId": "galaxia-2027-acces-general",
+  "events": [
+    {
+      "type": "step",
+      "id": "budget",
+      "label": {
+        "ro": "Calculez bugetul: {groupSize} persoane, {budgetPerPerson} de persoană",
+        "en": "Working out the budget: {groupSize} people, {budgetPerPerson} each"
+      },
+      "when": ["has_budget"]
+    },
+    {
+      "type": "step",
+      "id": "budget",
+      "label": {
+        "ro": "Număr echipajul: {groupSize} persoane",
+        "en": "Counting the crew: {groupSize} people"
+      },
+      "when": ["no_budget"]
+    },
+    {
+      "type": "step",
+      "id": "search",
+      "label": {
+        "ro": "Caut în catalog ce vi se potrivește",
+        "en": "Searching the catalog for your crew"
+      }
+    },
+    {
+      "type": "step",
+      "id": "prices",
+      "label": {
+        "ro": "Verific prețurile cu taxe la {eventName}",
+        "en": "Checking prices with fees at {eventName}"
+      }
+    },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
+        "targetId": "event-card:{eventId}",
+        "text": {
+          "ro": "{eventName}: de la {perPerson} de persoană, cu taxe",
+          "en": "{eventName}: from {perPerson} per person, fees included"
+        }
+      },
+      "when": ["not_on_event"]
+    },
+    {
+      "type": "ui",
+      "tool": "open_event",
+      "args": { "eventId": "{eventId}" },
+      "when": ["not_on_event"]
+    },
+    {
+      "type": "ui",
+      "tool": "spotlight",
+      "args": {
+        "targetId": "tiers",
+        "text": {
+          "ro": "{tierName}: {perPerson} de persoană, cu taxe",
+          "en": "{tierName}: {perPerson} per person, fees included"
+        }
+      }
+    },
+    {
+      "type": "ui",
+      "tool": "add_to_cart",
+      "args": { "tierId": "{tierId}", "qty": "{groupSize}" },
+      "when": ["within_budget"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Pentru {groupSize} persoane, {eventName} ({dates}) încape în buget: {tierName} costă {perPerson} de persoană cu taxe incluse, adică {groupTotal} în total, sub cei {budgetPerPerson} pe care îi aveți de persoană. Am pus {groupSize} bilete în coș. Plata o faci tu, cu un click, și e o plată simulată. Prețurile sunt la curs demo.",
+        "en": "For {groupSize} people, {eventName} ({dates}) fits the budget: {tierName} is {perPerson} per person with fees included, so {groupTotal} in total, under the {budgetPerPerson} you each have. I put {groupSize} tickets in the cart. You pay with your own click, and the payment is simulated. Prices use the demo exchange rate."
+      },
+      "when": ["has_budget", "within_budget"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Pentru {groupSize} persoane, la {eventName} ({dates}), {tierName} costă {perPerson} de persoană cu taxe incluse, adică {groupTotal} în total. Am pus {groupSize} bilete în coș. Plata o faci tu, cu un click, și e o plată simulată. Prețurile sunt la curs demo.",
+        "en": "For {groupSize} people at {eventName} ({dates}), {tierName} is {perPerson} per person with fees included, so {groupTotal} in total. I put {groupSize} tickets in the cart. You pay with your own click, and the payment is simulated. Prices use the demo exchange rate."
+      },
+      "when": ["no_budget"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "La {eventName} ({dates}), cel mai ieftin bilet, {tierName}, costă {perPerson} de persoană cu taxe incluse, peste cei {budgetPerPerson} pe care îi aveți de persoană. Nu am pus nimic în coș. Spune-mi alt buget sau alt gen de muzică și caut din nou. Prețurile sunt la curs demo.",
+        "en": "At {eventName} ({dates}) the cheapest ticket, {tierName}, is {perPerson} per person with fees included, above the {budgetPerPerson} you each have. I put nothing in the cart. Tell me another budget or another kind of music and I will search again. Prices use the demo exchange rate."
+      },
+      "when": ["over_budget"]
+    }
+  ]
+}
