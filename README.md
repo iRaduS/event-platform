@@ -79,11 +79,13 @@ The curious → customer path on http://localhost:3000. RO is the default; the h
 | `make train`     | Retrains the recommender into `services/ml/artifacts/`, model card included                      |
 | `make zip`       | Builds `eps-next.zip` from committed files only                                                  |
 
-Tests cover only the critical paths. **api: 22 tests in 5 files**: holds (50 parallel holds on 10
-tickets, expiry, extension, release, drop token, honeypot), orders (idempotency, double orders,
-declined payment, checkout speed, live ticket), passport stamps, Organizer Studio, weather. **ml: 10
-tests**: held-out metrics, `/recommend` (ranking, reasons, exclusions, weather penalty, latency) and
-`/items`.
+Tests cover only the critical paths. **api: 34 tests in 7 files**: holds (50 parallel holds on 10
+tickets, one active hold per session and tier, expiry and the tier-by-tier sweep, extension,
+release, drop token, honeypot), orders (idempotency, double orders, declined payment, checkout
+speed, live ticket), passport stamps, Organizer Studio (ASCII ids), weather, guards (default rate
+limit, cross-site writes, JSON-only bodies) and Nova (every demo trace parses, past price rises).
+**ml: 10 tests**: held-out metrics, `/recommend` (ranking, reasons, exclusions, weather penalty,
+latency) and `/items`.
 
 ## Drop test
 
@@ -138,6 +140,7 @@ All optional; `.env.example` lists them with comments. Empty means unset.
 | `TURNSTILE_SECRET`                          | Enables Cloudflare Turnstile on holds (see [known limits](#known-limits))        |
 | `DROP_TOKEN_SECRET`                         | Signs drop tokens, at least 32 characters. Empty: a random key per process       |
 | `TRUST_PROXY`                               | Only behind your own reverse proxy. Empty: rate limits key on the socket address |
+| `COOKIE_SECURE`                             | `true`: session cookie always `Secure` (HTTPS via a proxy). Empty: only on HTTPS |
 | `API_PORT`, `POSTGRES_PASSWORD`             | Read by Compose: the published port (3000) and the db password (`eps`)           |
 
 ## Repository map
@@ -156,8 +159,18 @@ design/               the design export the UI follows (not used at runtime)
 
 ## Known limits
 
-- **Organizer Studio has no authentication.** Anyone with a session can create an organizer and an
-  event; the route is only rate-limited, and everything it creates is labelled "demo".
+- **Payment runs before the hold is claimed.** Fine for a simulated payment. With a real PSP:
+  claim the hold first (a `paying` status, or a pending order under the `hold_id` UNIQUE), pass the
+  idempotency key to the PSP, then finalise.
+- **Organizer Studio is open to anyone.** Anyone with a session can create an organizer and an
+  event; the route is only rate-limited, and everything it creates is labelled "demo". In
+  production it needs authentication, a cap on how much one account creates, and moderation of
+  its text before that text reaches Nova's prompt.
+- **No global budget for paid APIs.** With keys, LLM and ElevenLabs spend is bounded only by the
+  per-session rate limits, not by a total.
+- **Per-session limits are a fairness aid, not a bot defence.** A script that drops its cookie gets
+  a new session on every request. The real defence is a waiting room, Turnstile and limits at the
+  edge; the per-IP ceiling here is deliberately wide for carrier NAT.
 - **Rate limits and the Drop Lab's response counters live in memory**, per api instance. Several
   instances would each count on their own.
 - **`GET /api/tickets/:id` is protected only by the ticket's random UUID.** Whoever has the id sees
@@ -173,6 +186,10 @@ design/               the design export the UI follows (not used at runtime)
   checkout form does not render.
 - **There is no waiting room.** The drop token it would hand out is issued on request.
 - **No security headers** (CSP, HSTS) are set.
+- **The port is published on all interfaces**, so the app can be tried from a phone on the same
+  Wi-Fi. On a shared network, bind it to the host only (`127.0.0.1:${API_PORT:-3000}:3000`).
+- **Base images use version tags, not digests** (`postgres:16-alpine`, `node:26-alpine`,
+  `python:3.15-slim`), so a rebuild can pull a newer patch release.
 
 ## Compliance
 
@@ -200,7 +217,9 @@ What holds in the code today:
   - The interface is in Romanian and English, remembered per browser; Nova, the recommendation
     reasons and the weather plan come from the API in the chosen language.
 - **Urgency only from data.** Stock, "sold out", price-rise dates and the hold countdown come from
-  the server (`available`, `price_rises_at`, `expiresAt`); the interface invents none of them.
+  the server (`available`, `price_rises_at`, `expiresAt`, counted on the server's clock with
+  `serverNow`); the interface invents none of them. Neither the page nor Nova mentions a price
+  rise whose date has passed.
 - **Synthetic data is labelled.** Demo events, demo prices, posts and scripted Nova answers carry a
   visible "demo" label; prices in RON carry "curs demo"; typical weather says so.
 - **No social-media scraping.** Posts are generated from templates; video is only the official

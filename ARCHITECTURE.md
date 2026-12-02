@@ -46,19 +46,35 @@ guard, and `orders.request_hash` for idempotency.
 ## The atomic hold
 
 `POST /api/holds` runs this transaction (`apps/api/src/holds/inventory.sql.ts` and
-`inventory.repository.ts`; `HOLD_MINUTES` is 10):
+`inventory.repository.ts`; `HOLD_MINUTES` is 10). The first two statements replace the session's
+earlier hold on the same tier; the last two are the hold from `CLAUDE.md`:
 
 ```sql
 BEGIN;
 
+SELECT pg_advisory_xact_lock(${SESSION_TIER_LOCK_SPACE}, hashtext($2::text || ':' || $1::text));
+
+WITH released AS (
+  UPDATE holds SET status = 'released'
+   WHERE tier_id = $1 AND session_id = $2 AND status = 'active'
+  RETURNING tier_id, qty
+), returned AS (
+  SELECT tier_id, sum(qty)::int AS qty FROM released GROUP BY tier_id
+)
+UPDATE ticket_tiers t
+   SET available = t.available + returned.qty
+  FROM returned
+ WHERE t.id = returned.tier_id
+RETURNING returned.qty;
+
 UPDATE ticket_tiers SET available = available - $2
  WHERE id = $1 AND available >= $2
 RETURNING available;
--- no row: ROLLBACK and answer 409 sold_out; nothing else is written
+-- no row: ROLLBACK and answer 409 sold_out; nothing is written and the earlier hold stays
 
 INSERT INTO holds (tier_id, session_id, qty, status, expires_at)
 VALUES ($1, $3, $2, 'active', now() + interval '${HOLD_MINUTES} minutes')
-RETURNING id, tier_id, qty, expires_at, extended;
+RETURNING id, tier_id, qty, expires_at, extended, now() AS server_now;
 
 COMMIT;
 ```
@@ -76,21 +92,31 @@ COMMIT;
   transaction, so every active hold has tickets behind it and a refused buyer writes nothing.
 - **`CHECK (available >= 0)` is the backstop**, with `CHECK (available <= capacity)` and
   `CHECK (qty between 1 and 6)`: a bug in any other statement would fail instead of overselling.
+- **One active hold per session and tier.** A reload at `/checkout` or a changed quantity posts a
+  new hold; its transaction first releases the session's active hold on that tier, with the same
+  exactly-once pattern as the release and the sweep, then takes the new quantity. The advisory
+  lock, taken before any row lock, makes one session's holds on one tier run one at a time, so the
+  release always sees the previous hold; other sessions never share it, so a drop's buyers still
+  meet only at the tier's row lock. A partial unique index on `(session_id, tier_id) WHERE status =
+  'active'` is the backstop. This caps hoarding by one session; it does not stop a script that
+  makes new sessions.
 
-Hold times are database times (`now()`), and the client counts down from the `expiresAt` it gets
-back. A hold is unusable once `expires_at` has passed, even before the sweep runs; the one extension
+Hold times are database times (`now()`). Each hold response also carries `serverNow`, the
+database's `now()`, so the client counts down to `expiresAt` on the server's clock (its own clock
+plus the offset it measured), not on a phone clock that may be minutes off. A hold is unusable
+once `expires_at` has passed, even before the sweep runs; the one extension
 (`POST /api/holds/:id/extend`, +5 minutes) is a conditional update that requires an active,
 unexpired, never-extended hold of the same session. Someone else's hold answers 404, so a hold id
 reveals nothing.
 
 ### Expiry sweep
 
-Every 30 seconds each api instance runs one statement:
+Every 30 seconds each api instance runs one statement (`$1` is null: every tier):
 
 ```sql
 WITH expired AS (
   UPDATE holds SET status = 'expired'
-   WHERE status = 'active' AND expires_at <= now()
+   WHERE status = 'active' AND expires_at <= now() AND ($1::text IS NULL OR tier_id = $1)
   RETURNING tier_id, qty
 ), returned AS (
   SELECT tier_id, sum(qty)::int AS qty FROM expired GROUP BY tier_id
@@ -109,6 +135,11 @@ tickets are summed per tier first because `UPDATE ... FROM` applies one source r
 Releasing a hold (`DELETE /api/holds/:id`) is the same pattern for one hold. A partial index on
 `expires_at WHERE status = 'active'` keeps the sweep's scan small.
 
+If the statement fails, for instance because one tier's `CHECK (available <= capacity)` refuses
+the tickets back, the job sweeps again tier by tier, with `$1` set to each tier that has expired
+holds. Every other tier is released; the failing one is logged by id and its holds stay active
+until it is fixed. The error is never hidden, for example by capping `available` with `LEAST()`.
+
 ### Orders and idempotency
 
 `POST /api/orders` requires an `Idempotency-Key` header (8 to 128 letters, digits, `-` or `_`):
@@ -125,6 +156,10 @@ Releasing a hold (`DELETE /api/holds/:id`) is the same pattern for one hold. A p
    `expires_at > now()` in its `WHERE`), computes the total from the tier (`price_cents + fee_cents`,
    times `qty`), and inserts the order and the named tickets with 192-bit random QR tokens.
 
+The simulated payment runs before the hold is claimed, which is fine for a payment that cannot
+take money. With a real PSP the order flips: claim the hold first (a `paying` status, or a pending
+order under the `hold_id` UNIQUE), pass the idempotency key to the PSP, then finalise.
+
 Behind the conditional update, `orders.hold_id` and `orders.idempotency_key` are both `UNIQUE`. A
 concurrent retry or a second order on the same hold finds the hold already converted, or hits one of
 the constraints; either way the service replays the stored order when key, session and request
@@ -136,10 +171,14 @@ one hold, so a dropped connection never pays twice.
 Before any ticket moves, `POST /api/holds` passes these checks. The drop token applies only to drop
 tiers (`drop = true`; in the seed, `nebula-x-2027-ultra-vip`), the rest to every tier:
 
-- **Rate limits.** `@nestjs/throttler` keeps two counters per guarded route (holds, orders, drop
-  tokens, Nova, Organizer Studio): 10 calls per minute per session, and a per-IP flood ceiling of
-  20,000 per minute, wide because festival Wi-Fi and carrier NAT put many fans behind one address.
-  The IP is the socket address unless `TRUST_PROXY` names the proxy in front.
+- **Rate limits.** `@nestjs/throttler` is a global guard with two counters per route. Per
+  session: 10 calls per minute on holds, orders, drop tokens, Nova and Organizer Studio (speech
+  20), and 120 on every other route. Per IP: a flood ceiling of 20,000 per minute, wide because
+  festival Wi-Fi and carrier NAT put many fans behind one address. `/api/health` is exempt. The
+  per-session counter shares capacity fairly between visitors, but it is no bot defence: a script
+  that drops its cookie gets a new session on every request. The real defence is the waiting room,
+  Turnstile and limits at the edge. The IP is the socket address unless `TRUST_PROXY` names the
+  proxy in front.
 - **Drop token.** `POST /api/drops/:tierId/token` (rate-limited) returns
   `<expiry>.<HMAC-SHA256(session:tier:expiry)>`, valid 120 seconds. It is stateless, so any instance
   can verify it (with `timingSafeEqual`), and bound to one session and one tier. In production a
@@ -236,7 +275,11 @@ size) and up to 20 earlier messages, and answers Server-Sent Events: `step {id, 
   is a total with fees, in RON at the demo rate.
 - **UI tools run on the client:** `spotlight`, `scroll_to`, `open_event`, `add_to_cart`,
   `show_weather_plan`. The server validates each call against the contract and the catalog's event,
-  tier and target ids, streams it as `ui`, and tells the model only that it was shown.
+  tier and target ids, streams it as `ui`, and tells the model only that it was shown. The contract
+  allows only the known spotlight targets and sections and captions of at most 140 characters, and
+  the JSON schemas the model sees are generated from it (`z.toJSONSchema`), so the two cannot drift.
+- **Price rises only while ahead.** `get_prices` and the scripted price facts share one rule with
+  the web's price ladder: a `priceRisesAt` already past is no announced rise.
 - **No payment tool.** `add_to_cart` is the furthest Nova goes; its result reminds the model that
   the person pays with their own click and that payment is simulated.
 - **Fallback.** If the live turn times out, fails or gives an unusable answer, the scripted route
@@ -278,7 +321,8 @@ size) and up to 20 earlier messages, and answers Server-Sent Events: `step {id, 
 - **One activity at a time**, chosen by priority, oldest first within a priority: the hold timer
   (and an expired hold), the waiting room, Nova, alerts (and "Nova offline"), rewards; idle when
   none. The waiting-room slot exists and shows in `/lab/bratara`, but no purchase step fills it yet.
-- **Server state only.** The hold timer counts down to the `expiresAt` the api returned; rewards are
+- **Server state only.** The hold timer counts down to the `expiresAt` the api returned, on the
+  server's clock (`serverNow`); rewards are
   the stamps that appear between two `GET /api/passport` responses; the alert is the weather
   plan's; Nova's activity is her SSE steps.
 - **Restraint.** It opens on its own at most once every 20 seconds, never over a visible primary
@@ -340,9 +384,11 @@ lock.
    a short-lived cache, never inventory. Every read that leaves Postgres frees a connection for
    holds; the tier flag cache already does this for the drop path.
 2. **Connection pooling.** PgBouncer in transaction mode lets many api instances share a bounded
-   number of Postgres connections. The hold is short and transaction-scoped, which suits it; it can
-   shrink to one statement (a CTE that inserts the hold only if the decrement returned a row), so
-   the row lock spans one round trip instead of three. Migrations take a session advisory lock, so
+   number of Postgres connections. The hold is short and transaction-scoped, which suits it (its
+   advisory lock is transaction-scoped too); it can shrink to one statement after that lock (a CTE
+   that releases the session's earlier hold and inserts the new one only if the decrement returned
+   a row), so the row lock spans one round trip instead of three, and each hold holds a pooled
+   connection for four round trips instead of six. Migrations take a session advisory lock, so
    they must connect directly.
 3. **Waiting room.** Admit buyers at a rate the row lock can serve, and hand each the drop token the
    api already verifies. Latency then comes from the queue position the buyer can see, not from
@@ -364,15 +410,25 @@ lock.
   environment variables; the web bundle reads none, and the browser talks only to the api (and to
   YouTube once someone presses Play).
 - **Session.** An anonymous random UUID in the `eps_sid` cookie: `httpOnly`, `SameSite=Lax`,
-  `Secure` over HTTPS, 30 days. Holds, profile and passport hang off it; there are no accounts.
+  30 days. It is `Secure` on HTTPS requests (behind a proxy, only with `TRUST_PROXY`) and always
+  with `COOKIE_SECURE=true`. Holds, profile and passport hang off it; there are no accounts.
+- **Cross-site writes refused.** A POST, PUT, PATCH or DELETE under `/api` whose `Sec-Fetch-Site`
+  is neither `same-origin` nor `none` answers 403 before a session is minted. Clients that send no
+  such header (curl, scripts) pass. Bodies are parsed as JSON only, so an HTML form on another site
+  cannot post one.
 - **zod at the edge.** Bodies, params, queries and the `Idempotency-Key` header are validated with
   the shared contracts; every error leaves as `{code, message}`, and an unexpected one as a plain
   500 without details.
 - **Uniform answers.** All bot checks answer the same 403; another session's hold answers 404;
   ElevenLabs errors are never forwarded.
 - **Model output is checked.** Nova's UI calls are validated against the contract and the catalog
-  before they reach the browser, and a Studio draft is bounded field by field before it is stored.
-- **Known limits.** No authentication on Organizer Studio (rate-limited only); rate limits and Drop
-  Lab counters in memory per instance; `GET /api/tickets/:id` protected only by the ticket's random
-  UUID; Turnstile has no web widget yet; no CSP or HSTS headers. The README lists them all under
-  [known limits](README.md#known-limits).
+  before they reach the browser. A Studio draft is bounded field by field, and the event it makes
+  is checked against `eventSchema` (ASCII ids) and ml's tag rule before it is stored, so a bad row
+  never reaches `GET /api/events`. ml refusing an item (4xx) is logged and skipped, not retried
+  forever.
+- **Known limits.** Payment runs before the hold is claimed; Organizer Studio is open to anyone
+  (rate-limited only); no global budget for LLM and ElevenLabs spend; per-session limits are no bot
+  defence; rate limits and Drop Lab counters in memory per instance; `GET /api/tickets/:id`
+  protected only by the ticket's random UUID; Turnstile has no web widget yet; no CSP or HSTS
+  headers; the port is published on all interfaces; base images are pinned by tag, not digest. The
+  README lists them all under [known limits](README.md#known-limits).
