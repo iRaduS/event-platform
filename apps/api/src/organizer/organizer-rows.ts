@@ -1,7 +1,9 @@
-import type { CatalogEvent, Theme } from '@eps/contracts';
+import { type CatalogEvent, eventSchema, type Theme } from '@eps/contracts';
+import { z } from 'zod';
+import { toCatalogEvent } from '../catalog/event.mapper.js';
 import { slugify } from '../common/slug.js';
 import type { GroupFit } from '../database/schema/index.js';
-import type { MlItem } from '../ml/ml-item.js';
+import { ML_MAX_TAGS, type MlItem, mlTagSchema } from '../ml/ml-item.js';
 import type { CheckedDraft } from './organizer-draft.js';
 import type { NewOrganizerEvent } from './organizer.repository.js';
 
@@ -62,8 +64,21 @@ export function organizerRows(plan: OrganizerEventPlan, ids: readonly string[]):
       priceRisesAt: null,
       nextPriceCents: null,
       demo: true,
+      drop: false,
     })),
   };
+}
+
+const mlTagsSchema = z.array(mlTagSchema).min(1).max(ML_MAX_TAGS);
+
+/**
+ * The event exactly as GET /api/events will serve it, checked against the contract (ids, tier
+ * ids) and ml's tag rule before anything is stored: a row that breaks them never reaches the catalog.
+ */
+export function servableEvent({ organizer, event, tiers }: NewOrganizerEvent): CatalogEvent {
+  mlTagsSchema.parse(event.tags);
+  const row = { ...event, tiers, organizer: { theme: organizer.theme } };
+  return eventSchema.parse(toCatalogEvent(row, organizer.theme));
 }
 
 export function toMlItem(event: CatalogEvent, groupFit: GroupFit): MlItem {

@@ -10,6 +10,21 @@ const mlRecommendResponseSchema = z.object({ items: z.array(recoItemSchema) });
 
 const mlItemSavedSchema = z.object({ id: z.string(), created: z.boolean() });
 
+/** ml answered, but not with a 2xx. */
+export class MlHttpError extends Error {
+  constructor(
+    path: string,
+    readonly status: number,
+  ) {
+    super(`ml ${path} answered ${String(status)}`);
+  }
+
+  /** A 4xx: ml is up and refuses this payload, so sending it again cannot help. */
+  get rejected(): boolean {
+    return this.status >= 400 && this.status < 500;
+  }
+}
+
 /**
  * HTTP client for the internal `ml` service. It also notices when ml comes back after failing
  * (health checks run every few seconds), so items that live only in ml's memory can be re-sent.
@@ -42,7 +57,7 @@ export class MlClient {
     }
   }
 
-  /** Rejects on a timeout, a non-2xx answer or a body that breaks the contract. */
+  /** Rejects on a timeout, a non-2xx answer (MlHttpError) or a body that breaks the contract. */
   async recommend(request: RecoRequest, timeoutMs: number): Promise<RecoItem[]> {
     const body = await this.post('/recommend', request, timeoutMs);
     return mlRecommendResponseSchema.parse(body).items;
@@ -62,12 +77,13 @@ export class MlClient {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (!response.ok) throw new Error(`ml ${path} answered ${response.status}`);
+      if (!response.ok) throw new MlHttpError(path, response.status);
       const body: unknown = await response.json();
       this.observe(true);
       return body;
     } catch (error) {
-      this.observe(false);
+      // A refused payload is still ml answering; counting it as down would re-run the resync.
+      this.observe(error instanceof MlHttpError && error.rejected);
       throw error;
     }
   }

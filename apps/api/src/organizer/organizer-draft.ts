@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { slugify } from '../common/slug.js';
 import type { GroupFit } from '../database/schema/index.js';
+import { mlTagSchema } from '../ml/ml-item.js';
 
 /** The dataset's fee: about 17.5% of the ticket price on every seeded tier. */
 const FEE_RATE = 0.175;
@@ -73,7 +74,8 @@ export function draftTier(name: string, priceEur: number, capacity: number, rati
 
 /** Bounds a generated draft; anything unusable falls back to the template's value. */
 export function checkDraft(draft: OrganizerDraft, fallback: CheckedDraft): CheckedDraft {
-  const tags = [...new Set(draft.tags.map((tag) => slugify(tag)).filter(Boolean))];
+  const isTag = (tag: string) => mlTagSchema.safeParse(tag).success;
+  const tags = [...new Set(draft.tags.map((tag) => slugify(tag)).filter(isTag))];
   const tiers = draft.tiers
     .filter((tier) => tier.name.trim() !== '' && tier.rationale.trim() !== '')
     .map((tier) =>

@@ -21,7 +21,7 @@ import { llmDraft } from './draft-llm.js';
 import { briefTiming } from './brief-timing.js';
 import { templateDraft } from './draft-template.js';
 import { checkDraft } from './organizer-draft.js';
-import { organizerRows, tierIds, toMlItem } from './organizer-rows.js';
+import { organizerRows, servableEvent, tierIds, toMlItem } from './organizer-rows.js';
 import { OrganizerRepository } from './organizer.repository.js';
 import { freeArenaSlot, type Season } from './season-slot.js';
 
@@ -73,7 +73,9 @@ export class OrganizerService implements OnModuleInit {
     const ids = tierIds(eventId, draft);
     const plan = { organizerId, eventId, name: request.name, theme, draft, slot };
 
-    await this.repository.insert(organizerRows(plan, ids));
+    const rows = organizerRows(plan, ids);
+    servableEvent(rows);
+    await this.repository.insert(rows);
     const event = await this.catalog.get(eventId);
     await this.mlItems.push(toMlItem(event, draft.groupFit));
     return {
