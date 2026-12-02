@@ -28,6 +28,7 @@ export function CheckoutForm({ hold, tier, names, onName, onPaid }: CheckoutForm
   const m = useMessages(checkoutMessages);
   const locale = useLocale();
   const expire = useHoldStore((s) => s.expire);
+  const heldAt = useHoldStore((s) => s.heldAt);
   const [plan, setPlan] = useState<PaymentPlan>('full');
   const [method, setMethod] = useState<PaymentMethod>('card');
   const [simulateFailure, setSimulateFailure] = useState(false);
@@ -46,13 +47,16 @@ export function CheckoutForm({ hold, tier, names, onName, onPaid }: CheckoutForm
       document.getElementById(holderInputId(empty))?.focus();
       return;
     }
-    order.pay({
-      holdId: hold.holdId,
-      holders: names.map((name) => ({ name: name.trim() })),
-      paymentPlan: plan,
-      paymentMethod: method,
-      ...(simulateFailure && { simulateFailure }),
-    });
+    order.pay(
+      {
+        holdId: hold.holdId,
+        holders: names.map((name) => ({ name: name.trim() })),
+        paymentPlan: plan,
+        paymentMethod: method,
+        ...(simulateFailure && { simulateFailure }),
+      },
+      heldAt,
+    );
   };
 
   const amount =

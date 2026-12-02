@@ -11,6 +11,21 @@ function isTransient(error: unknown): boolean {
 
 const MAX_AUTO_RETRIES = 2;
 
+/** The API refuses an order sooner than 3 s after its hold (a bot guard); a fast human waits. */
+const MIN_CHECKOUT_MS = 3000;
+
+interface Payment {
+  body: OrderCreateRequest;
+  key: string;
+  notBefore: number;
+}
+
+async function send({ body, key, notBefore }: Payment): Promise<OrderResponse> {
+  const wait = notBefore - Date.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  return createOrder(body, key);
+}
+
 /**
  * POST /orders. One attempt is one hold: every retry for it (automatic after a network error,
  * or "Încearcă din nou" after a declined payment) sends the same `Idempotency-Key`, so the API
@@ -19,8 +34,7 @@ const MAX_AUTO_RETRIES = 2;
 export function usePlaceOrder(onPaid: (order: OrderResponse) => void) {
   const attempt = useRef<{ holdId: string; key: string } | null>(null);
   const mutation = useMutation({
-    mutationFn: ({ body, key }: { body: OrderCreateRequest; key: string }) =>
-      createOrder(body, key),
+    mutationFn: send,
     retry: (failures, error) => failures < MAX_AUTO_RETRIES && isTransient(error),
     onSuccess: (order) => {
       attempt.current = null;
@@ -28,12 +42,13 @@ export function usePlaceOrder(onPaid: (order: OrderResponse) => void) {
     },
   });
 
-  const pay = (body: OrderCreateRequest) => {
+  /** `heldAt`: when the hold arrived, on this device's clock. */
+  const pay = (body: OrderCreateRequest, heldAt: number) => {
     if (mutation.isPending) return;
     if (attempt.current?.holdId !== body.holdId) {
       attempt.current = { holdId: body.holdId, key: crypto.randomUUID() };
     }
-    mutation.mutate({ body, key: attempt.current.key });
+    mutation.mutate({ body, key: attempt.current.key, notBefore: heldAt + MIN_CHECKOUT_MS });
   };
 
   return { pay, isPending: mutation.isPending, error: mutation.error, reset: mutation.reset };

@@ -11,6 +11,8 @@ export type ExtendOutcome = 'extended' | 'already_extended' | 'expired' | 'faile
 interface HoldState {
   status: HoldStatus;
   hold: Hold | null;
+  /** When the hold arrived, on this device's clock (orders may not follow too quickly). */
+  heldAt: number;
   /** The cart line the hold (or the attempt) is for. */
   line: CartLine | null;
   /** Why the last hold attempt failed, when status is `error`. */
@@ -34,6 +36,7 @@ function sameLine(a: CartLine | null, b: CartLine): boolean {
 export const useHoldStore = create<HoldState>()((set, get) => ({
   status: 'idle',
   hold: null,
+  heldAt: 0,
   line: null,
   failure: undefined,
   ensure: async (line, drop) => {
@@ -44,7 +47,7 @@ export const useHoldStore = create<HoldState>()((set, get) => ({
     try {
       const created = await createHold(line.tierId, line.qty, drop);
       if (!sameLine(get().line, line)) return;
-      set({ status: 'active', hold: created });
+      set({ status: 'active', hold: created, heldAt: Date.now() });
     } catch (error) {
       if (!sameLine(get().line, line)) return;
       const failure = errorCodeOf(error);

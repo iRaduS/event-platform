@@ -1,0 +1,76 @@
+import { defineMessages } from '@/features/i18n/define-messages';
+
+export const novaMessages = defineMessages(
+  {
+    log: 'Conversație cu Nova',
+    greeting:
+      'Salut! Sunt Nova. Spune-mi ce vrei să trăiești vara asta și îți arăt unde să aterizezi.',
+    try: 'Încearcă:',
+    input: 'Mesaj pentru Nova',
+    placeholder: 'Scrie-i lui Nova…',
+    send: 'Trimite',
+    working: 'Nova lucrează',
+    finished: 'Nova a terminat',
+    stepDone: 'gata',
+    stepRunning: 'în lucru',
+    demo: 'demo · răspuns scriptat',
+    noPay: 'Nova pune bilete în coș, dar nu plătește. Plata o faci tu.',
+    offline: {
+      title: 'Nova e offline · continuă manual',
+      body: 'Poți cumpăra normal: biletele, prețurile și plata merg și fără Nova.',
+    },
+    band: {
+      reading: 'Nova citește întrebarea',
+      step: (n: number) => `pasul ${n}`,
+      showing: 'Îți arăt',
+      done: 'Gata',
+      inCart: (n: number) => (n === 1 ? '1 bilet în coș' : `${n} bilete în coș`),
+      answer: 'răspunsul e în Brățară',
+      offline: 'Nova e offline',
+      offlineLine2: 'continuă manual',
+    },
+    spotlight: { label: 'Nova îți arată', close: 'Închide' },
+    cart: {
+      added: (qty: number, tier: string) => `Nova a pus ${qty} × ${tier} în coș`,
+      detail: (price: string) => `${price} · taxe incluse · curs demo`,
+      checkout: 'La plată',
+      undo: 'Anulează',
+    },
+  },
+  {
+    log: 'Conversation with Nova',
+    greeting:
+      "Hi! I'm Nova. Tell me what you want to live this summer and I'll show you where to land.",
+    try: 'Try:',
+    input: 'Message for Nova',
+    placeholder: 'Write to Nova…',
+    send: 'Send',
+    working: 'Nova is working',
+    finished: 'Nova is done',
+    stepDone: 'done',
+    stepRunning: 'in progress',
+    demo: 'demo · scripted answer',
+    noPay: "Nova can put tickets in the cart, but she doesn't pay. You do.",
+    offline: {
+      title: 'Nova is offline · carry on by hand',
+      body: 'You can buy as usual: tickets, prices and payment all work without Nova.',
+    },
+    band: {
+      reading: 'Nova is reading your question',
+      step: (n: number) => `step ${n}`,
+      showing: "I'll show you",
+      done: 'Done',
+      inCart: (n: number) => (n === 1 ? '1 ticket in the cart' : `${n} tickets in the cart`),
+      answer: 'the answer is in the Brățara',
+      offline: 'Nova is offline',
+      offlineLine2: 'carry on by hand',
+    },
+    spotlight: { label: 'Nova is showing you', close: 'Close' },
+    cart: {
+      added: (qty: number, tier: string) => `Nova put ${qty} × ${tier} in your cart`,
+      detail: (price: string) => `${price} · fees included · demo rate`,
+      checkout: 'To payment',
+      undo: 'Undo',
+    },
+  },
+);

@@ -1,4 +1,5 @@
 import { setupWorker } from 'msw/browser';
+import { agentHandlers } from './handlers/agent';
 import { catalogHandlers } from './handlers/catalog';
 import { commerceHandlers } from './handlers/commerce';
 import { profileHandlers } from './handlers/profile';
@@ -9,6 +10,7 @@ const worker = setupWorker(
   ...profileHandlers,
   ...commerceHandlers,
   ...weatherHandlers,
+  ...agentHandlers,
 );
 
 /** Development only (`pnpm dev:mock`): answers /api in the browser until the backend lands. */
