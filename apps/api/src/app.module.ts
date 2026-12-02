@@ -14,6 +14,7 @@ import { RecoModule } from './reco/reco.module.js';
 import { SeedModule } from './seed/seed.module.js';
 import { SessionModule } from './session/session.module.js';
 import { TicketsModule } from './tickets/tickets.module.js';
+import { WeatherModule } from './weather/weather.module.js';
 import { WebAppModule } from './web/web-app.module.js';
 
 @Module({
@@ -32,6 +33,7 @@ import { WebAppModule } from './web/web-app.module.js';
     OrdersModule,
     TicketsModule,
     DropsModule,
+    WeatherModule,
     AgentModule,
     WebAppModule,
   ],

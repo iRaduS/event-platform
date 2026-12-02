@@ -35,6 +35,7 @@ export const dataToolSchemas = {
       .optional()
       .describe('Number of tickets, to get the group total'),
   }),
+  get_weather: z.object({ eventId: idSchema }),
   recommend: z.object({
     k: z.int().min(1).max(5).optional().describe('How many events, 3 by default'),
   }),
@@ -67,6 +68,8 @@ export const TOOL_DESCRIPTIONS: Record<DataToolName | UiToolName, string> = {
   search_events: 'Search the catalog. Answers events with dates, tags and the entry price.',
   get_prices:
     'Ticket tiers of one event with live availability; totals include fees, in lei at the demo rate.',
+  get_weather:
+    'Weather for an event: a forecast when it is close, otherwise typical for the period (say so), plus what to bring, when to arrive and alerts.',
   recommend: "Events ranked for this person's quiz profile, with the reasons.",
   spotlight: `Highlight one element of the interface with a caption. Event-page targets need the event open first (open_event). Targets: ${targetVocabulary}.`,
   scroll_to: 'Scroll the open event page to a section: "tiers", "price-ladder" or "weather-plan".',

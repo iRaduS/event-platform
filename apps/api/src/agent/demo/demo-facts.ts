@@ -4,10 +4,12 @@ import { CatalogService } from '../../catalog/catalog.service.js';
 import { formatDate, formatDateRange, formatList, formatRon } from '../../common/display-format.js';
 import { ProfileService } from '../../profile/profile.service.js';
 import { RecoService } from '../../reco/reco.service.js';
+import { WeatherService } from '../../weather/weather.service.js';
 import type { AgentTurn } from '../agent-turn.js';
 import { budgetCentsFrom, groupSizeFrom, namedEvent } from './demo-intent.js';
 import type { DemoScript, DemoScriptId } from './demo-script.js';
 import { fillTemplate } from './fill-template.js';
+import { addWeatherFacts } from './weather-facts.js';
 
 /** Values for a script's placeholders and the conditions its `when` lists test. */
 export interface DemoFacts {
@@ -24,6 +26,7 @@ export class DemoFactsBuilder {
     private readonly catalog: CatalogService,
     private readonly reco: RecoService,
     private readonly profiles: ProfileService,
+    private readonly weather: WeatherService,
   ) {}
 
   async build(id: DemoScriptId, script: DemoScript, turn: AgentTurn): Promise<DemoFacts> {
@@ -38,8 +41,12 @@ export class DemoFactsBuilder {
         return this.withPage(this.groupBudget(scriptEvent, script, turn), scriptEvent, turn);
       case 'price_for_four':
         return this.withPage(this.prices(chosen, script, turn), chosen, turn);
-      case 'weather':
-        return this.withPage(this.eventFacts(chosen, turn.request.locale), chosen, turn);
+      case 'weather': {
+        const { locale } = turn.request;
+        const weather = await this.weather.forEvent(chosen.id, locale);
+        const facts = addWeatherFacts(this.eventFacts(chosen, locale), weather, script, locale);
+        return this.withPage(facts, chosen, turn);
+      }
       case 'recommend': {
         const facts = await this.recommend(items, script, turn);
         const top = items.find((event) => event.id === facts.vars.eventId);

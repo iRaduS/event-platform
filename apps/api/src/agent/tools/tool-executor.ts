@@ -17,11 +17,13 @@ const STEP_LABELS: Record<Locale, Record<DataToolName, string>> = {
   ro: {
     search_events: 'Caut în catalog',
     get_prices: 'Verific prețurile cu taxe',
+    get_weather: 'Citesc vremea',
     recommend: 'Caut ce ți se potrivește',
   },
   en: {
     search_events: 'Searching the catalog',
     get_prices: 'Checking prices with fees',
+    get_weather: 'Reading the weather',
     recommend: 'Finding what fits you',
   },
 };

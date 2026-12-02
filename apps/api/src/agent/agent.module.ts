@@ -3,6 +3,7 @@ import { CatalogModule } from '../catalog/catalog.module.js';
 import { LlmModule } from '../llm/llm.module.js';
 import { ProfileModule } from '../profile/profile.module.js';
 import { RecoModule } from '../reco/reco.module.js';
+import { WeatherModule } from '../weather/weather.module.js';
 import { AgentController } from './agent.controller.js';
 import { AgentService } from './agent.service.js';
 import { DemoAgent } from './demo/demo-agent.js';
@@ -15,7 +16,7 @@ import { AgentUiTools } from './tools/ui-tools.js';
 
 /** POST /agent/stream: Nova, live through the LLM port or on scripted traces. */
 @Module({
-  imports: [LlmModule, CatalogModule, RecoModule, ProfileModule],
+  imports: [LlmModule, CatalogModule, RecoModule, ProfileModule, WeatherModule],
   controllers: [AgentController],
   providers: [
     AgentService,

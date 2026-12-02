@@ -1,5 +1,12 @@
 {
   "eventId": "galaxia-2027",
+  "fragments": {
+    "typical": {
+      "ro": "Tipic pentru perioadă, nu prognoză",
+      "en": "Typical for the period, not a forecast"
+    },
+    "forecast": { "ro": "Prognoză de la Open-Meteo", "en": "Forecast from Open-Meteo" }
+  },
   "events": [
     {
       "type": "step",
@@ -9,23 +16,50 @@
         "en": "Reading the weather for {eventName}"
       }
     },
+    {
+      "type": "step",
+      "id": "plan",
+      "label": {
+        "ro": "Fac planul: ce iei și când vii",
+        "en": "Making the plan: what to bring and when to come"
+      }
+    },
     { "type": "ui", "tool": "show_weather_plan", "args": { "eventId": "{eventId}" } },
     {
       "type": "ui",
       "tool": "spotlight",
       "args": {
         "targetId": "weather-plan",
-        "text": {
-          "ro": "Planul după vreme pentru {eventName}",
-          "en": "The weather plan for {eventName}"
-        }
+        "text": { "ro": "{kindLabel}", "en": "{kindLabel}" }
       }
     },
     {
       "type": "text",
       "text": {
-        "ro": "Planul după vreme pentru {eventName} ({dates}) e pe ecran: ce iei cu tine, la ce oră să vii și alertele zilei.",
-        "en": "The weather plan for {eventName} ({dates}) is on screen: what to bring, when to arrive and the alerts of the day."
+        "ro": "Vremea la {eventName} ({dates}), {kindNote}: maxime de până la {tempMax} °C ziua și minime de {tempMin} °C noaptea.",
+        "en": "Weather at {eventName} ({dates}), {kindNote}: highs up to {tempMax} °C and lows of {tempMin} °C at night."
+      },
+      "when": ["has_days"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": "Pentru {eventName} ({dates}) nu am încă date de vreme.",
+        "en": "I have no weather data for {eventName} ({dates}) yet."
+      },
+      "when": ["no_days"]
+    },
+    { "type": "text", "text": { "ro": " {alerts}", "en": " {alerts}" }, "when": ["has_alerts"] },
+    {
+      "type": "text",
+      "text": { "ro": " Ia cu tine: {bring}.", "en": " Bring: {bring}." },
+      "when": ["has_bring"]
+    },
+    {
+      "type": "text",
+      "text": {
+        "ro": " Ora bună de sosire: {arrival}. Planul complet e pe ecran.",
+        "en": " A good time to arrive: {arrival}. The full plan is on screen."
       }
     }
   ]
