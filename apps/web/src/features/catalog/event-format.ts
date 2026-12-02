@@ -5,7 +5,10 @@ import { dateFormatter } from '@/features/i18n/formatters';
 const zones = new Map(venue.zones.map((z) => [z.id, z.name]));
 
 /** "15–18 iulie 2027", in the venue's time zone. */
-export function formatDateRange(event: CatalogEvent, locale: Locale): string {
+export function formatDateRange(
+  event: Pick<CatalogEvent, 'startsAt' | 'endsAt'>,
+  locale: Locale,
+): string {
   const format = dateFormatter(locale, {
     day: 'numeric',
     month: 'long',
@@ -15,8 +18,24 @@ export function formatDateRange(event: CatalogEvent, locale: Locale): string {
   return format.formatRange(new Date(event.startsAt), new Date(event.endsAt));
 }
 
+/** "15 decembrie", in the venue's time zone. */
+export function formatDayMonth(iso: string, locale: Locale): string {
+  const format = dateFormatter(locale, { day: 'numeric', month: 'long', timeZone: venue.timezone });
+  return format.format(new Date(iso));
+}
+
+/** "17:00", local time at the venue. */
+export function formatVenueTime(iso: string, locale: Locale): string {
+  const format = dateFormatter(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: venue.timezone,
+  });
+  return format.format(new Date(iso));
+}
+
 /** Zone name from the seed venue; synthetic demo zones fall back to their id. */
-export function placeName(event: CatalogEvent): string {
+export function placeName(event: Pick<CatalogEvent, 'zone'>): string {
   const zone = zones.get(event.zone) ?? event.zone;
   return `${zone}, ${venue.town}`;
 }

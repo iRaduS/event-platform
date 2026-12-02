@@ -1,6 +1,11 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { Toaster } from '@/components/ui/sonner';
+import { useCartCountSync } from '@/features/cart/cart-store';
+import { useHoldBand } from '@/features/checkout/use-hold-band';
 import { useLocale } from '@/features/i18n/locale-store';
+import { NovaProvider } from '@/features/nova/nova-provider';
+import { SpotlightLayer } from '@/features/nova/spotlight-layer';
 import { ThemeProvider } from '@/features/theme/theme-provider';
 import { AppHeader } from './app-header';
 import { useRouteHandle } from './route-handle';
@@ -9,6 +14,8 @@ import { useRouteHandle } from './route-handle';
 export function RootLayout() {
   const handle = useRouteHandle();
   const locale = useLocale();
+  useCartCountSync();
+  useHoldBand();
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -16,12 +23,16 @@ export function RootLayout() {
 
   return (
     <ThemeProvider source={handle?.theme ?? 'platform'}>
-      <div className="flex min-h-dvh flex-col bg-bg text-fg">
-        <AppHeader brataraMode={handle?.bratara ?? 'full'} />
-        <main className="flex flex-1 flex-col">
-          <Outlet />
-        </main>
-      </div>
+      <NovaProvider>
+        <div className="flex min-h-dvh flex-col bg-bg text-fg">
+          <AppHeader brataraMode={handle?.bratara ?? 'full'} />
+          <main className="flex flex-1 flex-col">
+            <Outlet />
+          </main>
+        </div>
+        <SpotlightLayer />
+      </NovaProvider>
+      <Toaster position="bottom-center" />
     </ThemeProvider>
   );
 }
