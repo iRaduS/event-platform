@@ -57,7 +57,8 @@ services/ml           FastAPI; dataset/ (build.py, validate.py), features.py, tr
 packages/contracts    scheme zod partajate de web și api: rute REST și evenimente SSE
 data/seed_facts.json  fapte reale
 data/generated/       ieșirea pipeline-ului de date (comisă în repo)
-scripts/              drop-test, smoke, zip
+scripts/              drop-test, load-test, smoke, zip
+deploy/               Caddyfile pentru proxy-ul din docker-compose.scale.yml
 ```
 
 ## Contracte
@@ -156,6 +157,7 @@ variabile CSS pe `[data-theme]`; Tailwind citește variabilele. Nicio culoare de
 ## Comenzi
 
 `make up`, `make data`, `make train`, `make seed`, `make test`, `make drop-test`, `make smoke`, `make zip`.
+Pentru topologia cu proxy și trei instanțe: `make scale-up`, `make load-test`, `make scale-down`.
 
 ## „Gata” înseamnă
 
@@ -212,10 +214,13 @@ Luate de autor pe 2 decembrie 2026, după review-ul final (pașii S17–S19 din 
 - **Bugetul lui Nova.** Cu chei: 10 mesaje pe minut pe sesiune, 30 pe minut pe IP și un plafon zilnic global
   (`NOVA_DAILY_TURNS`, implicit 300; `NOVA_DAILY_VOICE_CLIPS`, implicit 100). Peste plafonul pe IP sau cel zilnic,
   Nova răspunde din traseele scriptate (`done {mode:'demo'}`), vocea trece pe `speechSynthesis`, iar Studio pe
-  șablon.
+  șablon. Adăugat de Claude după review-ul critic, de confirmat de autor: o singură adresă IP nu poate consuma
+  mai mult de o treime din fiecare plafon zilnic.
 - **Scalare și deploy.** `docker-compose.scale.yml` adaugă peste fișierul de bază un proxy (singurul expus) și
   trei instanțe `api`. E aceeași topologie pentru `make load-test` (10.000 de vizitatori simultan) și pentru
   demo-ul public pe un VM, unde proxy-ul face și HTTPS. `docker compose up --build` rămâne comanda evaluatorului.
+  Overlay-ul cere `DROP_TOKEN_SECRET`. Măsurat pe 2 decembrie, pe laptopul de 8 GB: niciun bilet vândut în plus,
+  dar nicio rulare fără cereri eșuate; testul trebuie repetat pe o mașină care nu face swap (detalii în README).
 - **Securitate.** Antete de securitate și CSP pe toate răspunsurile. `ORGANIZER_KEY` (opțional) închide Studio pe
   un deploy public, iar numărul de evenimente create e plafonat. Plata simulată se autorizează, rezervarea se
   revendică, abia apoi plata se încasează; altfel se anulează. `API_BIND` alege interfața pe care e publicat

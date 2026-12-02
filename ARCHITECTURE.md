@@ -241,9 +241,8 @@ instance since Redis started.
 
 `make drop-test` sends 5,000 `POST /api/holds` from 5,000 sessions, 500 at a time, for 100 tickets,
 each after taking its drop token, then reads Postgres. Four runs on 2 December 2026, on a MacBook
-with 8 GB RAM and Docker Desktop; the fourth is the latest, on `main`:
-
-<!-- LEAD: single-stack drop-test numbers from the eps-main baseline go here -->
+with 8 GB RAM and Docker Desktop. All four predate Redis and the hold kept on reload (the fourth is
+the build at commit `df1d109`) and have not been repeated on the final commit:
 
 | Run | 201 created | 409 sold out | 5xx | Hold p50 | Hold p95 | Database                          | Result                    |
 | --- | ----------- | ------------ | --- | -------- | -------- | --------------------------------- | ------------------------- |

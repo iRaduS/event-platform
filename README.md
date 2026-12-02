@@ -138,10 +138,10 @@ passes only with exactly 100 created and 4,900 sold-out answers, 100 active hold
 no 5xx and nothing oversold.
 
 Runs on 2 December 2026, MacBook with 8 GB RAM, Docker Desktop, on a stack started from a clean
-unzip of `eps-next.zip` at the final commit. Run 1 came straight after the image build, with the
-host still busy; runs 2 to 4 followed on a quiet host:
-
-<!-- LEAD: single-stack drop-test numbers from the eps-main baseline go here -->
+unzip of the build at commit `df1d109`, before Redis, the hold kept on reload and the scale overlay
+were added. Run 1 came straight after the image build, with the host still busy; runs 2 to 4
+followed on a quiet host. **They have not been repeated on the final commit**: the same laptop was
+swapping by then ([Scale](#scale) has the runs made on the final hold path, through the proxy).
 
 | Run | Time   | 201 created | 409 sold out | 5xx | Hold p50 | Hold p95 | Result                    |
 | --- | ------ | ----------- | ------------ | --- | -------- | -------- | ------------------------- |
@@ -164,8 +164,9 @@ OK 100/5000, oversold 0
 ```
 
 Latency is mostly queueing: 500 requests in flight share 20 database connections, and every buyer
-of the same tier waits for that tier's row lock. Once the tier reaches zero, Redis's sold-out flag
-answers the remaining buyers without a Postgres statement. Overselling is impossible by construction: the
+of the same tier waits for that tier's row lock. In the current code, once the tier reaches zero,
+Redis's sold-out flag answers the remaining buyers without a Postgres statement; the runs above
+were measured before that flag existed. Overselling is impossible by construction: the
 only statement that takes tickets is `UPDATE ... SET available = available - $2 WHERE id = $1 AND
 available >= $2`, which re-checks the stock on the newest row under the lock, and
 `CHECK (available >= 0)` backs it up. [ARCHITECTURE.md](ARCHITECTURE.md#the-atomic-hold) has the
