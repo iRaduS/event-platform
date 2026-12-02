@@ -112,6 +112,19 @@ export function activeHold(holdId: string): ConsumeResult {
   return { hold: publicHold(hold), createdAt: hold.createdAt };
 }
 
+/** Tickets in active holds and in paid orders, for GET /drops/stats. */
+export function tierTotals(tierId: string): { available: number; held: number; sold: number } {
+  sweep();
+  let held = 0;
+  let sold = 0;
+  for (const hold of holds.values()) {
+    if (hold.tierId !== tierId) continue;
+    if (hold.status === 'active') held += hold.qty;
+    if (hold.status === 'ordered') sold += hold.qty;
+  }
+  return { available: available.get(tierId) ?? 0, held, sold };
+}
+
 export function markOrdered(holdId: string): void {
   const hold = holds.get(holdId);
   if (hold) hold.status = 'ordered';

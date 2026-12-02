@@ -1,11 +1,17 @@
 import { createBrowserRouter } from 'react-router';
 import { DISCOVERY_THEME_ID } from '@/features/theme/builtin-themes';
 import { EventPage } from '@/features/event/event-page';
-import { BrataraLabPage } from '@/features/lab/bratara-lab-page';
 import { PortalPage } from '@/features/portal/portal-page';
 import { QuizPage } from '@/features/quiz/quiz-page';
 import { UniversePage } from '@/features/universe/universe-page';
-import { CheckoutPage, PassportPage, StudioPage, TicketPage } from './lazy-pages';
+import {
+  BrataraLabPage,
+  CheckoutPage,
+  DropLabPage,
+  PassportPage,
+  StudioPage,
+  TicketPage,
+} from './lazy-pages';
 import { PlaceholderPage } from './placeholder-page';
 import { RootLayout } from './root-layout';
 import type { RouteHandle } from './route-handle';
@@ -31,7 +37,7 @@ export const router = createBrowserRouter([
       { path: '/passport', element: <PassportPage />, handle: platform },
       { path: '/studio', element: <StudioPage />, handle: fromScreen },
       { path: '/lab/bratara', element: <BrataraLabPage />, handle: fromScreen },
-      { path: '/lab/drop', element: <PlaceholderPage screen="drop" />, handle: platform },
+      { path: '/lab/drop', element: <DropLabPage />, handle: platform },
       { path: '*', element: <PlaceholderPage screen="notFound" />, handle: platform },
     ],
   },
