@@ -40,4 +40,29 @@ describe('guards on every API route', () => {
     expect(await statuses(hold, 10)).toEqual(Array(10).fill(400));
     await hold().expect(429);
   });
+
+  it('refuses a write from another site without minting a session, and lets the app’s own through', async () => {
+    const like = { itemId: 'galaxia-2027', kind: 'like' };
+    const from = (site: string) =>
+      t.newcomer().post('/api/interactions').set('Sec-Fetch-Site', site).send(like);
+    for (const site of ['cross-site', 'same-site']) {
+      const refused = await from(site).expect(403);
+      expect(apiErrorSchema.parse(refused.body).code).toBe('forbidden');
+      expect(refused.headers['set-cookie']).toBeUndefined();
+    }
+    await from('same-origin').expect(204);
+    await from('none').expect(204);
+    await t.newcomer().post('/api/interactions').send(like).expect(204);
+    await t.newcomer().get('/api/passport').set('Sec-Fetch-Site', 'cross-site').expect(200);
+  });
+
+  it('takes JSON bodies only', async () => {
+    const form = await t
+      .visitor()
+      .post('/api/interactions')
+      .type('form')
+      .send('itemId=galaxia-2027&kind=like')
+      .expect(400);
+    expect(apiErrorSchema.parse(form.body).code).toBe('validation_failed');
+  });
 });
