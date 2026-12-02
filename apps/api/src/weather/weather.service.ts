@@ -1,10 +1,4 @@
-import type {
-  Locale,
-  WeatherDay,
-  WeatherKind,
-  WeatherQuery,
-  WeatherResponse,
-} from '@eps/contracts';
+import type { Locale, WeatherDay, WeatherKind, WeatherResponse } from '@eps/contracts';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CatalogService } from '../catalog/catalog.service.js';
@@ -65,8 +59,8 @@ export class WeatherService implements OnModuleInit {
   }
 
   /** The plan on the event page; opening it earns the "flight_plan" stamp. */
-  async showPlan(sessionId: string, { eventId, locale }: WeatherQuery): Promise<WeatherResponse> {
-    const weather = await this.forEvent(eventId, locale ?? 'ro');
+  async showPlan(sessionId: string, eventId: string, locale: Locale): Promise<WeatherResponse> {
+    const weather = await this.forEvent(eventId, locale);
     await this.passport.record(sessionId, 'flight_plan');
     return weather;
   }

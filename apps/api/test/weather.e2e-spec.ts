@@ -59,7 +59,11 @@ describe('GET /api/weather', () => {
 
   it('answers typical days with a plan for Galaxia and earns the flight_plan stamp', async () => {
     const session = randomUUID();
-    const response = await t.visitor(session).get('/api/weather?eventId=galaxia-2027').expect(200);
+    const response = await t
+      .visitor(session)
+      .get('/api/weather?eventId=galaxia-2027')
+      .set('Accept-Language', 'en')
+      .expect(200);
     const weather = weatherResponseSchema.parse(response.body);
     expect(weather.kind).toBe('typical');
     expect(weather.days.map((day) => day.date)).toEqual([
@@ -68,7 +72,9 @@ describe('GET /api/weather', () => {
       '2027-07-17',
       '2027-07-18',
     ]);
-    expect(weather.plan.alerts.map((alert) => alert.kind)).toContain('uv');
+    const uv = weather.plan.alerts.find((alert) => alert.kind === 'uv');
+    expect(uv?.message.startsWith('High UV')).toBe(true);
+    expect(uv).toMatchObject({ action: 'SPF 50 sunscreen, Hat or cap, Sunglasses', date: null });
     expect(weather.plan.bring.map((item) => item.id)).toContain('sunscreen');
     const stamps = await t.db
       .select()
@@ -80,7 +86,7 @@ describe('GET /api/weather', () => {
   it('answers the Open-Meteo forecast at the venue for an event next week', async () => {
     await insertEventSoon(t.db, 'forecast-week', 7);
     const fetchSpy = stubOpenMeteo(openMeteoStub);
-    const response = await t.visitor().get('/api/weather?eventId=forecast-week&locale=en');
+    const response = await t.visitor().get('/api/weather?eventId=forecast-week');
     const weather = weatherResponseSchema.parse(response.body);
     expect(weather.kind).toBe('forecast');
     expect(weather.days).toHaveLength(2);

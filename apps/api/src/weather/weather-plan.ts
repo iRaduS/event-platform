@@ -5,7 +5,6 @@ import type {
   WeatherAlertKind,
   WeatherPlan,
 } from '@eps/contracts';
-import { formatList } from '../common/display-format.js';
 import type { MetricDay, WeatherRule } from './weather-data.js';
 
 /** weather_rules.json ids → the contract's alert kinds. */
@@ -17,20 +16,11 @@ const ALERT_KINDS: Record<string, WeatherAlertKind> = {
   'sea-swim': 'sea',
 };
 
-const COPY: Record<Locale, { bring: string; arriveAfter: string; arrival: string }> = {
-  ro: {
-    bring: 'Ia cu tine:',
-    arriveAfter: 'Vino după',
-    arrival: 'Cu o jumătate de oră înainte de start, ca să intri fără grabă.',
-  },
-  en: {
-    bring: 'Bring:',
-    arriveAfter: 'Arrive after',
-    arrival: 'Half an hour before the start, so you get in without a rush.',
-  },
+/** The arrival note when no rule moves the time: the event's own start. */
+const AT_START: Record<Locale, string> = {
+  ro: 'La deschiderea porților.',
+  en: 'When the gates open.',
 };
-
-const EARLY_ARRIVAL_MINUTES = 30;
 
 const COMPARE = {
   '>=': (a: number, b: number) => a >= b,
@@ -47,24 +37,16 @@ function fires(rule: WeatherRule, day: MetricDay): boolean {
   });
 }
 
-function minutesBefore(time: string, minutes: number): string {
-  const [hours = 0, mins = 0] = time.split(':').map(Number);
-  const total = (hours * 60 + mins - minutes + 24 * 60) % (24 * 60);
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
+/** The rule's pack labels joined; a rule with nothing to pack shows its message. */
 function actionText(rule: WeatherRule, locale: Locale): string {
-  const copy = COPY[locale];
-  const parts = [];
-  if (rule.action.arrival) parts.push(`${copy.arriveAfter} ${rule.action.arrival.after}.`);
   const labels = rule.action.pack.map((item) => item.label[locale]);
-  if (labels.length > 0) parts.push(`${copy.bring} ${formatList(labels, locale)}.`);
-  return parts.join(' ');
+  return labels.length > 0 ? labels.join(', ') : rule.message[locale];
 }
 
 /**
- * The plan from the rules: what to bring, when to arrive, and one alert per rule that fires. An
- * alert's date is null when it fires on every day of the event, else the first day it fires.
+ * The plan from the rules: what to bring, when to arrive (the event's start, or a rule's later
+ * `after`), and one alert per rule that fires. An alert's date is null when it fires on every day
+ * of the event, else the first day it fires.
  */
 export function buildWeatherPlan(
   rules: readonly WeatherRule[],
@@ -74,10 +56,7 @@ export function buildWeatherPlan(
 ): WeatherPlan {
   const alerts: WeatherAlert[] = [];
   const bring = new Map<string, BringItem>();
-  let arrival = {
-    time: minutesBefore(startTime, EARLY_ARRIVAL_MINUTES),
-    note: COPY[locale].arrival,
-  };
+  let arrival = { time: startTime, note: AT_START[locale] };
   for (const rule of rules) {
     const kind = ALERT_KINDS[rule.id];
     const firing = days.filter((day) => fires(rule, day));
