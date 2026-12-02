@@ -1,6 +1,7 @@
 import { type PassportResponse, STAMP_IDS } from '@eps/contracts';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
+import { A11yToggle } from '@/features/a11y/a11y-toggle';
 import { useMessages } from '@/features/i18n/use-messages';
 import { levelColor, stampsToNextLevel } from '@/features/passport/level';
 import { LevelShape } from '@/features/passport/level-shape';
@@ -71,6 +72,7 @@ export function PassportTab({ passport }: { passport: PassportResponse | undefin
           {p.open}
         </Link>
       </Button>
+      <A11yToggle className="rounded-[14px] bg-surface-2" />
     </div>
   );
 }
