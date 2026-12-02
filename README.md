@@ -334,6 +334,7 @@ needs.
 | `LLM_MODEL`                                         | Model id for that provider; never hard-coded. Without it, demo mode                        |
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`              | Key for the chosen provider. Without it, demo mode                                         |
 | `LLM_BASE_URL`                                      | `openai` only: an OpenAI-compatible endpoint (Ollama, OpenRouter, Groq)                    |
+| `LLM_REASONING_EFFORT`                              | `openai` only: `reasoning_effort`; `none` lets models like `gpt-6-luna` call Nova's tools  |
 | `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`         | Nova's voice through the api. Without either, the browser's `speechSynthesis`              |
 | `ELEVENLABS_MODEL`                                  | Optional ElevenLabs model; empty uses ElevenLabs' default                                  |
 | `NOVA_IP_TURNS_PER_MINUTE`                          | Live Nova turns per client IP a minute (30); past it, the script                           |

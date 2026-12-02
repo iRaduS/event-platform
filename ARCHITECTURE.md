@@ -406,7 +406,8 @@ size) and up to 20 earlier messages, and answers Server-Sent Events: `step {id, 
   server-side fallback beta enabled (`fallbacks: 'default'`), so a policy decline is re-run on the
   model Anthropic recommends instead of surfacing as a refusal. `openai` (`openai`) streams Chat
   Completions with function tools, the API compatible endpoints implement most widely;
-  `LLM_BASE_URL` points it at one. `LLM_PROVIDER` picks the adapter and `LLM_MODEL` the model;
+  `LLM_BASE_URL` points it at one, and `LLM_REASONING_EFFORT`, when set, is sent as
+  `reasoning_effort` (some reasoning models take tools there only with `none`). `LLM_PROVIDER` picks the adapter and `LLM_MODEL` the model;
   without both a key and a model, Nova runs in demo mode. Organizer Studio uses the same port for
   structured output.
 - **One tool loop for both.** Run a model turn, execute the tools it asked for in order, feed back

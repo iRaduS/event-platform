@@ -5,6 +5,7 @@ import type {
   ChatCompletionMessage,
   ChatCompletionMessageParam,
 } from 'openai/resources/chat/completions';
+import type { ReasoningEffort } from 'openai/resources/shared';
 import { toChatHistory } from './chat-history.js';
 import type { LlmSettings } from './llm-config.js';
 import {
@@ -34,6 +35,12 @@ function toToolCalls(message: ChatCompletionMessage): LlmToolCall[] {
   );
 }
 
+/** Sent with every request; `reasoning_effort` only when configured. */
+interface ModelParams {
+  model: string;
+  reasoning_effort?: ReasoningEffort;
+}
+
 /** Chat Completions with tools: the API that OpenAI-compatible endpoints implement most widely. */
 class OpenAiChat implements LlmChat {
   private readonly messages: ChatCompletionMessageParam[];
@@ -41,7 +48,7 @@ class OpenAiChat implements LlmChat {
 
   constructor(
     private readonly client: OpenAI,
-    private readonly model: string,
+    private readonly modelParams: ModelParams,
     request: LlmChatRequest,
   ) {
     this.tools = request.tools.map((tool) => ({
@@ -61,7 +68,7 @@ class OpenAiChat implements LlmChat {
 
   async next(onText: (delta: string) => void, signal: AbortSignal): Promise<LlmToolCall[]> {
     const stream = this.client.chat.completions.stream(
-      { model: this.model, messages: this.messages, tools: this.tools },
+      { ...this.modelParams, messages: this.messages, tools: this.tools },
       { signal },
     );
     stream.on('content.delta', ({ delta }) => {
@@ -92,7 +99,7 @@ class OpenAiChat implements LlmChat {
 export class OpenAiProvider implements LlmProvider {
   readonly name = 'openai';
   private readonly client: OpenAI;
-  private readonly model: string;
+  private readonly modelParams: ModelParams;
 
   constructor(settings: LlmSettings) {
     this.client = new OpenAI({
@@ -101,17 +108,21 @@ export class OpenAiProvider implements LlmProvider {
       // One retry at most: Nova's turn budget has no room for the SDK's default two.
       maxRetries: 1,
     });
-    this.model = settings.model;
+    const effort = settings.reasoningEffort;
+    this.modelParams = {
+      model: settings.model,
+      ...(effort === undefined ? {} : { reasoning_effort: effort }),
+    };
   }
 
   startChat(request: LlmChatRequest): LlmChat {
-    return new OpenAiChat(this.client, this.model, request);
+    return new OpenAiChat(this.client, this.modelParams, request);
   }
 
   async generateObject<T>(request: LlmObjectRequest<T>): Promise<T> {
     const completion = await this.client.chat.completions.parse(
       {
-        model: this.model,
+        ...this.modelParams,
         messages: [
           { role: 'system', content: request.system },
           { role: 'user', content: request.prompt },

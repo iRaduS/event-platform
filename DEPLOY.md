@@ -125,6 +125,7 @@ LLM_MODEL=
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 LLM_BASE_URL=
+LLM_REASONING_EFFORT=
 
 # Nova's voice. Without both, the browser's speech synthesis speaks.
 ELEVENLABS_API_KEY=

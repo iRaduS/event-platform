@@ -41,6 +41,14 @@ export const envSchema = z.object({
   LLM_PROVIDER: z.preprocess(emptyAsUnset, z.enum(['anthropic', 'openai']).default('anthropic')),
   LLM_MODEL: optionalString,
   LLM_BASE_URL: z.preprocess(emptyAsUnset, z.url().optional()),
+  /**
+   * `openai` only: sent as `reasoning_effort`. Some reasoning models accept function tools on Chat
+   * Completions only with `none`. Unset: the parameter is left out, as compatible endpoints expect.
+   */
+  LLM_REASONING_EFFORT: z.preprocess(
+    emptyAsUnset,
+    z.enum(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']).optional(),
+  ),
   ANTHROPIC_API_KEY: optionalString,
   OPENAI_API_KEY: optionalString,
   ELEVENLABS_API_KEY: optionalString,
