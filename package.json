@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @eps/contracts build && pnpm --parallel --filter \"./apps/*\" --filter @eps/contracts run dev",
     "build": "pnpm --recursive run build",
-    "lint": "eslint .",
+    "lint": "pnpm --filter @eps/contracts build && eslint .",
     "typecheck": "pnpm --filter @eps/contracts build && pnpm --recursive run typecheck && tsc -p scripts/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
