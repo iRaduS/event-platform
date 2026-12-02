@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { generationModeSchema, idSchema } from './common.js';
+import { generationModeSchema, idSchema, localeSchema } from './common.js';
 import { eventSchema } from './catalog.js';
 import { hexColorSchema, themeSchema } from './theme.js';
 
@@ -13,6 +13,8 @@ export const organizerEventCreateRequestSchema = z.object({
   brief: z.string().trim().min(10).max(1000),
   accent: hexColorSchema,
   name: z.string().trim().min(2).max(60),
+  /** Language of the generated copy (description, tier names, rationales); `ro` when absent. */
+  locale: localeSchema.optional(),
 });
 
 export const tierRationaleSchema = z.object({
