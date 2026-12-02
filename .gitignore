@@ -19,3 +19,6 @@ __pycache__/
 
 # Screenshots of the real sites (real logos): kept local, never committed or zipped
 design/project/uploads/
+
+# make zip output
+eps-next.zip

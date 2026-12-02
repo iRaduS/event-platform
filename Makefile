@@ -1,11 +1,7 @@
 # EPS Next: entry points. Run `make help` for the list.
-# Targets not implemented yet fail loudly with the plan step that brings them,
-# so a placeholder can never pass for a green check.
 
 .DEFAULT_GOAL := help
 .PHONY: help up data train test-ml seed test test-api drop-test smoke zip
-
-todo = @echo "make $@: not implemented yet (arrives in $(1), see PLAN.md)" >&2; exit 1
 
 help: ## List the available targets
 	@echo "EPS Next: make <target>"
@@ -57,5 +53,7 @@ drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
 smoke: ## Hit /api/health and the home page
 	bash scripts/smoke.sh
 
-zip: ## Build eps-next.zip from committed files only
-	$(call todo,S16)
+zip: ## Build eps-next.zip from committed files only (HEAD; uncommitted changes stay out)
+	@git diff --quiet HEAD || echo "make zip: uncommitted changes are not included" >&2
+	git archive --format=zip --prefix=eps-next/ -o eps-next.zip HEAD
+	@ls -lh eps-next.zip | awk '{print "make zip: eps-next.zip, " $$5}'
