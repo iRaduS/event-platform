@@ -1,7 +1,7 @@
 # EPS Next: entry points. Run `make help` for the list.
 
 .DEFAULT_GOAL := help
-.PHONY: help up data train test-ml seed test test-api drop-test smoke zip
+.PHONY: help up data train test-ml seed test test-api drop-test smoke zip scale-up scale-down load-test
 
 help: ## List the available targets
 	@echo "EPS Next: make <target>"
@@ -49,6 +49,29 @@ test-api: ## Run the api tests: holds, orders, idempotency, expiry
 # Against the running stack (`make up`); plain Node runs the TypeScript (types are stripped).
 drop-test: ## 5,000 hold requests for 100 tickets, check zero oversold
 	node scripts/drop-test.ts
+
+# The scale topology (docker-compose.scale.yml: a proxy and three api instances) as a project of
+# its own, so it never touches the stack of `make up`. Locally the proxy serves plain HTTP.
+SCALE_PROJECT ?= eps-scale
+SCALE_PORT ?= 8080
+SCALE_TLS_PORT ?= 8443
+# The overlay requires a drop-token key; this one is a labelled test value for local runs only
+# (DEPLOY.md generates a real one).
+SCALE_DROP_TOKEN_SECRET ?= local-scale-test-key-not-a-secret-000000
+SCALE := COMPOSE_PROJECT_NAME=$(SCALE_PROJECT) COMPOSE_FILE=docker-compose.yml:docker-compose.scale.yml \
+	PROXY_HTTP_PORT=$(SCALE_PORT) PROXY_HTTPS_PORT=$(SCALE_TLS_PORT) \
+	DROP_TOKEN_SECRET=$(SCALE_DROP_TOKEN_SECRET)
+
+scale-up: ## Start the proxy and three api instances (http://localhost:8080)
+	$(SCALE) docker compose up --build --detach --wait --wait-timeout 600
+	@echo "EPS Next, three api instances: http://localhost:$(SCALE_PORT)"
+
+scale-down: ## Stop the scale stack and delete its volumes
+	$(SCALE) docker compose down --volumes
+
+# The visitors run in a container on the stack's network; VISITORS and TICKETS override the sizes.
+load-test: ## 10,000 visitors browse, then race for 100 drop tickets (needs make scale-up)
+	$(SCALE) node scripts/load-test.ts
 
 smoke: ## Hit /api/health and the home page
 	bash scripts/smoke.sh

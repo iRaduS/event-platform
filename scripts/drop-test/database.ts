@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 
 /** Runs SQL read from stdin, so psql can bind `:'name'` variables. Returns unaligned rows. */
-function psql(sql: string, variables: Record<string, string> = {}): string[][] {
+export function psql(sql: string, variables: Record<string, string> = {}): string[][] {
   const args = ['compose', 'exec', '-T', 'db', 'psql', '-U', 'eps', '-d', 'eps'];
   args.push('-X', '-q', '-At', '-F', '|', '-v', 'ON_ERROR_STOP=1');
   for (const [name, value] of Object.entries(variables)) args.push('-v', `${name}=${value}`);
