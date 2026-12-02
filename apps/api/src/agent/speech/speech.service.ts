@@ -54,10 +54,14 @@ export class SpeechService {
   }
 
   /**
-   * Null when no voice is configured or the day's clips are spent. Rejects with
-   * service_unavailable, never the upstream body.
+   * Null when no voice is configured or the clips this address or the day may have are spent.
+   * Rejects with service_unavailable, never the upstream body.
    */
-  async speak(text: string, signal: AbortSignal): Promise<SpeechAudio | null> {
+  async speak(
+    text: string,
+    clientIp: string | undefined,
+    signal: AbortSignal,
+  ): Promise<SpeechAudio | null> {
     if (!this.voice) return null;
     const { client, voiceId, model } = this.voice;
     const key = createHash('sha256')
@@ -65,7 +69,7 @@ export class SpeechService {
       .digest('hex');
     const cached = this.cache.get(key);
     if (cached) return { kind: 'cached', audio: cached };
-    if (!(await this.budget.allowVoiceClip())) return null;
+    if (!(await this.budget.allowVoiceClip(clientIp))) return null;
     try {
       const stream = await client.textToSpeech.stream(
         voiceId,

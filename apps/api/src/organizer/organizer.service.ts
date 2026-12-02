@@ -67,11 +67,14 @@ export class OrganizerService implements OnModuleInit {
   }
 
   /** The new event goes to ml right away, so it shows up in recommendations. */
-  async create(request: OrganizerEventCreateRequest): Promise<OrganizerEventCreateResponse> {
+  async create(
+    request: OrganizerEventCreateRequest,
+    clientIp: string | undefined,
+  ): Promise<OrganizerEventCreateResponse> {
     if (!this.season || !this.platform) throw new Error('OrganizerService used before init');
     // Checked again when inserting; this early check spares a draft that could not be stored.
     if ((await this.repository.countStudioEvents()) >= MAX_STUDIO_EVENTS) throw studioFull();
-    const { draft, mode } = await this.draft(request, request.locale ?? 'ro');
+    const { draft, mode } = await this.draft(request, request.locale ?? 'ro', clientIp);
     const events = (await this.catalog.list()).items;
     const slot = freeArenaSlot(this.season, events, draft.days, briefTiming(request.brief));
     const slug = slugify(request.name, 30) || 'eveniment';
@@ -105,9 +108,13 @@ export class OrganizerService implements OnModuleInit {
   }
 
   /** Through the LLM port when configured; the template when not, or when it fails. */
-  private async draft(request: OrganizerEventCreateRequest, locale: Locale) {
+  private async draft(
+    request: OrganizerEventCreateRequest,
+    locale: Locale,
+    clientIp: string | undefined,
+  ) {
     const template = templateDraft(request, locale);
-    if (!this.llm || !(await this.budget.allowStudioDraft())) {
+    if (!this.llm || !(await this.budget.allowStudioDraft(clientIp))) {
       return { draft: template, mode: 'demo' as const };
     }
     try {

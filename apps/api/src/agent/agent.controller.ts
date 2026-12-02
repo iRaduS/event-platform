@@ -54,6 +54,7 @@ export class AgentController {
   @Post('speech')
   @Throttle({ session: { limit: SPEECH_PER_MINUTE, ttl: 60_000 } })
   async speak(
+    @Ip() clientIp: string | undefined,
     @Body({ schema: agentSpeechRequestSchema }) request: AgentSpeechRequest,
     @Res() res: Response,
   ): Promise<void> {
@@ -61,7 +62,7 @@ export class AgentController {
     res.on('close', () => {
       gone.abort();
     });
-    const audio = await this.speech.speak(request.text, gone.signal);
+    const audio = await this.speech.speak(request.text, clientIp, gone.signal);
     if (audio === null) {
       res.status(204).end();
       return;
