@@ -7,7 +7,15 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/node_modules/', '.claude/', 'design/', 'data/', 'services/']),
+  globalIgnores([
+    '**/dist/',
+    '**/node_modules/',
+    '.claude/',
+    '.playwright-mcp/',
+    'design/',
+    'data/',
+    'services/',
+  ]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
