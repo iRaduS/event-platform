@@ -2,6 +2,7 @@ import { type CatalogEvent, centsToRon, type Locale } from '@eps/contracts';
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import { CatalogService } from '../../catalog/catalog.service.js';
+import { upcomingRise } from '../../catalog/price-rise.js';
 import {
   formatDate,
   formatDateRange,
@@ -89,24 +90,25 @@ export class AgentDataTools {
 
   private async prices({ eventId, qty }: Input<'get_prices'>, locale: Locale) {
     const event = await this.catalog.get(eventId);
+    const now = Date.now();
     return {
       event: event.name,
       dates: formatDateRange(event.startsAt, event.endsAt, locale),
-      tiers: event.tiers.map((tier) => ({
-        tierId: tier.id,
-        name: tier.name,
-        perPerson: formatRon(tier.totalCents, locale),
-        ...(qty === undefined
-          ? {}
-          : { qty, groupTotal: formatRonTimes(tier.totalCents, qty, locale) }),
-        available: tier.available,
-        priceRisesOn: tier.priceRisesAt === null ? null : formatDate(tier.priceRisesAt, locale),
-        perPersonAfterRise:
-          tier.nextPriceCents === null
-            ? null
-            : formatRon(tier.nextPriceCents + tier.feeCents, locale),
-        demo: tier.demo,
-      })),
+      tiers: event.tiers.map((tier) => {
+        const rise = upcomingRise(tier, now);
+        return {
+          tierId: tier.id,
+          name: tier.name,
+          perPerson: formatRon(tier.totalCents, locale),
+          ...(qty === undefined
+            ? {}
+            : { qty, groupTotal: formatRonTimes(tier.totalCents, qty, locale) }),
+          available: tier.available,
+          priceRisesOn: rise ? formatDate(rise.at, locale) : null,
+          perPersonAfterRise: rise ? formatRon(rise.nextPriceCents + tier.feeCents, locale) : null,
+          demo: tier.demo,
+        };
+      }),
     };
   }
 

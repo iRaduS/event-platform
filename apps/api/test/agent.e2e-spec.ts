@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   type AgentContext,
   type AgentStreamEvent,
@@ -7,7 +8,11 @@ import {
   NOVA_DEMO_PROMPTS,
 } from '@eps/contracts';
 import { Logger } from '@nestjs/common';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { AgentDataTools } from '../src/agent/tools/data-tools.js';
+import { ticketTiers } from '../src/database/schema/index.js';
 import { startTestApp, type TestApp } from './support/test-app.js';
 
 const LOCALES: Locale[] = ['ro', 'en'];
@@ -16,10 +21,12 @@ const FREE_QUESTION: Record<Locale, string> = {
   ro: 'Ce îmi recomanzi?',
   en: 'What do you suggest?',
 };
-const CONTEXTS: AgentContext[] = [
-  { route: '/universe' },
-  { route: '/e/galaxia-2027', eventId: 'galaxia-2027' },
-];
+const ON_EVENT: AgentContext = { route: '/e/galaxia-2027', eventId: 'galaxia-2027' };
+const CONTEXTS: AgentContext[] = [{ route: '/universe' }, ON_EVENT];
+
+const pricesSchema = z.object({
+  tiers: z.array(z.object({ priceRisesOn: z.string().nullable() })),
+});
 
 /** `event: <type>\ndata: <json>` blocks, each parsed with the contract the web uses. */
 function parseStream(body: string): AgentStreamEvent[] {
@@ -75,5 +82,35 @@ describe('POST /api/agent/stream in demo mode', () => {
     );
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
+  });
+
+  it('quotes no price rise whose date has passed, live (get_prices) or scripted', async () => {
+    const turn = {
+      sessionId: randomUUID(),
+      request: { message: 'prices', locale: 'en' as const, context: ON_EVENT },
+      signal: AbortSignal.timeout(5_000),
+      emit: () => undefined,
+    };
+    const risesOn = async () => {
+      const result = await t.app
+        .get(AgentDataTools)
+        .run('get_prices', { eventId: 'galaxia-2027' }, turn);
+      return pricesSchema.parse(result).tiers.map((tier) => tier.priceRisesOn);
+    };
+    expect((await risesOn()).some((date) => date !== null)).toBe(true);
+
+    await t.db
+      .update(ticketTiers)
+      .set({ priceRisesAt: sql`now() - interval '1 day'` })
+      .where(eq(ticketTiers.eventId, 'galaxia-2027'));
+    expect((await risesOn()).every((date) => date === null)).toBe(true);
+    const events = await ask(NOVA_DEMO_PROMPTS.price_for_four.en, 'en', ON_EVENT);
+    expect(events).toContainEqual({
+      type: 'ui',
+      data: {
+        tool: 'spotlight',
+        args: { targetId: 'price-ladder', text: 'Every price includes the fees' },
+      },
+    });
   });
 });
