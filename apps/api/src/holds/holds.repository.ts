@@ -13,6 +13,8 @@ const holdRecord = {
   qty: holds.qty,
   expiresAt: holds.expiresAt,
   extended: holds.extended,
+  // Parsed like the timestamp column, so it arrives as a Date.
+  serverNow: sql<Date>`now()`.mapWith(holds.expiresAt),
 };
 
 /** Hold reads and the extension; every statement that moves tickets is in InventoryRepository. */

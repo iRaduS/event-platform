@@ -18,6 +18,7 @@ interface HoldRow {
   qty: number;
   expires_at: Date;
   extended: boolean;
+  server_now: Date;
 }
 
 /** Raw SQL for every statement that moves tickets: reserve, release, expire. */
@@ -54,6 +55,7 @@ export class InventoryRepository {
         qty: row.qty,
         expiresAt: row.expires_at,
         extended: row.extended,
+        serverNow: row.server_now,
       };
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);

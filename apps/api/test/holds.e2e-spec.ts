@@ -54,6 +54,9 @@ describe('POST /api/holds and the hold lifecycle', () => {
     const secondsLeft = (Date.parse(created.expiresAt) - Date.now()) / 1000;
     expect(secondsLeft).toBeGreaterThan(HOLD_SECONDS - 30);
     expect(secondsLeft).toBeLessThanOrEqual(HOLD_SECONDS + 30);
+    // The server's clock comes with it, so a client can count down on server time.
+    const serverNow = Date.parse(created.serverNow ?? '');
+    expect(Date.parse(created.expiresAt) - serverNow).toBe(HOLD_SECONDS * 1000);
     const tooMany = await t.visitor().post('/api/holds').send({ tierId: TIER, qty: 7 }).expect(400);
     expect(errorCode(tooMany.body)).toBe('validation_failed');
   });
@@ -89,6 +92,9 @@ describe('POST /api/holds and the hold lifecycle', () => {
     const extended = holdSchema.parse(first.body);
     expect(extended.extended).toBe(true);
     expect(Date.parse(extended.expiresAt) - Date.parse(created.expiresAt)).toBe(5 * 60 * 1000);
+    expect(Date.parse(extended.serverNow ?? '')).toBeGreaterThanOrEqual(
+      Date.parse(created.serverNow ?? ''),
+    );
     const second = await t.visitor(session).post(`/api/holds/${created.holdId}/extend`).expect(409);
     expect(errorCode(second.body)).toBe('already_extended');
   });

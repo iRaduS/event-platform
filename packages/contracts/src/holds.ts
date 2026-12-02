@@ -30,6 +30,11 @@ export const holdSchema = z.object({
   qty: holdQtySchema,
   expiresAt: dateTimeSchema,
   extended: z.boolean(),
+  /**
+   * The database clock when the hold was answered, so the client counts down on server time. The
+   * API always sends it; optional only so holds built before the field (fixtures) stay valid.
+   */
+  serverNow: dateTimeSchema.optional(),
 });
 
 export const holdParamsSchema = z.object({ id: uuidSchema });

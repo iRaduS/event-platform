@@ -45,7 +45,7 @@ export const RELEASE_SESSION_TIER_HOLDS = `
 export const INSERT_HOLD = `
   INSERT INTO holds (tier_id, session_id, qty, status, expires_at)
   VALUES ($1, $3, $2, 'active', now() + interval '${HOLD_MINUTES} minutes')
-  RETURNING id, tier_id, qty, expires_at, extended`;
+  RETURNING id, tier_id, qty, expires_at, extended, now() AS server_now`;
 
 /**
  * Releases one active hold of this session and returns its tickets in one statement. A hold

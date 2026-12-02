@@ -6,9 +6,11 @@ export interface HoldRecord {
   qty: number;
   expiresAt: Date;
   extended: boolean;
+  /** The database's `now()` in the statement that wrote the hold. */
+  serverNow: Date;
 }
 
-/** `expiresAt` comes from the database clock; the client counts down from it. */
+/** Both times come from the database clock; the client counts down on them, not its own. */
 export function toHold(record: HoldRecord): Hold {
   return {
     holdId: record.id,
@@ -16,5 +18,6 @@ export function toHold(record: HoldRecord): Hold {
     qty: record.qty,
     expiresAt: record.expiresAt.toISOString(),
     extended: record.extended,
+    serverNow: record.serverNow.toISOString(),
   };
 }
